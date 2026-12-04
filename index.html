@@ -5,26 +5,42 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Doces & Cia - Pedidos</title>
 <style>
-  :root { --rosa:#e8789a; --rosa-claro:#fde8ee; --choco:#5a3325; --creme:#fff8f0; --dourado:#d9a441; }
+  :root { --rosa:#e8789a; --rosa-escuro:#c9567a; --rosa-claro:#fde8ee; --choco:#5a3325; --creme:#fff8f0; --dourado:#d9a441; --verde:#25a35a; }
   * { box-sizing:border-box; margin:0; padding:0; }
-  body { font-family: Georgia, 'Times New Roman', serif; background:var(--creme); color:var(--choco); padding-bottom:110px; }
-  header { background:linear-gradient(135deg,var(--rosa),#f4a6bd); color:#fff; text-align:center; padding:34px 16px 28px; border-radius:0 0 28px 28px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
-  header h1 { font-size:2rem; letter-spacing:1px; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:var(--creme); color:var(--choco); padding-bottom:130px; }
+  header { background:linear-gradient(135deg,var(--rosa),#f7b3c6); color:#fff; text-align:center; padding:38px 16px 32px; border-radius:0 0 34px 34px; box-shadow:0 6px 18px rgba(201,86,122,.35); }
+  header .emoji { font-size:2.6rem; }
+  header h1 { font-size:2.1rem; letter-spacing:1px; margin-top:4px; }
   header p { margin-top:6px; font-style:italic; opacity:.95; }
   main { max-width:620px; margin:22px auto; padding:0 14px; }
-  h2 { margin:18px 0 10px; font-size:1.2rem; color:var(--rosa); }
-  .card { background:#fff; border-radius:18px; padding:14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 2px 8px rgba(90,51,37,.10); border:1px solid var(--rosa-claro); }
+  h2 { margin:22px 0 12px; font-size:1.2rem; color:var(--rosa-escuro); }
+  .promo { background:linear-gradient(135deg,#fff3d6,#ffe4a8); border:1px dashed var(--dourado); border-radius:16px; padding:12px 14px; font-size:.92rem; margin-bottom:6px; }
+  .card { background:#fff; border-radius:20px; padding:14px; margin-bottom:12px; display:flex; align-items:center; gap:12px; box-shadow:0 3px 10px rgba(90,51,37,.10); border:1px solid var(--rosa-claro); }
+  .card.ativo { border:2px solid var(--rosa); background:#fff9fb; }
+  .icone { font-size:2.1rem; width:54px; height:54px; display:flex; align-items:center; justify-content:center; background:var(--rosa-claro); border-radius:50%; flex-shrink:0; }
+  .info { flex:1; }
   .info .nome { font-weight:bold; font-size:1.05rem; }
   .info .preco { color:var(--dourado); font-weight:bold; margin-top:3px; }
+  .info .tag { display:inline-block; margin-top:5px; background:var(--rosa-claro); color:var(--rosa-escuro); font-size:.72rem; padding:3px 8px; border-radius:20px; }
+  .info .tag.ok { background:#dff5e7; color:var(--verde); }
   .qtd { display:flex; align-items:center; gap:10px; }
-  .qtd button { width:36px; height:36px; border-radius:50%; border:none; background:var(--rosa); color:#fff; font-size:1.3rem; cursor:pointer; }
-  .qtd button:active { transform:scale(.92); }
+  .qtd button { width:38px; height:38px; border-radius:50%; border:none; background:var(--rosa); color:#fff; font-size:1.3rem; cursor:pointer; }
+  .qtd button:active { transform:scale(.9); }
   .qtd span { min-width:22px; text-align:center; font-weight:bold; }
-  .dados { background:#fff; border-radius:18px; padding:14px; border:1px solid var(--rosa-claro); }
-  .dados label { display:block; margin:8px 0 4px; font-size:.9rem; }
-  .dados input, .dados textarea { width:100%; padding:11px; border-radius:12px; border:1px solid #e6cfd6; font-size:1rem; font-family:inherit; }
-  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:12px 16px; box-shadow:0 -4px 14px rgba(0,0,0,.12); display:flex; justify-content:space-between; align-items:center; gap:12px; border-radius:22px 22px 0 0; }
+  .caixa { background:#fff; border-radius:20px; padding:14px; border:1px solid var(--rosa-claro); box-shadow:0 3px 10px rgba(90,51,37,.08); }
+  .caixa label { display:block; margin:10px 0 5px; font-size:.9rem; }
+  .caixa input, .caixa textarea { width:100%; padding:11px; border-radius:12px; border:1px solid #e6cfd6; font-size:1rem; font-family:inherit; }
+  .pgtos { display:flex; gap:8px; flex-wrap:wrap; }
+  .pgto { flex:1; min-width:90px; text-align:center; padding:12px 6px; border-radius:14px; border:2px solid #eed6dd; background:#fff; cursor:pointer; font-size:.95rem; font-family:inherit; color:var(--choco); }
+  .pgto.sel { border-color:var(--rosa); background:var(--rosa-claro); font-weight:bold; }
+  .aviso { margin-top:8px; font-size:.85rem; background:#fff3d6; border-radius:12px; padding:9px 11px; }
+  .resumo { background:#fff; border-radius:20px; padding:14px; border:1px solid var(--rosa-claro); margin-top:12px; }
+  .linha { display:flex; justify-content:space-between; padding:4px 0; font-size:.95rem; }
+  .linha.desc { color:var(--verde); }
+  .linha.tot { font-weight:bold; font-size:1.1rem; border-top:1px solid var(--rosa-claro); margin-top:6px; padding-top:8px; }
+  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:12px 16px; box-shadow:0 -4px 16px rgba(0,0,0,.14); display:flex; justify-content:space-between; align-items:center; gap:12px; border-radius:24px 24px 0 0; }
   .total { font-size:1.1rem; font-weight:bold; }
+  .total small { display:block; font-weight:normal; font-size:.75rem; color:var(--verde); }
   .enviar { background:#25d366; color:#fff; border:none; padding:14px 20px; border-radius:30px; font-size:1rem; font-weight:bold; cursor:pointer; }
   footer { text-align:center; font-size:.8rem; opacity:.7; margin:20px 0; }
 </style>
@@ -32,26 +48,43 @@
 <body>
 
 <header>
+  <div class="emoji">🧁</div>
   <h1>Doces & Cia</h1>
   <p>Feito com carinho, pedido em um toque</p>
 </header>
 
 <main>
+  <div class="promo" id="promos"></div>
+
   <h2>Escolha seus doces</h2>
   <div id="lista"></div>
 
+  <h2>Pagamento</h2>
+  <div class="caixa">
+    <div class="pgtos" id="pgtos"></div>
+  </div>
+
+  <h2>Entrega ou retirada</h2>
+  <div class="caixa">
+    <label for="data">Para quando você quer?</label>
+    <input id="data" type="date">
+    <div class="aviso" id="avisoPrazo"></div>
+  </div>
+
   <h2>Seus dados</h2>
-  <div class="dados">
+  <div class="caixa">
     <label for="nome">Seu nome</label>
     <input id="nome" type="text" placeholder="Ex: Maria">
     <label for="obs">Endereço ou observações (opcional)</label>
     <textarea id="obs" rows="3" placeholder="Ex: retirar no local, entregar na Rua X..."></textarea>
   </div>
+
+  <div class="resumo" id="resumo"></div>
   <footer>Ao enviar, o pedido abre no WhatsApp para confirmar.</footer>
 </main>
 
 <div class="barra">
-  <div class="total">Total: <span id="total">R$ 0,00</span></div>
+  <div class="total">Total: <span id="total">R$ 0,00</span><small id="econ"></small></div>
   <button class="enviar" onclick="enviarPedido()">Pedir no WhatsApp</button>
 </div>
 
@@ -60,36 +93,87 @@
   // WHATSAPP: somente números, com 55 e DDD. Exemplo: 5511999999999
   var WHATSAPP = "5511985777215";
 
-  // Produtos e preços (vindos da sua planilha de exemplo)
+  // Produtos: nome, preço, emoji e desconto por quantidade (minimo de unidades e percentual)
   var produtos = [
-    { nome: "Beats de Brownie",   preco: 8 },
-    { nome: "Brownies Recheados", preco: 10 },
-    { nome: "Chocotone",          preco: 18 },
-    { nome: "Gelinho",            preco: 9 },
-    { nome: "Pão caseiro",        preco: 12 },
-    { nome: "Pudim",              preco: 6 }
+    { nome: "Beats de Brownie",   preco: 8,  emoji: "🍫" },
+    { nome: "Brownies Recheados", preco: 10, emoji: "🍰", descMin: 5, descPct: 5 },
+    { nome: "Chocotone",          preco: 18, emoji: "🎄", descMin: 5, descPct: 10 },
+    { nome: "Gelinho",            preco: 9,  emoji: "🧊" },
+    { nome: "Pão caseiro",        preco: 12, emoji: "🍞" },
+    { nome: "Pudim",              preco: 6,  emoji: "🍮" }
   ];
+
+  var formasPagamento = ["Pix", "Cartão", "Dinheiro"];
+
+  // Prazo: se o pedido for feito depois desta hora, a entrega do mesmo dia não é garantida
+  var HORA_LIMITE = 12;
   // ==========================
 
   var quantidades = produtos.map(function(){ return 0; });
+  var pagamento = "Pix";
 
   function reais(v) { return "R$ " + v.toFixed(2).replace(".", ","); }
 
+  function descontoDe(i) {
+    var p = produtos[i];
+    if (p.descMin && quantidades[i] >= p.descMin) {
+      return p.preco * quantidades[i] * p.descPct / 100;
+    }
+    return 0;
+  }
+
+  function desenharPromos() {
+    var textos = [];
+    produtos.forEach(function(p) {
+      if (p.descMin) { textos.push(p.descPct + "% de desconto em " + p.nome + " a partir de " + p.descMin + " unidades"); }
+    });
+    document.getElementById("promos").innerHTML = "🎁 <b>Promoções:</b><br>" + textos.join("<br>");
+  }
+
+  function desenharPgtos() {
+    var html = "";
+    formasPagamento.forEach(function(f) {
+      html += '<button class="pgto' + (f === pagamento ? ' sel' : '') + '" onclick="escolherPgto(\'' + f + '\')">' + f + '</button>';
+    });
+    document.getElementById("pgtos").innerHTML = html;
+  }
+
+  function escolherPgto(f) { pagamento = f; desenharPgtos(); }
+
   function desenhar() {
     var html = "";
+    var subtotal = 0, desconto = 0;
     produtos.forEach(function(p, i) {
-      html += '<div class="card">' +
-        '<div class="info"><div class="nome">' + p.nome + '</div><div class="preco">' + reais(p.preco) + '</div></div>' +
+      var tag = "";
+      if (p.descMin) {
+        if (quantidades[i] >= p.descMin) {
+          tag = '<span class="tag ok">Desconto de ' + p.descPct + '% aplicado</span>';
+        } else {
+          var falta = p.descMin - quantidades[i];
+          tag = '<span class="tag">Leve mais ' + falta + ' e ganhe ' + p.descPct + '% de desconto</span>';
+        }
+      }
+      html += '<div class="card' + (quantidades[i] > 0 ? ' ativo' : '') + '">' +
+        '<div class="icone">' + p.emoji + '</div>' +
+        '<div class="info"><div class="nome">' + p.nome + '</div><div class="preco">' + reais(p.preco) + '</div>' + tag + '</div>' +
         '<div class="qtd">' +
           '<button onclick="mudar(' + i + ',-1)">-</button>' +
           '<span>' + quantidades[i] + '</span>' +
           '<button onclick="mudar(' + i + ',1)">+</button>' +
         '</div></div>';
+      subtotal += p.preco * quantidades[i];
+      desconto += descontoDe(i);
     });
     document.getElementById("lista").innerHTML = html;
-    var total = 0;
-    produtos.forEach(function(p, i) { total += p.preco * quantidades[i]; });
+
+    var total = subtotal - desconto;
     document.getElementById("total").textContent = reais(total);
+    document.getElementById("econ").textContent = desconto > 0 ? "Você economizou " + reais(desconto) : "";
+
+    var r = '<div class="linha"><span>Subtotal</span><span>' + reais(subtotal) + '</span></div>';
+    if (desconto > 0) { r += '<div class="linha desc"><span>Descontos</span><span>- ' + reais(desconto) + '</span></div>'; }
+    r += '<div class="linha tot"><span>Total</span><span>' + reais(total) + '</span></div>';
+    document.getElementById("resumo").innerHTML = r;
   }
 
   function mudar(i, delta) {
@@ -97,28 +181,64 @@
     desenhar();
   }
 
+  function dataISO(d) {
+    var m = String(d.getMonth() + 1).padStart(2, "0");
+    var dia = String(d.getDate()).padStart(2, "0");
+    return d.getFullYear() + "-" + m + "-" + dia;
+  }
+
+  function configurarPrazo() {
+    var agora = new Date();
+    var amanha = new Date(agora.getTime() + 24 * 60 * 60 * 1000);
+    var campo = document.getElementById("data");
+    campo.min = dataISO(agora);
+    campo.value = agora.getHours() >= HORA_LIMITE ? dataISO(amanha) : dataISO(agora);
+    var aviso = agora.getHours() >= HORA_LIMITE
+      ? "⏰ Pedidos feitos após as " + HORA_LIMITE + "h normalmente ficam para o dia seguinte."
+      : "⏰ Pedidos feitos até as " + HORA_LIMITE + "h podem sair no mesmo dia, sujeito a confirmação. Se não der, entregamos no dia seguinte.";
+    document.getElementById("avisoPrazo").textContent = aviso;
+  }
+
+  function formatarData(iso) {
+    var p = iso.split("-");
+    return p[2] + "/" + p[1] + "/" + p[0];
+  }
+
   function enviarPedido() {
     var nome = document.getElementById("nome").value.trim();
     var obs = document.getElementById("obs").value.trim();
+    var data = document.getElementById("data").value;
     var linhas = [];
-    var total = 0;
+    var subtotal = 0, desconto = 0;
     produtos.forEach(function(p, i) {
       if (quantidades[i] > 0) {
         var sub = p.preco * quantidades[i];
-        total += sub;
-        linhas.push(quantidades[i] + "x " + p.nome + " - " + reais(sub));
+        subtotal += sub;
+        desconto += descontoDe(i);
+        var l = quantidades[i] + "x " + p.nome + " - " + reais(sub);
+        if (descontoDe(i) > 0) { l += " (desconto " + p.descPct + "%)"; }
+        linhas.push(l);
       }
     });
     if (linhas.length === 0) { alert("Escolha pelo menos um doce."); return; }
     if (nome === "") { alert("Digite seu nome."); return; }
+    if (data === "") { alert("Escolha a data desejada."); return; }
 
-    var msg = "Olá! Quero fazer um pedido:\n\n" + linhas.join("\n") +
-      "\n\nTotal: " + reais(total) + "\nNome: " + nome;
+    var total = subtotal - desconto;
+    var msg = "Olá! Quero fazer um pedido:\n\n" + linhas.join("\n");
+    if (desconto > 0) { msg += "\n\nDescontos: - " + reais(desconto); }
+    msg += "\nTotal: " + reais(total) +
+      "\nPagamento: " + pagamento +
+      "\nData desejada: " + formatarData(data) +
+      "\nNome: " + nome;
     if (obs !== "") { msg += "\nObs: " + obs; }
 
     window.location.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
   }
 
+  desenharPromos();
+  desenharPgtos();
+  configurarPrazo();
   desenhar();
 </script>
 </body>
