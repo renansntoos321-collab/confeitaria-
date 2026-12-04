@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doces & Cia - Pedidos</title>
+<style>
+  :root { --rosa:#e8789a; --rosa-claro:#fde8ee; --choco:#5a3325; --creme:#fff8f0; --dourado:#d9a441; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family: Georgia, 'Times New Roman', serif; background:var(--creme); color:var(--choco); padding-bottom:110px; }
+  header { background:linear-gradient(135deg,var(--rosa),#f4a6bd); color:#fff; text-align:center; padding:34px 16px 28px; border-radius:0 0 28px 28px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  header h1 { font-size:2rem; letter-spacing:1px; }
+  header p { margin-top:6px; font-style:italic; opacity:.95; }
+  main { max-width:620px; margin:22px auto; padding:0 14px; }
+  h2 { margin:18px 0 10px; font-size:1.2rem; color:var(--rosa); }
+  .card { background:#fff; border-radius:18px; padding:14px; margin-bottom:12px; display:flex; align-items:center; justify-content:space-between; gap:10px; box-shadow:0 2px 8px rgba(90,51,37,.10); border:1px solid var(--rosa-claro); }
+  .info .nome { font-weight:bold; font-size:1.05rem; }
+  .info .preco { color:var(--dourado); font-weight:bold; margin-top:3px; }
+  .qtd { display:flex; align-items:center; gap:10px; }
+  .qtd button { width:36px; height:36px; border-radius:50%; border:none; background:var(--rosa); color:#fff; font-size:1.3rem; cursor:pointer; }
+  .qtd button:active { transform:scale(.92); }
+  .qtd span { min-width:22px; text-align:center; font-weight:bold; }
+  .dados { background:#fff; border-radius:18px; padding:14px; border:1px solid var(--rosa-claro); }
+  .dados label { display:block; margin:8px 0 4px; font-size:.9rem; }
+  .dados input, .dados textarea { width:100%; padding:11px; border-radius:12px; border:1px solid #e6cfd6; font-size:1rem; font-family:inherit; }
+  .barra { position:fixed; left:0; right:0; bottom:0; background:#fff; padding:12px 16px; box-shadow:0 -4px 14px rgba(0,0,0,.12); display:flex; justify-content:space-between; align-items:center; gap:12px; border-radius:22px 22px 0 0; }
+  .total { font-size:1.1rem; font-weight:bold; }
+  .enviar { background:#25d366; color:#fff; border:none; padding:14px 20px; border-radius:30px; font-size:1rem; font-weight:bold; cursor:pointer; }
+  footer { text-align:center; font-size:.8rem; opacity:.7; margin:20px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Doces & Cia</h1>
+  <p>Feito com carinho, pedido em um toque</p>
+</header>
+
+<main>
+  <h2>Escolha seus doces</h2>
+  <div id="lista"></div>
+
+  <h2>Seus dados</h2>
+  <div class="dados">
+    <label for="nome">Seu nome</label>
+    <input id="nome" type="text" placeholder="Ex: Maria">
+    <label for="obs">Endereço ou observações (opcional)</label>
+    <textarea id="obs" rows="3" placeholder="Ex: retirar no local, entregar na Rua X..."></textarea>
+  </div>
+  <footer>Ao enviar, o pedido abre no WhatsApp para confirmar.</footer>
+</main>
+
+<div class="barra">
+  <div class="total">Total: <span id="total">R$ 0,00</span></div>
+  <button class="enviar" onclick="enviarPedido()">Pedir no WhatsApp</button>
+</div>
+
+<script>
+  // ===== CONFIGURE AQUI =====
+  // WHATSAPP: somente números, com 55 e DDD. Exemplo: 5511999999999
+  var WHATSAPP = "5500000000000";
+
+  // Produtos e preços (vindos da sua planilha de exemplo)
+  var produtos = [
+    { nome: "Beats de Brownie",   preco: 8 },
+    { nome: "Brownies Recheados", preco: 10 },
+    { nome: "Chocotone",          preco: 18 },
+    { nome: "Gelinho",            preco: 9 },
+    { nome: "Pão caseiro",        preco: 12 },
+    { nome: "Pudim",              preco: 6 }
+  ];
+  // ==========================
+
+  var quantidades = produtos.map(function(){ return 0; });
+
+  function reais(v) { return "R$ " + v.toFixed(2).replace(".", ","); }
+
+  function desenhar() {
+    var html = "";
+    produtos.forEach(function(p, i) {
+      html += '<div class="card">' +
+        '<div class="info"><div class="nome">' + p.nome + '</div><div class="preco">' + reais(p.preco) + '</div></div>' +
+        '<div class="qtd">' +
+          '<button onclick="mudar(' + i + ',-1)">-</button>' +
+          '<span>' + quantidades[i] + '</span>' +
+          '<button onclick="mudar(' + i + ',1)">+</button>' +
+        '</div></div>';
+    });
+    document.getElementById("lista").innerHTML = html;
+    var total = 0;
+    produtos.forEach(function(p, i) { total += p.preco * quantidades[i]; });
+    document.getElementById("total").textContent = reais(total);
+  }
+
+  function mudar(i, delta) {
+    quantidades[i] = Math.max(0, quantidades[i] + delta);
+    desenhar();
+  }
+
+  function enviarPedido() {
+    var nome = document.getElementById("nome").value.trim();
+    var obs = document.getElementById("obs").value.trim();
+    var linhas = [];
+    var total = 0;
+    produtos.forEach(function(p, i) {
+      if (quantidades[i] > 0) {
+        var sub = p.preco * quantidades[i];
+        total += sub;
+        linhas.push(quantidades[i] + "x " + p.nome + " - " + reais(sub));
+      }
+    });
+    if (linhas.length === 0) { alert("Escolha pelo menos um doce."); return; }
+    if (nome === "") { alert("Digite seu nome."); return; }
+
+    var msg = "Olá! Quero fazer um pedido:\n\n" + linhas.join("\n") +
+      "\n\nTotal: " + reais(total) + "\nNome: " + nome;
+    if (obs !== "") { msg += "\nObs: " + obs; }
+
+    window.location.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+  }
+
+  desenhar();
+</script>
+</body>
+</html>
