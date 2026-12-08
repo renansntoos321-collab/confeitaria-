@@ -89,10 +89,12 @@
   .total .econ { color:var(--verde); font-size:.72rem; }
   .enviar { display:flex; align-items:center; gap:8px; background:#25d366; color:#fff; border:none; padding:15px 20px; border-radius:16px; font-family:inherit; font-size:.98rem; font-weight:700; cursor:pointer; }
   .enviar.vazio { background:var(--salvia); }
-  .status { display:flex; gap:8px; margin-top:12px; }
-  .status button { flex:1; padding:12px 6px; border-radius:14px; border:2px solid #eed6dd; background:#fff; cursor:pointer; font-family:inherit; font-size:.9rem; color:var(--choco); }
-  .status button.sel { border-color:var(--verde); background:#e6f6ec; font-weight:700; }
-  .status-nota { margin-top:6px; font-size:.78rem; color:var(--choco-suave); }
+  .duas { display:flex; gap:10px; }
+  .duas > div { flex:1; min-width:0; }
+  .duas > div.larga { flex:2; }
+  .cep-msg { margin-top:6px; font-size:.8rem; color:var(--choco-suave); min-height:1em; }
+  .cep-msg.erro { color:#c0392b; }
+  .cep-msg.ok { color:var(--verde); }
   footer { text-align:center; font-size:.8rem; color:var(--choco-suave); margin:22px 0; }
 </style>
 </head>
@@ -127,8 +129,6 @@
   <div class="caixa">
     <div class="pgtos" id="pgtos"></div>
     <div id="pixArea"></div>
-    <div class="status" id="statusPgto"></div>
-    <div class="status-nota" id="statusNota"></div>
   </div>
 
   <h3>Entrega ou retirada</h3>
@@ -144,8 +144,37 @@
     <input id="nome" type="text" placeholder="Ex: Maria" autocomplete="name">
     <label for="tel">Seu WhatsApp (com DDD)</label>
     <input id="tel" type="tel" inputmode="tel" placeholder="Ex: (11) 98888-7777" autocomplete="tel">
-    <label for="endereco">Endereço de entrega</label>
-    <textarea id="endereco" rows="2" placeholder="Rua, número, bairro, cidade e complemento" autocomplete="street-address"></textarea>
+  </div>
+
+  <h3>Endereço de entrega</h3>
+  <div class="caixa">
+    <label for="cep">CEP</label>
+    <input id="cep" type="text" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code" oninput="mascararCEP(this)">
+    <div class="cep-msg" id="cepMsg"></div>
+    <label for="rua">Rua</label>
+    <input id="rua" type="text" placeholder="Rua, avenida..." autocomplete="address-line1">
+    <div class="duas">
+      <div>
+        <label for="numero">Número</label>
+        <input id="numero" type="text" placeholder="Ex: 123">
+      </div>
+      <div class="larga">
+        <label for="complemento">Complemento</label>
+        <input id="complemento" type="text" placeholder="Apto, bloco, casa...">
+      </div>
+    </div>
+    <label for="bairro">Bairro</label>
+    <input id="bairro" type="text" autocomplete="address-level3">
+    <div class="duas">
+      <div class="larga">
+        <label for="cidade">Cidade</label>
+        <input id="cidade" type="text" autocomplete="address-level2">
+      </div>
+      <div>
+        <label for="uf">UF</label>
+        <input id="uf" type="text" maxlength="2" autocomplete="address-level1">
+      </div>
+    </div>
     <label for="obs">Observações (opcional)</label>
     <textarea id="obs" rows="2" placeholder="Ex: ponto de referência, horário preferido..."></textarea>
   </div>
@@ -189,7 +218,6 @@
 
   var quantidades = produtos.map(function(){ return 0; });
   var pagamento = "Pix";
-  var statusPgto = "Aguardando pagamento";
   var totalAtual = 0;
 
   function reais(v) { return "R$ " + v.toFixed(2).replace(".", ","); }
@@ -284,24 +312,7 @@
     document.getElementById("pgtos").innerHTML = html;
   }
 
-  function escolherPgto(f) { pagamento = f; desenharPgtos(); atualizarPix(); desenharStatus(); }
-
-  function desenharStatus() {
-    var opcoes = ["Aguardando pagamento", "Pago"];
-    var rotulos = { "Aguardando pagamento": "Vou pagar depois", "Pago": "Já paguei" };
-    var html = "";
-    opcoes.forEach(function(o) {
-      html += '<button class="' + (o === statusPgto ? 'sel' : '') + '" onclick="escolherStatus(\'' + o + '\')">' + rotulos[o] + '</button>';
-    });
-    document.getElementById("statusPgto").innerHTML = html;
-    var nota = "";
-    if (pagamento === "Pix") { nota = "Pagou o Pix? Toque em \"Já paguei\". Se não, deixe \"Vou pagar depois\"."; }
-    else if (pagamento === "Cartão") { nota = "Se for pagar na entrega, deixe \"Vou pagar depois\"."; }
-    else { nota = "Dinheiro costuma ser pago na entrega: deixe \"Vou pagar depois\"."; }
-    document.getElementById("statusNota").textContent = nota;
-  }
-
-  function escolherStatus(s) { statusPgto = s; desenharStatus(); }
+  function escolherPgto(f) { pagamento = f; desenharPgtos(); atualizarPix(); }
 
   function desenhar() {
     var html = "";
@@ -350,6 +361,35 @@
     desenhar();
   }
 
+  /* ---------- CEP ---------- */
+  function mensagemCEP(texto, tipo) {
+    var el = document.getElementById("cepMsg");
+    el.textContent = texto;
+    el.className = "cep-msg" + (tipo ? " " + tipo : "");
+  }
+
+  function mascararCEP(el) {
+    var d = el.value.replace(/\D/g, "").slice(0, 8);
+    el.value = d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d;
+    if (d.length === 8) { buscarCEP(d); } else { mensagemCEP("", ""); }
+  }
+
+  function buscarCEP(cep) {
+    mensagemCEP("Buscando endereço...", "");
+    fetch("https://viacep.com.br/ws/" + cep + "/json/")
+      .then(function(r) { return r.json(); })
+      .then(function(d) {
+        if (d.erro) { mensagemCEP("CEP não encontrado. Preencha o endereço abaixo.", "erro"); return; }
+        document.getElementById("rua").value = d.logradouro || "";
+        document.getElementById("bairro").value = d.bairro || "";
+        document.getElementById("cidade").value = d.localidade || "";
+        document.getElementById("uf").value = d.uf || "";
+        mensagemCEP("Endereço encontrado. Agora informe o número.", "ok");
+        document.getElementById("numero").focus();
+      })
+      .catch(function() { mensagemCEP("Não consegui buscar o CEP. Preencha o endereço abaixo.", "erro"); });
+  }
+
   function dataISO(d) {
     var m = String(d.getMonth() + 1).padStart(2, "0");
     var dia = String(d.getDate()).padStart(2, "0");
@@ -374,11 +414,11 @@
   }
 
   function enviarPedido() {
-    var nome = document.getElementById("nome").value.trim();
-    var tel = document.getElementById("tel").value.trim();
-    var endereco = document.getElementById("endereco").value.trim();
-    var obs = document.getElementById("obs").value.trim();
-    var data = document.getElementById("data").value;
+    function valor(id) { return document.getElementById(id).value.trim(); }
+    var nome = valor("nome"), tel = valor("tel"), cep = valor("cep");
+    var rua = valor("rua"), numero = valor("numero"), complemento = valor("complemento");
+    var bairro = valor("bairro"), cidade = valor("cidade"), uf = valor("uf").toUpperCase();
+    var obs = valor("obs"), data = valor("data");
     var linhas = [];
     var subtotal = 0, desconto = 0;
     produtos.forEach(function(p, i) {
@@ -391,31 +431,49 @@
         linhas.push(l);
       }
     });
+    function erro(texto, id) { alert(texto); document.getElementById(id).focus(); }
     if (linhas.length === 0) { alert("Escolha pelo menos um doce."); return; }
-    if (nome === "") { alert("Digite seu nome."); document.getElementById("nome").focus(); return; }
-    if (tel.replace(/\D/g, "").length < 10) { alert("Digite seu WhatsApp com DDD."); document.getElementById("tel").focus(); return; }
-    if (endereco.length < 8) { alert("Digite seu endereço de entrega."); document.getElementById("endereco").focus(); return; }
-    if (data === "") { alert("Escolha a data desejada."); return; }
+    if (nome === "") { erro("Digite seu nome.", "nome"); return; }
+    if (tel.replace(/\D/g, "").length < 10) { erro("Digite seu WhatsApp com DDD.", "tel"); return; }
+    if (cep.replace(/\D/g, "").length !== 8) { erro("Digite o CEP com 8 números.", "cep"); return; }
+    if (rua === "") { erro("Digite a rua.", "rua"); return; }
+    if (numero === "") { erro("Digite o número (ou S/N).", "numero"); return; }
+    if (bairro === "") { erro("Digite o bairro.", "bairro"); return; }
+    if (cidade === "") { erro("Digite a cidade.", "cidade"); return; }
+    if (data === "") { erro("Escolha a data desejada.", "data"); return; }
 
     var total = subtotal - desconto;
-    var msg = "Olá! Quero fazer um pedido:\n\n" + linhas.join("\n") + "\n";
-    msg += "\nSubtotal: " + reais(subtotal);
-    msg += "\nDesconto: " + (desconto > 0 ? "- " + reais(desconto) : reais(0));
-    msg += "\nTOTAL DA COMPRA: " + reais(total);
-    msg += "\n\nPagamento: " + pagamento;
-    msg += "\nStatus: " + statusPgto;
-    msg += "\nData desejada: " + formatarData(data);
-    msg += "\n\nCliente: " + nome;
-    msg += "\nWhatsApp: " + tel;
-    msg += "\nEndereço: " + endereco;
-    if (obs !== "") { msg += "\nObs: " + obs; }
+    var m = [];
+    m.push("*NOVO PEDIDO - Doces & Cia*");
+    m.push("");
+    m.push("*ITENS*");
+    linhas.forEach(function(l) { m.push("• " + l); });
+    m.push("");
+    m.push("*VALORES*");
+    m.push("Subtotal: " + reais(subtotal));
+    m.push("Desconto: " + (desconto > 0 ? "- " + reais(desconto) : reais(0)));
+    m.push("*TOTAL: " + reais(total) + "*");
+    m.push("");
+    m.push("*PAGAMENTO*");
+    m.push("Forma: " + pagamento);
+    m.push("Status: Aguardando pagamento");
+    m.push("");
+    m.push("*ENTREGA*");
+    m.push("Data: " + formatarData(data));
+    m.push(rua + ", " + numero + (complemento !== "" ? " - " + complemento : ""));
+    m.push(bairro + " - " + cidade + (uf !== "" ? "/" + uf : ""));
+    m.push("CEP: " + cep);
+    m.push("");
+    m.push("*CLIENTE*");
+    m.push(nome);
+    m.push("WhatsApp: " + tel);
+    if (obs !== "") { m.push(""); m.push("*OBSERVAÇÕES*"); m.push(obs); }
 
-    window.location.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+    window.location.href = "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(m.join("\n"));
   }
 
   desenharPromos();
   desenharPgtos();
-  desenharStatus();
   configurarPrazo();
   desenhar();
 </script>
