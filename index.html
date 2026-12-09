@@ -36,18 +36,19 @@ section{padding:50px 20px;max-width:1050px;margin:0 auto}
 section h2{text-align:center;font-size:2rem;color:var(--rosa-forte);margin-bottom:8px}
 .sub{text-align:center;color:var(--cinza);margin-bottom:30px}
 .linha{width:70px;height:3px;background:var(--dourado);margin:0 auto 14px;border-radius:3px}
-.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.grade{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.grade{grid-template-columns:repeat(3,1fr);gap:18px}}
 .card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 6px 20px rgba(74,44,42,.08);transition:transform .35s,box-shadow .35s;border:1px solid var(--rosa)}
 .card:hover{transform:translateY(-8px);box-shadow:0 16px 34px rgba(217,100,138,.25)}
-.card .foto{height:140px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,var(--rosa),var(--creme));transition:transform .4s}
+.card .foto{height:80px;display:flex;align-items:center;justify-content:center;font-size:2.4rem;background:linear-gradient(135deg,var(--rosa),var(--creme));transition:transform .4s}
 .card:hover .foto{transform:scale(1.12) rotate(-4deg)}
-.card .info{padding:16px}
-.card h3{font-size:1.15rem}
-.card .desc{font-size:.82rem;color:var(--cinza);margin:4px 0 10px;min-height:34px}
-.preco{color:var(--dourado);font-weight:700;font-size:1.1rem}
-.qtd{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.card .info{padding:10px 12px 12px}
+.card h3{font-size:.95rem}
+.card .desc{font-size:.72rem;color:var(--cinza);margin:3px 0 6px;min-height:28px}
+.preco{color:var(--dourado);font-weight:700;font-size:.95rem}
+.qtd{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:.78rem}
 .qtd div{display:flex;align-items:center;gap:10px}
-.qtd button{width:32px;height:32px;border-radius:50%;border:2px solid var(--rosa-forte);background:#fff;color:var(--rosa-forte);font-size:1.1rem;cursor:pointer;transition:.2s}
+.qtd button{width:28px;height:28px;border-radius:50%;border:2px solid var(--rosa-forte);background:#fff;color:var(--rosa-forte);font-size:1.1rem;cursor:pointer;transition:.2s}
 .qtd button:hover{background:var(--rosa-forte);color:#fff;transform:scale(1.15)}
 .caixa{background:#fff;border-radius:22px;padding:24px;box-shadow:0 6px 20px rgba(74,44,42,.08);border:1px solid var(--rosa);margin-bottom:22px}
 .caixa h3{color:var(--rosa-forte);margin-bottom:12px}
@@ -110,6 +111,14 @@ td{padding:10px;border-bottom:1px solid var(--rosa)}
         <button class="btn btn-ouro" onclick="consultarCep()">Calcular</button>
       </div>
       <div class="msg" id="msgCep"></div>
+    </div>
+
+    <div class="caixa reveal">
+      <h3>🧾 Seus dados</h3>
+      <input id="cNome" placeholder="Nome completo" style="margin-bottom:10px">
+      <input id="cTel" inputmode="tel" placeholder="Telefone com DDD" style="margin-bottom:10px">
+      <input id="cEnd" placeholder="Endereço e número" style="margin-bottom:10px">
+      <input id="cObs" placeholder="Complemento ou observação (opcional)">
     </div>
 
     <div class="caixa reveal">
@@ -251,8 +260,13 @@ async function enviarPedido(){
   const subtotal = itens.reduce((s,i)=>s+i.qtd*i.preco,0);
   const total = subtotal + taxaEntrega;
   const numero = "P" + Date.now().toString().slice(-6);
-  // Sem nome, telefone ou endereço: só itens, total e número do pedido
-  const pedido = {acao:"pedido", numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total};
+  const nome = document.getElementById("cNome").value.trim();
+  const tel = document.getElementById("cTel").value.trim();
+  const end = document.getElementById("cEnd").value.trim();
+  const obs = document.getElementById("cObs").value.trim();
+  if(!nome || !tel || !end){ msg.className="msg erro"; msg.textContent="Preencha nome, telefone e endereço."; return; }
+  // TESTE: use só dados fictícios. No projeto final, dados pessoais não vão para o Google Sheets.
+  const pedido = {acao:"pedido", numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total, nome, telefone: tel, endereco: end, obs};
   msg.className="msg"; msg.textContent="Enviando...";
   try{
     await fetch(URL_SCRIPT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(pedido)});
