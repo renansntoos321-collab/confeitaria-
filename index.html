@@ -166,9 +166,11 @@ td{padding:10px;border-bottom:1px solid var(--rosa)}
 
 <script>
 // ===== CONFIGURAÇÃO =====
-const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvWm64ovzKs-en3Csh3PEvv5lSFn58QUU5bE6Ko06acohe3DiTv27O2SQwY_w8GtIsvw/exec";
+const SUPABASE_URL = "https://zppiskgkkjsrmsyopynq.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU"; // chave pública (pode ficar no site)
+const CAB = {apikey: SUPABASE_KEY};
 const SENHA_ADM = "1234"; // senha de teste
-const NUMERO_WHATSAPP = "5511985777215"; // TROQUE pelo seu número: 55 + DDD + número, só dígitos
+const NUMERO_WHATSAPP = "5511999999999"; // TROQUE pelo seu número: 55 + DDD + número, só dígitos
 
 // Doces de reserva, usados se a planilha não responder
 const DOCES_RESERVA = [
@@ -196,7 +198,7 @@ function pegar(obj, nomes){
 }
 async function carregarDoces(){
   try{
-    const r = await fetch(URL_SCRIPT + "?acao=produtos");
+    const r = await fetch(SUPABASE_URL + "/rest/v1/produtos?select=*&ativo=eq.true&order=id.asc", {headers: CAB});
     const d = await r.json();
     let lista = Array.isArray(d) ? d : (d.produtos || d.dados || d.data || d.items || []);
     // se vier como tabela (primeira linha = cabeçalho), converte para objetos
@@ -285,11 +287,12 @@ async function enviarPedido(){
   const obs = document.getElementById("cObs").value.trim();
   if(!nome || !tel || !rua || !num){ msg.className="msg erro"; msg.textContent="Preencha nome, telefone, CEP e número."; return; }
   const end = rua + ", nº " + num;
-  // TESTE: use só dados fictícios. No projeto final, dados pessoais não vão para o Google Sheets.
-  const pedido = {acao:"pedido", numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total, nome, telefone: tel, endereco: end, obs};
+  // Só itens, total e número vão para o banco. Nome, telefone e endereço vão apenas na mensagem do WhatsApp.
+  const pedido = {numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total};
   msg.className="msg"; msg.textContent="Enviando...";
   try{
-    await fetch(URL_SCRIPT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(pedido)});
+    const resp = await fetch(SUPABASE_URL + "/rest/v1/pedidos", {method:"POST", headers:{...CAB, "Content-Type":"application/json", "Prefer":"return=minimal"}, body:JSON.stringify(pedido)});
+    if(!resp.ok) throw new Error("falha ao gravar");
     msg.className="msg ok"; msg.textContent=`Pedido ${numero} enviado! Abrindo o WhatsApp...`;
     const texto = `Olá! Novo pedido ${numero}%0A` + itens.map(i=>`${i.qtd}x ${i.nome}`).join("%0A") + `%0AEntrega: ${reais(taxaEntrega)}%0ATotal: ${reais(total)}%0A%0ACliente: ${nome}%0ATelefone: ${tel}%0AEndereço: ${end}` + (obs ? `%0AObs: ${obs}` : "");
     window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${texto}`, "_blank");
@@ -323,13 +326,13 @@ function entrarAdm(){
 async function carregarPedidos(){
   let pedidos = [];
   try{
-    const r = await fetch(URL_SCRIPT + "?acao=pedidos");
+    const r = await fetch(SUPABASE_URL + "/rest/v1/pedidos?select=*&order=id.asc&limit=1000", {headers: CAB});
     const d = await r.json();
     pedidos = Array.isArray(d) ? d : (d.pedidos || []);
   }catch(e){}
   const norm = pedidos.map(p=>({
     numero: p.numero ?? p.Numero ?? p.id ?? "-",
-    data: p.data ?? p.Data ?? "",
+    data: p.criado_em ? new Date(p.criado_em).toLocaleDateString("pt-BR") : "",
     itens: p.itens ?? p.Itens ?? "",
     total: parseFloat(p.total ?? p.Total ?? 0) || 0
   }));
