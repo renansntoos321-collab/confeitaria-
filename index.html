@@ -46,7 +46,8 @@ section h2{text-align:center;font-size:2rem;color:var(--rosa-forte);margin-botto
 .card h3{font-size:.95rem}
 .card .desc{font-size:.72rem;color:var(--cinza);margin:3px 0 6px;min-height:28px}
 .preco{color:var(--dourado);font-weight:700;font-size:.95rem}
-.qtd{display:flex;align-items:center;justify-content:space-between;margin-top:8px;font-size:.78rem}
+.qtd{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:8px;font-size:.78rem}
+.qtd div{justify-content:space-between}
 .qtd div{display:flex;align-items:center;gap:10px}
 .qtd button{width:28px;height:28px;border-radius:50%;border:2px solid var(--rosa-forte);background:#fff;color:var(--rosa-forte);font-size:1.1rem;cursor:pointer;transition:.2s}
 .qtd button:hover{background:var(--rosa-forte);color:#fff;transform:scale(1.15)}
@@ -166,6 +167,7 @@ td{padding:10px;border-bottom:1px solid var(--rosa)}
 // ===== CONFIGURAÇÃO =====
 const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvWm64ovzKs-en3Csh3PEvv5lSFn58QUU5bE6Ko06acohe3DiTv27O2SQwY_w8GtIsvw/exec";
 const SENHA_ADM = "1234"; // senha de teste
+const NUMERO_WHATSAPP = "5511985777215"; // TROQUE pelo seu número: 55 + DDD + número, só dígitos
 
 // Doces de reserva, usados se a planilha não responder
 const DOCES_RESERVA = [
@@ -183,17 +185,30 @@ let taxaEntrega = 0;
 const reais = v => "R$ " + Number(v).toFixed(2).replace(".", ",");
 
 // ===== CLIENTE =====
+// procura o valor de uma coluna ignorando maiúsculas, espaços e acentos
+function semAcento(s){ return String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim(); }
+function pegar(obj, nomes){
+  const mapa = {};
+  Object.keys(obj).forEach(k=>mapa[semAcento(k)] = obj[k]);
+  for(const n of nomes){ const v = mapa[semAcento(n)]; if(v !== undefined && v !== "") return v; }
+  return undefined;
+}
 async function carregarDoces(){
   try{
     const r = await fetch(URL_SCRIPT + "?acao=produtos");
     const d = await r.json();
-    const lista = Array.isArray(d) ? d : (d.produtos || []);
+    let lista = Array.isArray(d) ? d : (d.produtos || d.dados || d.data || d.items || []);
+    // se vier como tabela (primeira linha = cabeçalho), converte para objetos
+    if(lista.length && Array.isArray(lista[0])){
+      const cab = lista[0].map(c=>String(c));
+      lista = lista.slice(1).map(l=>{ const o={}; cab.forEach((c,i)=>o[c]=l[i]); return o; });
+    }
     doces = lista.length ? lista.map((p,i)=>({
-      id: p.id ?? i+1,
-      nome: p.nome || p.Nome,
-      desc: p.descricao || p.desc || p.Descricao || "",
-      preco: parseFloat(p.preco ?? p.Preco ?? 0),
-      emoji: p.emoji || DOCES_RESERVA[i % DOCES_RESERVA.length].emoji
+      id: pegar(p,["id","codigo","código"]) ?? i+1,
+      nome: pegar(p,["nome","produto","doce","item","titulo","título"]) || "Doce "+(i+1),
+      desc: pegar(p,["descricao","descrição","desc","detalhes"]) || "",
+      preco: parseFloat(String(pegar(p,["preco","preço","valor","price"]) ?? 0).replace("R$","").replace(",",".")) || 0,
+      emoji: pegar(p,["emoji","icone","ícone"]) || DOCES_RESERVA[i % DOCES_RESERVA.length].emoji
     })) : DOCES_RESERVA;
   }catch(e){ doces = DOCES_RESERVA; }
   desenharDoces();
@@ -270,7 +285,9 @@ async function enviarPedido(){
   msg.className="msg"; msg.textContent="Enviando...";
   try{
     await fetch(URL_SCRIPT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(pedido)});
-    msg.className="msg ok"; msg.textContent=`Pedido ${numero} enviado! Obrigado pela preferência.`;
+    msg.className="msg ok"; msg.textContent=`Pedido ${numero} enviado! Abrindo o WhatsApp...`;
+    const texto = `Olá! Novo pedido ${numero}%0A` + itens.map(i=>`${i.qtd}x ${i.nome}`).join("%0A") + `%0AEntrega: ${reais(taxaEntrega)}%0ATotal: ${reais(total)}%0A%0ACliente: ${nome}%0ATelefone: ${tel}%0AEndereço: ${end}` + (obs ? `%0AObs: ${obs}` : "");
+    window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${texto}`, "_blank");
     carrinho = {}; desenharDoces(); desenharCarrinho();
   }catch(e){ msg.className="msg erro"; msg.textContent="Não foi possível enviar agora. Tente de novo."; }
 }
