@@ -1,226 +1,333 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Doces & Cia (teste)</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Doces & Cia</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f6eff7;--ink:#2a1a2e;--mut:#6f5d73;--line:#e0d0e4;--card:#fff;--acc:#c2185b;--ok:#1e7b6b}
-*{box-sizing:border-box}
-body{margin:0;font-family:"Bricolage Grotesque",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card);position:sticky;top:0;z-index:5}
-h1{font-size:20px;font-weight:800;margin:0}
-nav button{font:inherit;border:1px solid var(--line);background:none;padding:6px 12px;border-radius:20px;cursor:pointer;color:var(--ink)}
-nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-main{max-width:640px;margin:0 auto;padding:16px}
-h2{font-size:18px;margin:20px 0 8px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
-.row b{font-weight:600}.mut{color:var(--mut);font-size:13px}
-.step{display:flex;align-items:center;gap:10px}
-.step button{width:34px;height:34px;border-radius:50%;border:1px solid var(--ink);background:none;font-size:18px;cursor:pointer;color:var(--ink)}
-.step span{min-width:20px;text-align:center;font-weight:600}
-input,select{font:inherit;width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin:4px 0 10px;color:var(--ink)}
-label{font-size:13px;color:var(--mut)}
-.btn{font:inherit;font-weight:600;background:var(--acc);color:#fff;border:0;padding:12px 18px;border-radius:10px;cursor:pointer;width:100%}
-.btn.sm{width:auto;padding:6px 12px;font-size:13px}
-.bar{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
-.bar strong{font-size:20px}
-.msg{padding:12px;border-radius:8px;margin:12px 0;background:#e3f4f0;color:var(--ok)}
-.msg.err{background:#fde7ee;color:var(--acc)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
-.stats div{background:var(--card);border-radius:10px;padding:12px;border:1px solid var(--line)}
-.stats b{display:block;font-size:18px}
-.bars div{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}
-.bars i{display:block;height:14px;background:var(--acc);border-radius:3px}
-.bars span:first-child{width:120px;flex:none}
-.prod{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
-.prod .g{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
-.prod input,.prod select{margin:2px 0;padding:8px}
-.hide{display:none}
+:root{--rosa:#f8d7e0;--rosa2:#f3b6c8;--rosa-forte:#d9648a;--dourado:#c9a24b;--dourado2:#e6c874;--creme:#fff8f2;--choco:#4a2c2a;--cinza:#8a7a78}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Poppins',sans-serif;background:var(--creme);color:var(--choco)}
+h1,h2,h3{font-family:'Playfair Display',serif}
+.hidden{display:none!important}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .7s ease,transform .7s ease}
+.reveal.show{opacity:1;transform:none}
+header{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:14px 22px;background:rgba(255,248,242,.92);backdrop-filter:blur(8px);border-bottom:2px solid var(--dourado2)}
+.logo{font-family:'Playfair Display',serif;font-size:1.5rem;color:var(--rosa-forte)}
+.logo span{color:var(--dourado)}
+.top-btns{display:flex;gap:10px}
+.btn{border:none;cursor:pointer;font-family:inherit;font-weight:600;border-radius:30px;padding:10px 20px;transition:transform .25s,box-shadow .25s;position:relative;overflow:hidden}
+.btn:hover{transform:translateY(-3px);box-shadow:0 8px 18px rgba(217,100,138,.35)}
+.btn-rosa{background:linear-gradient(135deg,var(--rosa-forte),#e98aa8);color:#fff}
+.btn-ouro{background:linear-gradient(135deg,var(--dourado),var(--dourado2));color:var(--choco)}
+.btn::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(120deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg)}
+.btn:hover::after{left:130%;transition:left .7s}
+.hero{text-align:center;padding:70px 20px 60px;background:linear-gradient(160deg,var(--rosa),var(--creme) 70%);position:relative;overflow:hidden}
+.hero h1{font-size:clamp(2rem,6vw,3.4rem);color:var(--rosa-forte)}
+.hero p{max-width:520px;margin:14px auto 26px;color:var(--cinza)}
+.bolha{position:absolute;border-radius:50%;background:radial-gradient(circle,var(--dourado2),transparent 70%);opacity:.35;animation:flutua 7s ease-in-out infinite}
+.b1{width:120px;height:120px;left:6%;top:20%}
+.b2{width:80px;height:80px;right:10%;top:30%;animation-delay:2s}
+.b3{width:60px;height:60px;left:70%;bottom:10%;animation-delay:4s}
+@keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+section{padding:50px 20px;max-width:1050px;margin:0 auto}
+section h2{text-align:center;font-size:2rem;color:var(--rosa-forte);margin-bottom:8px}
+.sub{text-align:center;color:var(--cinza);margin-bottom:30px}
+.linha{width:70px;height:3px;background:var(--dourado);margin:0 auto 14px;border-radius:3px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:22px}
+.card{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 6px 20px rgba(74,44,42,.08);transition:transform .35s,box-shadow .35s;border:1px solid var(--rosa)}
+.card:hover{transform:translateY(-8px);box-shadow:0 16px 34px rgba(217,100,138,.25)}
+.card .foto{height:140px;display:flex;align-items:center;justify-content:center;font-size:4rem;background:linear-gradient(135deg,var(--rosa),var(--creme));transition:transform .4s}
+.card:hover .foto{transform:scale(1.12) rotate(-4deg)}
+.card .info{padding:16px}
+.card h3{font-size:1.15rem}
+.card .desc{font-size:.82rem;color:var(--cinza);margin:4px 0 10px;min-height:34px}
+.preco{color:var(--dourado);font-weight:700;font-size:1.1rem}
+.qtd{display:flex;align-items:center;justify-content:space-between;margin-top:12px}
+.qtd div{display:flex;align-items:center;gap:10px}
+.qtd button{width:32px;height:32px;border-radius:50%;border:2px solid var(--rosa-forte);background:#fff;color:var(--rosa-forte);font-size:1.1rem;cursor:pointer;transition:.2s}
+.qtd button:hover{background:var(--rosa-forte);color:#fff;transform:scale(1.15)}
+.caixa{background:#fff;border-radius:22px;padding:24px;box-shadow:0 6px 20px rgba(74,44,42,.08);border:1px solid var(--rosa);margin-bottom:22px}
+.caixa h3{color:var(--rosa-forte);margin-bottom:12px}
+input,select{width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--rosa);font-family:inherit;font-size:1rem;outline:none;transition:border .2s}
+input:focus,select:focus{border-color:var(--dourado)}
+.cep-linha{display:flex;gap:10px}
+.cep-linha input{flex:1}
+.msg{margin-top:10px;font-size:.92rem}
+.ok{color:#2e8b57}.erro{color:#c0392b}
+.item-carrinho{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--rosa2)}
+.total{display:flex;justify-content:space-between;font-size:1.2rem;font-weight:700;margin-top:14px}
+.total span:last-child{color:var(--dourado)}
+footer{text-align:center;padding:30px 20px;background:var(--choco);color:var(--rosa);margin-top:30px}
+footer b{color:var(--dourado2)}
+.adm-wrap{max-width:1050px;margin:0 auto;padding:30px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px}
+.kpi{background:linear-gradient(135deg,#fff,var(--rosa));border-radius:20px;padding:20px;border:1px solid var(--rosa2);transition:transform .3s}
+.kpi:hover{transform:translateY(-5px)}
+.kpi small{color:var(--cinza)}
+.kpi b{display:block;font-size:1.7rem;font-family:'Playfair Display',serif;color:var(--rosa-forte)}
+table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{background:var(--rosa);padding:10px;text-align:left}
+td{padding:10px;border-bottom:1px solid var(--rosa)}
+.barra{height:12px;border-radius:8px;background:var(--rosa);overflow:hidden;margin-top:4px}
+.barra i{display:block;height:100%;background:linear-gradient(90deg,var(--dourado),var(--rosa-forte));transition:width 1s}
+.login{max-width:340px;margin:80px auto;text-align:center}
 </style>
 </head>
 <body>
-<header><h1>Doces & Cia <span class="mut">teste</span></h1>
-<nav><button id="tc" class="on">Cliente</button> <button id="ta">Adm</button></nav></header>
-<main>
-<div id="msg"></div>
 
-<section id="cli">
-  <h2>Escolha seus doces</h2>
-  <div id="lista" class="mut">Carregando…</div>
-  <h2>Seus dados</h2>
-  <label>Nome</label><input id="nome" autocomplete="name">
-  <label>WhatsApp</label><input id="zap" inputmode="tel" autocomplete="tel">
-  <label>Pagamento</label>
-  <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
-  <button class="btn" id="enviar">Fazer pedido</button>
-  <div class="bar"><span class="mut">Total</span><strong id="tot">R$ 0,00</strong></div>
-</section>
+<header>
+  <div class="logo">Doces <span>&</span> Cia</div>
+  <div class="top-btns">
+    <button class="btn btn-ouro" id="btnAdm" onclick="abrirAdm()">Adm</button>
+    <button class="btn btn-rosa hidden" id="btnVoltar" onclick="voltarCliente()">Voltar ao site</button>
+  </div>
+</header>
 
-<section id="adm" class="hide">
-  <div id="login">
-    <h2>Entrar no painel</h2>
-    <label>Senha de teste</label><input id="pin" type="password" inputmode="numeric">
-    <button class="btn" id="entrar">Entrar</button>
+<!-- ================= CLIENTE ================= -->
+<div id="telaCliente">
+  <div class="hero">
+    <div class="bolha b1"></div><div class="bolha b2"></div><div class="bolha b3"></div>
+    <h1 class="reveal">Doces feitos com carinho</h1>
+    <p class="reveal">Escolha seus doces favoritos, confira a entrega para o seu CEP e envie o pedido em poucos toques.</p>
+    <button class="btn btn-rosa reveal" onclick="document.getElementById('vitrine').scrollIntoView()">Ver os doces</button>
   </div>
-  <div id="painel" class="hide">
-    <div class="stats"><div><span class="mut">Vendido</span><b id="s1"></b></div><div><span class="mut">Pedidos</span><b id="s2"></b></div><div><span class="mut">Ticket médio</span><b id="s3"></b></div></div>
-    <h2>Vendas por produto</h2><div class="bars" id="bars"></div>
-    <h2>Produtos</h2><div id="prods"></div>
-    <h2>Últimos pedidos</h2><div id="peds"></div>
+
+  <section id="vitrine">
+    <div class="linha"></div>
+    <h2 class="reveal">Nossos doces</h2>
+    <p class="sub reveal">Feitos na hora, com ingredientes selecionados</p>
+    <div class="grade" id="grade"></div>
+  </section>
+
+  <section>
+    <div class="caixa reveal">
+      <h3>📍 Entrega</h3>
+      <div class="cep-linha">
+        <input id="cep" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (ex.: 01310-100)">
+        <button class="btn btn-ouro" onclick="consultarCep()">Calcular</button>
+      </div>
+      <div class="msg" id="msgCep"></div>
+    </div>
+
+    <div class="caixa reveal">
+      <h3>🛒 Seu pedido</h3>
+      <div id="itens"><p style="color:var(--cinza)">Nenhum doce escolhido ainda.</p></div>
+      <div class="total"><span>Entrega</span><span id="vEntrega">R$ 0,00</span></div>
+      <div class="total"><span>Total</span><span id="vTotal">R$ 0,00</span></div>
+      <button class="btn btn-rosa" style="width:100%;margin-top:18px;padding:14px" onclick="enviarPedido()">Enviar pedido</button>
+      <div class="msg" id="msgPedido"></div>
+    </div>
+  </section>
+
+  <footer>
+    <p><b>Doces & Cia</b> · Atendimento todos os dias, das 9h às 18h</p>
+    <p style="margin-top:6px;font-size:.85rem">Site de demonstração</p>
+  </footer>
+</div>
+
+<!-- ================= ADM ================= -->
+<div id="telaAdm" class="hidden">
+  <div class="login" id="loginAdm">
+    <h2 style="color:var(--rosa-forte);margin-bottom:16px">Área do Adm</h2>
+    <input type="password" id="senhaAdm" placeholder="Senha" onkeydown="if(event.key==='Enter')entrarAdm()">
+    <button class="btn btn-rosa" style="width:100%;margin-top:12px;padding:12px" onclick="entrarAdm()">Entrar</button>
+    <div class="msg erro" id="msgSenha"></div>
   </div>
-</section>
-</main>
+
+  <div class="adm-wrap hidden" id="painelAdm">
+    <h2 style="color:var(--rosa-forte);margin-bottom:4px">Painel de vendas</h2>
+    <p class="sub" style="text-align:left">Resumo dos pedidos recebidos</p>
+    <div class="kpis">
+      <div class="kpi"><small>Pedidos</small><b id="kPedidos">0</b></div>
+      <div class="kpi"><small>Faturamento</small><b id="kFat">R$ 0,00</b></div>
+      <div class="kpi"><small>Ticket médio</small><b id="kTicket">R$ 0,00</b></div>
+      <div class="kpi"><small>Doce mais pedido</small><b id="kTop" style="font-size:1.2rem">-</b></div>
+    </div>
+    <div class="caixa"><h3>Doces mais pedidos</h3><div id="ranking"></div></div>
+    <div class="caixa"><h3>Últimos pedidos</h3>
+      <div style="overflow-x:auto"><table><thead><tr><th>Nº</th><th>Data</th><th>Itens</th><th>Total</th></tr></thead><tbody id="tabPedidos"></tbody></table></div>
+    </div>
+  </div>
+</div>
 
 <script>
-// Endereço do Apps Script (a ponte com a planilha Teste Doces)
-const API = "https://script.google.com/macros/s/AKfycbzvWm64ovzKs-en3Csh3PEvv5lSFn58QUU5bE6Ko06acohe3DiTv27O2SQwY_w8GtIsvw/exec";
-const PIN = "1234"; // só para teste: no projeto sério o login precisa ser feito de verdade
+// ===== CONFIGURAÇÃO =====
+const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbzvWm64ovzKs-en3Csh3PEvv5lSFn58QUU5bE6Ko06acohe3DiTv27O2SQwY_w8GtIsvw/exec";
+const SENHA_ADM = "1234"; // senha de teste
 
-const $ = id => document.getElementById(id);
-const num = v => Number(String(v).replace(",", ".")) || 0;
-const brl = n => n.toLocaleString("pt-BR", {style: "currency", currency: "BRL"});
-const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const aviso = (t, erro) => { $("msg").innerHTML = t ? '<div class="msg' + (erro ? " err" : "") + '">' + esc(t) + "</div>" : ""; };
+// Doces de reserva, usados se a planilha não responder
+const DOCES_RESERVA = [
+  {id:1,nome:"Brigadeiro gourmet",desc:"Chocolate belga e granulado",preco:4.5,emoji:"🍫"},
+  {id:2,nome:"Beijinho",desc:"Coco cremoso com cravo",preco:4.0,emoji:"🥥"},
+  {id:3,nome:"Cupcake de morango",desc:"Massa fofinha e cobertura de creme",preco:9.0,emoji:"🧁"},
+  {id:4,nome:"Brownie",desc:"Casquinha crocante, centro macio",preco:8.0,emoji:"🍰"},
+  {id:5,nome:"Torta de limão",desc:"Fatia com merengue maçaricado",preco:12.0,emoji:"🍋"},
+  {id:6,nome:"Macaron",desc:"Crocante por fora, macio por dentro",preco:7.0,emoji:"🍪"}
+];
 
-async function ler() {
-  const r = await fetch(API + "?acao=tudo");
-  return r.json();
+let doces = [];
+let carrinho = {};
+let taxaEntrega = 0;
+const reais = v => "R$ " + Number(v).toFixed(2).replace(".", ",");
+
+// ===== CLIENTE =====
+async function carregarDoces(){
+  try{
+    const r = await fetch(URL_SCRIPT + "?acao=produtos");
+    const d = await r.json();
+    const lista = Array.isArray(d) ? d : (d.produtos || []);
+    doces = lista.length ? lista.map((p,i)=>({
+      id: p.id ?? i+1,
+      nome: p.nome || p.Nome,
+      desc: p.descricao || p.desc || p.Descricao || "",
+      preco: parseFloat(p.preco ?? p.Preco ?? 0),
+      emoji: p.emoji || DOCES_RESERVA[i % DOCES_RESERVA.length].emoji
+    })) : DOCES_RESERVA;
+  }catch(e){ doces = DOCES_RESERVA; }
+  desenharDoces();
 }
-async function enviar(obj) {
-  const r = await fetch(API, {method: "POST", headers: {"Content-Type": "text/plain;charset=utf-8"}, body: JSON.stringify(obj)});
-  return r.json();
+
+function desenharDoces(){
+  const g = document.getElementById("grade");
+  g.innerHTML = doces.map(d => `
+    <div class="card reveal">
+      <div class="foto">${d.emoji}</div>
+      <div class="info">
+        <h3>${d.nome}</h3>
+        <div class="desc">${d.desc}</div>
+        <div class="preco">${reais(d.preco)}</div>
+        <div class="qtd"><span>Quantidade</span>
+          <div><button onclick="mudar(${d.id},-1)">−</button><b id="q${d.id}">0</b><button onclick="mudar(${d.id},1)">+</button></div>
+        </div>
+      </div>
+    </div>`).join("");
+  ativarReveal();
 }
 
-let produtos = [], qtd = {};
-
-function linhaCalc(p, q) {
-  const bruto = num(p["Preço"]) * q;
-  const pct = num(p["Desconto %"]), min = num(p["Qtd mínima p/ desconto"]);
-  const desc = pct > 0 && q >= min ? bruto * pct / 100 : 0;
-  return {bruto, desc, total: bruto - desc};
+function mudar(id,delta){
+  carrinho[id] = Math.max(0,(carrinho[id]||0)+delta);
+  document.getElementById("q"+id).textContent = carrinho[id];
+  desenharCarrinho();
 }
 
-function desenhaLista() {
-  $("lista").innerHTML = "";
-  produtos.filter(p => p["Ativo"] === "Sim").forEach(p => {
-    const id = p["ID"], pct = num(p["Desconto %"]), min = num(p["Qtd mínima p/ desconto"]);
-    const d = document.createElement("div");
-    d.className = "row";
-    d.innerHTML = '<div><b>' + esc(p["Produto"]) + '</b><div class="mut">' + brl(num(p["Preço"])) +
-      (pct > 0 ? " · " + pct + "% off a partir de " + min : "") + '</div></div>' +
-      '<div class="step"><button data-i="' + id + '" data-d="-1">−</button><span id="q' + id + '">' + (qtd[id] || 0) + '</span><button data-i="' + id + '" data-d="1">+</button></div>';
-    $("lista").appendChild(d);
+function desenharCarrinho(){
+  const el = document.getElementById("itens");
+  let subtotal = 0, html = "";
+  doces.forEach(d=>{
+    const q = carrinho[d.id]||0;
+    if(q>0){ subtotal += q*d.preco; html += `<div class="item-carrinho"><span>${q}x ${d.nome}</span><span>${reais(q*d.preco)}</span></div>`; }
   });
-  $("lista").querySelectorAll("button").forEach(b => b.onclick = () => {
-    const i = b.dataset.i;
-    qtd[i] = Math.max(0, (qtd[i] || 0) + Number(b.dataset.d));
-    $("q" + i).textContent = qtd[i];
-    total();
-  });
+  el.innerHTML = html || '<p style="color:var(--cinza)">Nenhum doce escolhido ainda.</p>';
+  document.getElementById("vEntrega").textContent = reais(taxaEntrega);
+  document.getElementById("vTotal").textContent = reais(subtotal + (subtotal>0?taxaEntrega:0));
 }
 
-function total() {
-  let t = 0;
-  produtos.forEach(p => { const q = qtd[p["ID"]] || 0; if (q) t += linhaCalc(p, q).total; });
-  $("tot").textContent = brl(t);
+async function consultarCep(){
+  const cep = document.getElementById("cep").value.replace(/\D/g,"");
+  const msg = document.getElementById("msgCep");
+  if(cep.length !== 8){ msg.className="msg erro"; msg.textContent="Digite um CEP com 8 números."; return; }
+  msg.className="msg"; msg.textContent="Consultando...";
+  try{
+    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+    const d = await r.json();
+    if(d.erro){ msg.className="msg erro"; msg.textContent="CEP não encontrado."; return; }
+    // Regra de teste: taxa e prazo por cidade
+    const local = d.localidade === "São Paulo";
+    taxaEntrega = local ? 6 : 12;
+    const prazo = local ? "40 a 60 minutos" : "1h30 a 2h";
+    msg.className="msg ok";
+    msg.textContent = `Entregamos em ${d.bairro ? d.bairro + ", " : ""}${d.localidade}/${d.uf}. Taxa ${reais(taxaEntrega)} · tempo estimado: ${prazo}.`;
+    desenharCarrinho();
+  }catch(e){ msg.className="msg erro"; msg.textContent="Não consegui consultar o CEP agora."; }
 }
 
-$("enviar").onclick = async () => {
-  const itens = produtos.filter(p => (qtd[p["ID"]] || 0) > 0);
-  if (!itens.length) return aviso("Escolha pelo menos um doce.", true);
-  if (!$("nome").value.trim() || !$("zap").value.trim()) return aviso("Preencha nome e WhatsApp.", true);
-  $("enviar").disabled = true;
-  aviso("Enviando pedido…");
-  try {
-    for (const p of itens) {
-      const q = qtd[p["ID"]], c = linhaCalc(p, q);
-      const r = await enviar({acao: "novoPedido", cliente: $("nome").value.trim(), whatsapp: $("zap").value.trim(),
-        produto: p["Produto"], qtd: q, valorBruto: c.bruto, desconto: c.desc, total: c.total, pagamento: $("pag").value});
-      if (!r.ok) throw new Error(r.erro || "falha");
-    }
-    qtd = {}; desenhaLista(); total();
-    aviso("Pedido enviado! Status: aguardando pagamento.");
-  } catch (e) {
-    aviso("Não foi possível enviar o pedido. Tente de novo.", true);
-  }
-  $("enviar").disabled = false;
-};
-
-async function carregaCliente() {
-  try {
-    const d = await ler();
-    produtos = d.produtos || [];
-    desenhaLista(); total();
-  } catch (e) {
-    $("lista").textContent = "Não foi possível carregar os produtos.";
-  }
+async function enviarPedido(){
+  const msg = document.getElementById("msgPedido");
+  const itens = doces.filter(d=>(carrinho[d.id]||0)>0).map(d=>({nome:d.nome,qtd:carrinho[d.id],preco:d.preco}));
+  if(!itens.length){ msg.className="msg erro"; msg.textContent="Escolha pelo menos um doce."; return; }
+  const subtotal = itens.reduce((s,i)=>s+i.qtd*i.preco,0);
+  const total = subtotal + taxaEntrega;
+  const numero = "P" + Date.now().toString().slice(-6);
+  // Sem nome, telefone ou endereço: só itens, total e número do pedido
+  const pedido = {acao:"pedido", numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total};
+  msg.className="msg"; msg.textContent="Enviando...";
+  try{
+    await fetch(URL_SCRIPT, {method:"POST", mode:"no-cors", headers:{"Content-Type":"text/plain"}, body:JSON.stringify(pedido)});
+    msg.className="msg ok"; msg.textContent=`Pedido ${numero} enviado! Obrigado pela preferência.`;
+    carrinho = {}; desenharDoces(); desenharCarrinho();
+  }catch(e){ msg.className="msg erro"; msg.textContent="Não foi possível enviar agora. Tente de novo."; }
 }
 
-async function carregaAdm() {
-  try {
-    const d = await ler();
-    produtos = d.produtos || [];
-    const peds = d.pedidos || [];
-    const soma = peds.reduce((a, p) => a + num(p["Total"]), 0);
-    $("s1").textContent = brl(soma);
-    $("s2").textContent = peds.length;
-    $("s3").textContent = brl(peds.length ? soma / peds.length : 0);
-
-    const por = {};
-    peds.forEach(p => por[p["Produto"]] = (por[p["Produto"]] || 0) + num(p["Total"]));
-    const max = Math.max(1, ...Object.values(por));
-    $("bars").innerHTML = Object.entries(por).sort((a, b) => b[1] - a[1]).map(([n, v]) =>
-      '<div><span>' + esc(n) + '</span><i style="width:' + (v / max * 100) + '%"></i><span>' + brl(v) + "</span></div>").join("") || '<span class="mut">Sem vendas ainda.</span>';
-
-    $("prods").innerHTML = "";
-    produtos.forEach(p => {
-      const d = document.createElement("div");
-      d.className = "prod";
-      d.innerHTML = '<b>' + esc(p["Produto"]) + '</b><div class="g">' +
-        '<div><label>Preço</label><input data-k="preco" value="' + esc(p["Preço"]) + '"></div>' +
-        '<div><label>Desc. %</label><input data-k="desconto" value="' + esc(p["Desconto %"]) + '"></div>' +
-        '<div><label>Qtd mín.</label><input data-k="qtdMin" value="' + esc(p["Qtd mínima p/ desconto"]) + '"></div>' +
-        '<div><label>Ativo</label><select data-k="ativo"><option' + (p["Ativo"] === "Sim" ? " selected" : "") + '>Sim</option><option' + (p["Ativo"] === "Sim" ? "" : " selected") + '>Não</option></select></div></div>' +
-        '<button class="btn sm" style="margin-top:8px">Salvar</button>';
-      d.querySelector("button").onclick = async () => {
-        const o = {acao: "atualizarProduto", id: p["ID"]};
-        d.querySelectorAll("[data-k]").forEach(i => o[i.dataset.k] = i.dataset.k === "ativo" ? i.value : num(i.value));
-        const r = await enviar(o);
-        aviso(r.ok ? p["Produto"] + " atualizado." : "Não foi possível salvar.", !r.ok);
-      };
-      $("prods").appendChild(d);
-    });
-
-    $("peds").innerHTML = peds.slice(-8).reverse().map(p =>
-      '<div class="row"><div><b>' + esc(p["Cliente"]) + '</b><div class="mut">' + esc(String(p["Data do pedido"]).slice(0, 10)) + " · " + esc(p["Qtd"]) + "× " + esc(p["Produto"]) + " · " + esc(p["Pagamento"]) +
-      '</div></div><div><b>' + brl(num(p["Total"])) + '</b><div class="mut">' + esc(p["Status"]) + "</div></div></div>").join("");
-  } catch (e) {
-    aviso("Não foi possível carregar o painel.", true);
-  }
+// ===== ADM =====
+function abrirAdm(){
+  document.getElementById("telaCliente").classList.add("hidden");
+  document.getElementById("telaAdm").classList.remove("hidden");
+  document.getElementById("btnAdm").classList.add("hidden");
+  document.getElementById("btnVoltar").classList.remove("hidden");
+  window.scrollTo(0,0);
+}
+function voltarCliente(){
+  document.getElementById("telaAdm").classList.add("hidden");
+  document.getElementById("telaCliente").classList.remove("hidden");
+  document.getElementById("btnVoltar").classList.add("hidden");
+  document.getElementById("btnAdm").classList.remove("hidden");
+  ativarReveal();
+}
+function entrarAdm(){
+  const s = document.getElementById("senhaAdm").value;
+  if(s !== SENHA_ADM){ document.getElementById("msgSenha").textContent="Senha incorreta."; return; }
+  document.getElementById("loginAdm").classList.add("hidden");
+  document.getElementById("painelAdm").classList.remove("hidden");
+  carregarPedidos();
 }
 
-function mostra(adm) {
-  $("cli").classList.toggle("hide", adm);
-  $("adm").classList.toggle("hide", !adm);
-  $("tc").classList.toggle("on", !adm);
-  $("ta").classList.toggle("on", adm);
-  aviso("");
-  location.hash = adm ? "admin" : "";
-}
-$("tc").onclick = () => mostra(false);
-$("ta").onclick = () => mostra(true);
-$("entrar").onclick = () => {
-  if ($("pin").value !== PIN) return aviso("Senha incorreta.", true);
-  aviso("");
-  $("login").classList.add("hide");
-  $("painel").classList.remove("hide");
-  carregaAdm();
-};
+async function carregarPedidos(){
+  let pedidos = [];
+  try{
+    const r = await fetch(URL_SCRIPT + "?acao=pedidos");
+    const d = await r.json();
+    pedidos = Array.isArray(d) ? d : (d.pedidos || []);
+  }catch(e){}
+  const norm = pedidos.map(p=>({
+    numero: p.numero ?? p.Numero ?? p.id ?? "-",
+    data: p.data ?? p.Data ?? "",
+    itens: p.itens ?? p.Itens ?? "",
+    total: parseFloat(p.total ?? p.Total ?? 0) || 0
+  }));
+  const n = norm.length;
+  const fat = norm.reduce((s,p)=>s+p.total,0);
+  document.getElementById("kPedidos").textContent = n;
+  document.getElementById("kFat").textContent = reais(fat);
+  document.getElementById("kTicket").textContent = reais(n ? fat/n : 0);
 
-carregaCliente();
-if (location.hash === "#admin") mostra(true);
+  // ranking de doces: conta as quantidades dentro do texto dos itens (ex.: "2x Brownie, 1x Macaron")
+  const cont = {};
+  norm.forEach(p=>String(p.itens).split(",").forEach(t=>{
+    const m = t.trim().match(/^(\d+)\s*x\s*(.+)$/i);
+    if(m){ cont[m[2].trim()] = (cont[m[2].trim()]||0) + parseInt(m[1]); }
+  }));
+  const ord = Object.entries(cont).sort((a,b)=>b[1]-a[1]);
+  document.getElementById("kTop").textContent = ord.length ? ord[0][0] : "-";
+  const max = ord.length ? ord[0][1] : 1;
+  document.getElementById("ranking").innerHTML = ord.slice(0,6).map(([nome,q])=>
+    `<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between"><span>${nome}</span><b>${q}</b></div><div class="barra"><i style="width:${(q/max)*100}%"></i></div></div>`
+  ).join("") || '<p style="color:var(--cinza)">Ainda sem pedidos.</p>';
+  document.getElementById("tabPedidos").innerHTML = norm.slice(-8).reverse().map(p=>
+    `<tr><td>${p.numero}</td><td>${p.data}</td><td>${p.itens}</td><td>${reais(p.total)}</td></tr>`
+  ).join("");
+}
+
+// ===== MOVIMENTO AO ROLAR =====
+function ativarReveal(){
+  const obs = new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("show"); obs.unobserve(e.target);} }),{threshold:.12});
+  document.querySelectorAll(".reveal:not(.show)").forEach(el=>obs.observe(el));
+}
+
+carregarDoces();
+ativarReveal();
 </script>
 </body>
 </html>
