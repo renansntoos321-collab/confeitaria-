@@ -108,7 +108,7 @@ td{padding:10px;border-bottom:1px solid var(--rosa)}
     <div class="caixa reveal">
       <h3>📍 Entrega</h3>
       <div class="cep-linha">
-        <input id="cep" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (ex.: 01310-100)">
+        <input id="cep" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (ex.: 01310-100)" oninput="if(this.value.replace(/\D/g,'').length===8)consultarCep()">
         <button class="btn btn-ouro" onclick="consultarCep()">Calcular</button>
       </div>
       <div class="msg" id="msgCep"></div>
@@ -118,8 +118,9 @@ td{padding:10px;border-bottom:1px solid var(--rosa)}
       <h3>🧾 Seus dados</h3>
       <input id="cNome" placeholder="Nome completo" style="margin-bottom:10px">
       <input id="cTel" inputmode="tel" placeholder="Telefone com DDD" style="margin-bottom:10px">
-      <input id="cEnd" placeholder="Endereço e número" style="margin-bottom:10px">
-      <input id="cObs" placeholder="Complemento ou observação (opcional)">
+      <input id="cEnd" placeholder="Rua, bairro e cidade (preenche pelo CEP)" readonly style="margin-bottom:10px;background:#fbeef2">
+      <input id="cNum" inputmode="numeric" placeholder="Número" style="margin-bottom:10px">
+      <input id="cObs" placeholder="Complemento (opcional)">
     </div>
 
     <div class="caixa reveal">
@@ -258,6 +259,8 @@ async function consultarCep(){
     const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
     const d = await r.json();
     if(d.erro){ msg.className="msg erro"; msg.textContent="CEP não encontrado."; return; }
+    document.getElementById("cEnd").value = [d.logradouro, d.bairro, d.localidade + "/" + d.uf].filter(Boolean).join(", ");
+    document.getElementById("cNum").focus();
     // Regra de teste: taxa e prazo por cidade
     const local = d.localidade === "São Paulo";
     taxaEntrega = local ? 6 : 12;
@@ -277,9 +280,11 @@ async function enviarPedido(){
   const numero = "P" + Date.now().toString().slice(-6);
   const nome = document.getElementById("cNome").value.trim();
   const tel = document.getElementById("cTel").value.trim();
-  const end = document.getElementById("cEnd").value.trim();
+  const rua = document.getElementById("cEnd").value.trim();
+  const num = document.getElementById("cNum").value.trim();
   const obs = document.getElementById("cObs").value.trim();
-  if(!nome || !tel || !end){ msg.className="msg erro"; msg.textContent="Preencha nome, telefone e endereço."; return; }
+  if(!nome || !tel || !rua || !num){ msg.className="msg erro"; msg.textContent="Preencha nome, telefone, CEP e número."; return; }
+  const end = rua + ", nº " + num;
   // TESTE: use só dados fictícios. No projeto final, dados pessoais não vão para o Google Sheets.
   const pedido = {acao:"pedido", numero, itens: itens.map(i=>i.qtd+"x "+i.nome).join(", "), total, nome, telefone: tel, endereco: end, obs};
   msg.className="msg"; msg.textContent="Enviando...";
