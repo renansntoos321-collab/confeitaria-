@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Doces & Cia</title>
 <style>
-:root{--bg:#fdf8f6;--rosa:#b07a7e;--rosa2:#8e5a5f;--suave:#f8e9e6;--txt:#6e4a4e;--cinza:#8a7a7a;--borda:#f0e0dc}
+:root{--bg:#fdf8f6;--rosa:#b07a7e;--rosa2:#8e5a5f;--suave:#f8e9e6;--txt:#6e4a4e;--cinza:#8a7a7a;--borda:#f0e0dc;--hh:66px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{font-family:Georgia,serif;background:var(--bg);color:var(--txt);overflow-x:hidden;word-break:break-word;padding-bottom:90px}
+html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:hidden}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--txt);overflow-x:hidden;width:100%;position:relative;word-break:break-word;padding-bottom:90px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 12px;background:rgba(253,248,246,.94);backdrop-filter:blur(8px)}
 header button{background:none;border:0;color:var(--rosa);position:relative;width:44px;height:44px;cursor:pointer}
@@ -18,13 +18,13 @@ header button{background:none;border:0;color:var(--rosa);position:relative;width
 .logo .linha svg{width:18px;height:18px;animation:bate 1.8s infinite}
 .logo h1{font-size:27px;font-weight:normal;color:var(--rosa);line-height:1}
 .logo small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;margin-top:4px;color:var(--rosa)}
-#badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--rosa);color:#fff;font:bold 11px/18px Arial,sans-serif;text-align:center;padding:0 4px;transition:.2s}
+#badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--rosa);color:#fff;font:bold 11px/18px Arial,sans-serif;text-align:center;padding:0 4px}
 #badge.pulo{animation:pulo .4s}
 #menu{display:none;position:absolute;top:60px;left:12px;background:#fff;border:1px solid var(--borda);border-radius:16px;box-shadow:0 10px 30px rgba(142,90,95,.15);padding:8px;z-index:30}
 #menu.aberto{display:block;animation:desce .25s both}
 #menu a{display:block;padding:12px 18px;color:var(--txt);text-decoration:none;font:14px Arial,sans-serif;border-radius:10px}
 #menu a:active{background:var(--suave)}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;align-items:center;padding:14px 16px 10px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;align-items:center;padding:14px 16px 10px;overflow:hidden}
 .hero small{font:11px Arial,sans-serif;letter-spacing:2.5px;color:var(--rosa);animation:sobe .7s .1s both;display:block}
 .hero h2{font-size:30px;font-weight:normal;color:var(--rosa);line-height:1.15;margin:10px 0;animation:sobe .7s .25s both}
 .hero p{font:13px/1.55 Arial,sans-serif;color:var(--cinza);animation:sobe .7s .4s both}
@@ -38,13 +38,19 @@ header button{background:none;border:0;color:var(--rosa);position:relative;width
 section{padding:8px 16px 16px}
 .titulo{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
 .titulo h3{font-size:24px;font-weight:normal;color:var(--rosa)}
-.titulo span{font:11px Arial,sans-serif;letter-spacing:1.5px;color:var(--rosa);text-transform:uppercase}
-#busca{display:none;margin:6px 0}
-#busca.aberta{display:block;animation:desce .3s both}
-.fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 16px;margin:0 -16px;scrollbar-width:none}
-.fila::-webkit-scrollbar{display:none}
-.card{flex:0 0 156px;scroll-snap-align:start;background:#fff;border-radius:20px;padding:8px;box-shadow:0 6px 18px rgba(142,90,95,.1);display:flex;flex-direction:column;opacity:0;transform:translateX(30px) scale(.95);transition:opacity .6s,transform .6s}
-.card.vis{opacity:1;transform:none}
+.titulo button{background:none;border:0;font:12px Arial,sans-serif;color:var(--rosa);cursor:pointer;padding:6px}
+#fechado{background:#fff;border-radius:20px;padding:22px 16px;text-align:center;box-shadow:0 6px 18px rgba(142,90,95,.08)}
+#fechado .emos{font-size:34px;letter-spacing:6px;margin-bottom:10px;animation:flutua 3.5s ease-in-out infinite}
+#fechado p{font:13px/1.5 Arial,sans-serif;color:var(--cinza);margin-bottom:14px}
+#aberto{display:none}
+#aberto.on{display:block;animation:sobe .5s both}
+#q{margin:2px 0 4px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;margin:0 -16px;position:sticky;top:var(--hh);z-index:15;background:rgba(253,248,246,.96);backdrop-filter:blur(8px);scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--borda);background:#fff;color:var(--rosa2);border-radius:999px;padding:10px 16px;font:bold 13px Arial,sans-serif;cursor:pointer;transition:.25s}
+.chip.on{background:var(--rosa);color:#fff;border-color:var(--rosa);transform:scale(1.05);box-shadow:0 4px 12px rgba(142,90,95,.3)}
+.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0 12px}
+.card{background:#fff;border-radius:20px;padding:8px;box-shadow:0 6px 18px rgba(142,90,95,.1);display:flex;flex-direction:column;animation:sobe .5s both}
 .foto{height:112px;border-radius:14px;background:linear-gradient(135deg,#f8e1dc,#f3d3cf);display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
 .foto img{width:100%;height:100%;object-fit:cover}
 .card h4{font-size:16px;font-weight:normal;color:var(--rosa2);margin:10px 4px 4px;line-height:1.2}
@@ -58,14 +64,22 @@ section{padding:8px 16px 16px}
 .faixa svg{width:40px;height:40px;flex:none;animation:bate 1.8s infinite}
 .faixa p{font-size:17px;line-height:1.25;flex:1}
 .faixa small{font:9px/1.9 Arial,sans-serif;letter-spacing:2px;border-left:1px solid #e5c8c4;padding-left:12px}
-.caixa{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(142,90,95,.08)}
+.caixa{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(142,90,95,.08);overflow:hidden}
 label{display:block;font:bold 11px Arial,sans-serif;margin:9px 0 3px;color:var(--rosa2)}
 h5{font:bold 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--rosa);margin:16px 0 2px}
 input,select{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:1px solid var(--borda);border-radius:12px;font:14px Arial,sans-serif;background:#fffdfc;color:var(--txt);-webkit-appearance:none;appearance:none}
+input[type=date]{display:flex;align-items:center;line-height:42px;text-align:left}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.2em}
+input[type=date]::-webkit-datetime-edit{padding:0}
 .linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .linha.l73{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.linha>div,.linha>input,.linha>button{min-width:0}
 .resumo{font:14px Arial,sans-serif;line-height:1.7;white-space:pre-line}
-.total{font:bold 19px Arial,sans-serif;margin:8px 0;color:var(--rosa2)}
+.totalbox{background:linear-gradient(135deg,var(--rosa),var(--rosa2));color:#fff;border-radius:18px;padding:14px 16px;margin:12px 0 4px;font-family:Arial,sans-serif;box-shadow:0 8px 20px rgba(142,90,95,.3)}
+.totalbox .lin{display:flex;justify-content:space-between;font-size:13px;opacity:.92;margin-bottom:4px}
+.totalbox .grande{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,.55);margin-top:8px;padding-top:10px;font-size:12px;letter-spacing:3px}
+.totalbox .grande b{font:bold 32px Georgia,serif;letter-spacing:0;display:inline-block}
+.totalbox .grande b.pop{animation:pulo .45s}
 .aviso{font:12px/1.5 Arial,sans-serif;color:var(--cinza);margin-top:6px}
 .ped{background:#fff;border-radius:18px;padding:14px;margin-top:10px;font-family:Arial,sans-serif;box-shadow:0 6px 18px rgba(142,90,95,.08)}
 .ped .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -92,9 +106,9 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
 @keyframes entra{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
 @keyframes flutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
 @keyframes bate{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-@keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+@keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes brilho{to{background-position:-200% 0}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -104,7 +118,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
   <button onclick="document.getElementById('menu').classList.toggle('aberto')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
   <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>Doces & Cia</h1><small>DOCES MOMENTOS, SEMPRE</small></div>
   <button onclick="location.hash='pedido'" aria-label="Meu pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge">0</span></button>
-  <div id="menu"><a href="#cardapio" onclick="fechaMenu()">Cardápio</a><a href="#pedido" onclick="fechaMenu()">Meu pedido</a><a href="#meus" onclick="fechaMenu()">Meus pedidos</a></div>
+  <div id="menu"><a href="#cardapio" onclick="fechaMenu();abrirCardapio()">Cardápio</a><a href="#pedido" onclick="fechaMenu()">Meu pedido</a><a href="#meus" onclick="fechaMenu()">Meus pedidos</a></div>
 </header>
 
 <div class="hero">
@@ -112,15 +126,23 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
     <small>FEITOS COM CARINHO</small>
     <h2>O doce perfeito para cada momento</h2>
     <p>Brownies, pudins, gelinhos e muito mais. Tudo feito com ingredientes selecionados e muito amor.</p>
-    <a class="btn" href="#cardapio">Ver todos os doces →</a>
+    <a class="btn" href="#cardapio" onclick="abrirCardapio()">Ver todos os doces →</a>
   </div>
   <div class="blob"><span>🍰</span></div>
 </div>
 
 <section id="cardapio">
-  <div class="titulo"><h3>Nossos Doces</h3><span>deslize →</span></div>
-  <div id="busca"><input id="q" placeholder="Buscar doce..." maxlength="30"></div>
-  <div id="lista"><p class="aviso">Carregando os doces...</p></div>
+  <div class="titulo"><h3>Nossos Doces</h3><button id="bFechar" style="display:none" onclick="fecharCardapio()">Fechar ✕</button></div>
+  <div id="fechado">
+    <div class="emos">🍫🍰🍮</div>
+    <p>Escolha entre brownies, sobremesas e muito mais.</p>
+    <button class="btn" onclick="abrirCardapio()">Ver cardápio</button>
+  </div>
+  <div id="aberto">
+    <input id="q" placeholder="🔍 Buscar doce..." maxlength="30">
+    <div class="chips" id="chips"></div>
+    <div class="grade" id="grade"><p class="aviso">Carregando os doces...</p></div>
+  </div>
 </section>
 
 <div class="faixa"><svg><use href="#cor"/></svg><p>Doces que fazem a vida mais doce</p><small>QUALIDADE<br>SABOR<br>CARINHO</small></div>
@@ -129,7 +151,16 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
   <div class="titulo"><h3>Meu pedido</h3></div>
   <div class="caixa">
     <div class="resumo" id="resumo">Nenhum doce escolhido ainda.</div>
-    <div class="total" id="total"></div>
+
+    <label>Cupom de desconto</label>
+    <div class="linha l73"><input id="cupom" maxlength="20" placeholder="Digite o cupom" autocapitalize="characters"><button class="btn claro" id="bCupom" onclick="aplicarCupom()">Aplicar</button></div>
+    <p class="aviso" id="msgCupom"></p>
+
+    <div class="totalbox">
+      <div class="lin"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
+      <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
+      <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
+    </div>
 
     <div class="linha">
       <div><label>Seu nome</label><input id="nome" maxlength="40" placeholder="Nome"></div>
@@ -173,7 +204,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
 
 <nav class="abas">
   <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
-  <a href="#cardapio" data-s="cardapio" onclick="abrirBusca()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
+  <a href="#cardapio" data-s="cardapio" onclick="abrirCardapio(true)"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
   <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
   <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
 </nav>
@@ -184,43 +215,68 @@ const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
 const WHATS="5500000000000"; // <- número da loja, com 55 + DDD
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
-let produtos=[],carrinho={},cache={};
+let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval;
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fechaMenu=()=>$("menu").classList.remove("aberto");
+const rpc=(f,body)=>fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:H,body:JSON.stringify(body)});
+const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
+addEventListener("resize",medir);
 
-/* ---------- Cardápio (fileiras horizontais) ---------- */
+/* ---------- Cardápio em abas (estilo iFood) ---------- */
 async function carregar(){
   try{
     const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=*&order=id",{headers:H});
     if(!r.ok)throw 0;
-    produtos=await r.json();desenhar();
-  }catch(e){$("lista").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
+    produtos=await r.json();
+    cats=[...new Set(produtos.map(p=>p.categoria))];
+    $("chips").innerHTML=cats.map((c,i)=>{
+      const e=produtos.find(p=>p.categoria==c).emoji;
+      return `<button class="chip" id="ch${i}" onclick="selecionar(${i})">${esc(e)} ${esc(c)}</button>`}).join("");
+    selecionar(0);
+  }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
+}
+function abrirCardapio(buscar){
+  $("fechado").style.display="none";$("aberto").classList.add("on");$("bFechar").style.display="block";
+  if(buscar)setTimeout(()=>$("q").focus(),500);
+}
+function fecharCardapio(){
+  $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
 }
 function foto(p){
   return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">`:esc(p.emoji);
 }
-function desenhar(){
-  const cats={};produtos.forEach(p=>(cats[p.categoria]=cats[p.categoria]||[]).push(p));
-  $("lista").innerHTML=Object.keys(cats).map(c=>
-    `<div class="cat"><div class="titulo"><h3 style="font-size:19px">${esc(c)}</h3></div><div class="fila">`+cats[c].map(p=>
-    `<div class="card" data-n="${esc(p.nome.toLowerCase())}"><div class="foto">${foto(p)}</div>
+function mostrar(lista){
+  $("grade").innerHTML=lista.length?lista.map((p,i)=>
+    `<div class="card" style="animation-delay:${i*70}ms"><div class="foto">${foto(p)}</div>
       <h4>${esc(p.nome)}</h4><div class="desc">${esc(p.descricao)}</div><div class="preco">${R(p.preco)}</div>
-      <div class="acao" id="a${p.id}"></div></div>`).join("")+`</div></div>`).join("");
-  produtos.forEach(p=>acao(p.id));
-  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target)}}),{threshold:.2});
-  document.querySelectorAll(".card").forEach((c,i)=>{c.style.transitionDelay=(i%3)*90+"ms";io.observe(c)});
+      <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
+  lista.forEach(p=>acao(p.id));
 }
+function selecionar(i){
+  catAtual=i;$("q").value="";
+  cats.forEach((_,k)=>$("ch"+k).classList.toggle("on",k==i));
+  const ch=$("ch"+i);$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
+  mostrar(produtos.filter(p=>p.categoria==cats[i]));
+}
+$("q").addEventListener("input",e=>{
+  const t=e.target.value.trim().toLowerCase();
+  if(!t)return selecionar(catAtual);
+  cats.forEach((_,k)=>$("ch"+k).classList.remove("on"));
+  mostrar(produtos.filter(p=>(p.nome+" "+p.descricao).toLowerCase().includes(t)));
+});
 function acao(id){
+  const el=$("a"+id);if(!el)return;
   const q=carrinho[id]||0;
-  $("a"+id).innerHTML=q?`<div class="step"><button onclick="mudar(${id},-1)">−</button><b>${q}</b><button onclick="mudar(${id},1)">+</button></div>`
+  el.innerHTML=q?`<div class="step"><button onclick="mudar(${id},-1)">−</button><b>${q}</b><button onclick="mudar(${id},1)">+</button></div>`
     :`<button class="btn" onclick="mudar(${id},1)">Pedir →</button>`;
 }
 function mudar(id,d){
   carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
   acao(id);resumir();
   const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
+  clearTimeout(tReval);tReval=setTimeout(revalidar,400);
 }
 function calc(){
   let t=0;
@@ -229,22 +285,46 @@ function calc(){
     if(p.nome=="Brownies Recheados"&&q>=5)sub*=0.95;
     if(p.nome=="Chocotone"&&q>=5)sub*=0.90;
     t+=sub;return `${q}x ${p.nome} — ${R(sub)}`});
-  return{linhas,t};
+  return{linhas,t:Math.round(t*100)/100};
 }
 function resumir(){
   const {linhas,t}=calc();
+  const d=cupomAt?Math.min(cupomAt.desconto,t):0,total=Math.max(t-d,0);
   $("resumo").textContent=linhas.length?linhas.join("\n"):"Nenhum doce escolhido ainda.";
-  $("total").textContent=linhas.length?"Total: "+R(t):"";
+  $("tSub").textContent=R(t);
+  $("linDesc").style.display=cupomAt?"flex":"none";
+  if(cupomAt){$("tCupomNome").textContent="Cupom "+cupomAt.codigo;$("tDesc").textContent="− "+R(d)}
+  const T=$("tTotal");
+  if(T.textContent!=R(total)){T.textContent=R(total);T.classList.remove("pop");void T.offsetWidth;T.classList.add("pop")}
   $("badge").textContent=Object.values(carrinho).reduce((a,b)=>a+b,0);
 }
-function abrirBusca(){$("busca").classList.add("aberta");setTimeout(()=>$("q").focus(),400)}
-$("q").addEventListener("input",e=>{
-  const t=e.target.value.trim().toLowerCase();
-  document.querySelectorAll(".card").forEach(c=>c.style.display=c.dataset.n.includes(t)?"":"none");
-  document.querySelectorAll(".cat").forEach(c=>c.style.display=[...c.querySelectorAll(".card")].some(x=>x.style.display!="none")?"":"none");
-});
 
-/* ---------- Abas (destaca a seção atual) ---------- */
+/* ---------- Cupom ---------- */
+function msgCupom(txt,ok){const m=$("msgCupom");m.textContent=txt;m.style.color=ok?"#2e7d32":"#b3261e"}
+async function aplicarCupom(){
+  if(cupomAt){cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");resumir();return}
+  const codigo=$("cupom").value.trim().toUpperCase(),t=calc().t;
+  if(!codigo)return;
+  if(!t)return msgCupom("Escolha um doce antes de usar o cupom.");
+  try{
+    const r=(await (await rpc("validar_cupom",{p_codigo:codigo,p_subtotal:t})).json())[0];
+    if(r&&r.r_ok){cupomAt={codigo,desconto:Number(r.r_desconto)};$("cupom").disabled=true;$("bCupom").textContent="Remover";msgCupom("🎉 "+r.r_mensagem+" Você economizou "+R(r.r_desconto),true)}
+    else msgCupom(r?r.r_mensagem:"Cupom inválido.");
+  }catch(_){msgCupom("Não foi possível validar o cupom agora.")}
+  resumir();
+}
+async function revalidar(){ // recalcula o desconto quando o carrinho muda
+  if(!cupomAt)return;
+  const t=calc().t,codigo=cupomAt.codigo;
+  try{
+    const r=t?(await (await rpc("validar_cupom",{p_codigo:codigo,p_subtotal:t})).json())[0]:null;
+    if(r&&r.r_ok)cupomAt.desconto=Number(r.r_desconto);
+    else{cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom(r?r.r_mensagem:"")}
+  }catch(_){}
+  resumir();
+}
+
+/* ---------- Abas de baixo (destaca a seção atual) ---------- */
 const secs=["topo","cardapio","pedido","meus"];
 addEventListener("scroll",()=>{
   let at="topo";secs.forEach(s=>{if($(s).getBoundingClientRect().top<=140)at=s});
@@ -285,16 +365,23 @@ async function enviar(){
   const numero=novoNumero();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
   const w=window.open("","_blank");
-  try{ // só itens, total e data vão ao banco: nada de dados pessoais
-    const r=await fetch(SB_URL+"/rest/v1/pedidos",{method:"POST",headers:{...H,Prefer:"return=minimal"},
-      body:JSON.stringify({numero,itens:linhas.join("; ").slice(0,500),total:Number(t.toFixed(2)),para_quando:quando})});
+  let res;
+  try{ // só itens, total, cupom e data vão ao banco: nada de dados pessoais
+    const r=await rpc("criar_pedido",{p_numero:numero,p_itens:linhas.join("; ").slice(0,500),p_subtotal:t,p_cupom:cupomAt?cupomAt.codigo:null,p_para_quando:quando});
     if(!r.ok)throw 0;
-    guardar(numero);
+    res=(await r.json())[0];
   }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();return}
-  const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${linhas.join("\n")}\n\n*Total:* ${R(t)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  if(!res||res.r_mensagem!="ok"){
+    erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
+    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();return;
+  }
+  guardar(numero);
+  const desc=Number(res.r_desconto),total=Number(res.r_total);
+  const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${linhas.join("\n")}\n\n*Subtotal:* ${R(t)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
-  carrinho={};produtos.forEach(p=>acao(p.id));resumir();
+  carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
+  produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   $("meus").scrollIntoView();
 }
@@ -302,8 +389,7 @@ async function enviar(){
 /* ---------- Meus pedidos ---------- */
 async function consultar(n){
   try{
-    const r=await fetch(SB_URL+"/rest/v1/rpc/consultar_pedido",{method:"POST",headers:H,body:JSON.stringify({p_numero:n})});
-    const d=await r.json();return d[0]||null;
+    const d=await (await rpc("consultar_pedido",{p_numero:n})).json();return d[0]||null;
   }catch(_){return cache[n]||null}
 }
 async function desenharMeus(){
@@ -317,6 +403,7 @@ async function desenharMeus(){
     const idx=ETAPAS.indexOf(p.status);
     return `<div class="ped"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
+      ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
       ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${e}</div>`).join("")}</div>`}
       <div class="acoes"><button class="btn claro" onclick="desenharMeus()">Atualizar</button>
@@ -327,8 +414,7 @@ async function desenharMeus(){
 async function cancelar(n){
   if(!confirm("Quer mesmo cancelar o pedido "+n+"?"))return;
   try{
-    const r=await fetch(SB_URL+"/rest/v1/rpc/cancelar_pedido",{method:"POST",headers:H,body:JSON.stringify({p_numero:n})});
-    const s=await r.json();
+    const s=await (await rpc("cancelar_pedido",{p_numero:n})).json();
     if(s!="Cancelado")alert("Esse pedido já está em preparo e não dá mais para cancelar por aqui.");
   }catch(_){alert("Não foi possível cancelar agora. Tente de novo.")}
   desenharMeus();
@@ -342,7 +428,7 @@ async function buscarNumero(){
 }
 setInterval(()=>{if(document.visibilityState=="visible"&&guardados().length)desenharMeus()},20000);
 
-carregar();desenharMeus();
+medir();carregar();desenharMeus();resumir();
 </script>
 </body>
 </html>
