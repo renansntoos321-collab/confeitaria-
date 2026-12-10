@@ -2,90 +2,131 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Doces & Cia</title>
 <style>
-:root{--creme:#fff8f0;--marrom:#3b2a2a;--dourado:#7a5212;--rosa:#fbe9e7;--borda:#eadfd2}
-*{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:70px}
-body{font-family:Georgia,serif;background:var(--creme);color:var(--marrom);overflow-x:hidden;word-break:break-word}
-header{position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#fffaf4;border-bottom:1px solid var(--borda)}
-.logo{font-weight:bold;font-size:18px}.logo span{color:var(--dourado)}
-nav{display:flex;gap:8px}
-.btn{font:bold 13px Arial,sans-serif;border-radius:999px;padding:10px 16px;border:1px solid var(--borda);background:#fff;color:var(--marrom);cursor:pointer;text-decoration:none;display:inline-block}
-.btn.escuro{background:var(--marrom);color:#fff;border-color:var(--marrom)}
-.btn.dourado{background:var(--dourado);color:#fff;border-color:var(--dourado);padding:14px 24px;font-size:15px}
+:root{--bg:#fdf8f6;--rosa:#b07a7e;--rosa2:#8e5a5f;--suave:#f8e9e6;--txt:#6e4a4e;--cinza:#8a7a7a;--borda:#f0e0dc}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{font-family:Georgia,serif;background:var(--bg);color:var(--txt);overflow-x:hidden;word-break:break-word;padding-bottom:90px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 12px;background:rgba(253,248,246,.94);backdrop-filter:blur(8px)}
+header button{background:none;border:0;color:var(--rosa);position:relative;width:44px;height:44px;cursor:pointer}
+.logo{text-align:center;animation:desce .8s both}
+.logo .linha{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--rosa)}
+.logo .linha:before,.logo .linha:after{content:"";width:34px;height:1px;background:var(--rosa);opacity:.5}
+.logo .linha svg{width:18px;height:18px;animation:bate 1.8s infinite}
+.logo h1{font-size:27px;font-weight:normal;color:var(--rosa);line-height:1}
+.logo small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;margin-top:4px;color:var(--rosa)}
+#badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--rosa);color:#fff;font:bold 11px/18px Arial,sans-serif;text-align:center;padding:0 4px;transition:.2s}
+#badge.pulo{animation:pulo .4s}
+#menu{display:none;position:absolute;top:60px;left:12px;background:#fff;border:1px solid var(--borda);border-radius:16px;box-shadow:0 10px 30px rgba(142,90,95,.15);padding:8px;z-index:30}
+#menu.aberto{display:block;animation:desce .25s both}
+#menu a{display:block;padding:12px 18px;color:var(--txt);text-decoration:none;font:14px Arial,sans-serif;border-radius:10px}
+#menu a:active{background:var(--suave)}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;align-items:center;padding:14px 16px 10px}
+.hero small{font:11px Arial,sans-serif;letter-spacing:2.5px;color:var(--rosa);animation:sobe .7s .1s both;display:block}
+.hero h2{font-size:30px;font-weight:normal;color:var(--rosa);line-height:1.15;margin:10px 0;animation:sobe .7s .25s both}
+.hero p{font:13px/1.55 Arial,sans-serif;color:var(--cinza);animation:sobe .7s .4s both}
+.blob{aspect-ratio:1;border-radius:46% 0 0 46%;margin-right:-16px;background:linear-gradient(135deg,#f8e1dc,#efc9c4);display:flex;align-items:center;justify-content:center;font-size:84px;animation:entra .9s .2s both}
+.blob span{animation:flutua 3.5s ease-in-out infinite;display:block}
+.btn{font:bold 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;border-radius:999px;padding:14px 20px;border:0;background:var(--rosa);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s}
+.btn:active{transform:scale(.94)}
+.btn.claro{background:#fff;color:var(--rosa2);border:1px solid var(--borda);letter-spacing:0;text-transform:none;padding:10px 16px}
 .btn.perigo{color:#b3261e;border-color:#e5b9b5}
-.hero{margin:16px;padding:28px 22px;border-radius:24px;background:linear-gradient(135deg,var(--rosa),#fff3e6);border:1px solid var(--borda);animation:sobe .8s both}
-.hero small{font:bold 11px Arial,sans-serif;letter-spacing:2px;color:var(--dourado)}
-.hero h1{font-size:32px;margin:14px 0;line-height:1.15}
-.hero p{font-family:Arial,sans-serif;font-size:14px;line-height:1.6;margin-bottom:22px;color:#5a4a4a}
-section{padding:8px 16px 20px}
-h2{font-size:22px;margin:16px 0 8px}
-h3{font:bold 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--dourado);margin:14px 0 4px}
-.cat{width:100%;display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:14px 16px;margin-top:10px;font:bold 15px Georgia,serif;color:var(--marrom);cursor:pointer}
-.cat span{font:13px Arial,sans-serif;color:var(--dourado)}
-.cat.aberta{background:var(--rosa)}
-.grade{display:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
-.grade.aberta{display:grid;animation:sobe .4s both}
-.card{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:12px;text-align:center}
-.card .emo{font-size:36px}
-.card b.nm{display:block;margin:4px 0 2px;font-size:14px}
-.preco{font:bold 14px Arial,sans-serif;color:var(--dourado)}
-.det{display:none;margin-top:8px;font:13px Arial,sans-serif;color:#5a4a4a}
-.card.aberto .det{display:block}
-.qtd{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:8px}
-.qtd button{width:32px;height:32px;border-radius:50%;border:1px solid var(--borda);background:var(--creme);font-size:18px;cursor:pointer}
-.card .btn{margin-top:8px;padding:8px 12px;font-size:12px}
-.caixa{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:14px}
-label{display:block;font:bold 11px Arial,sans-serif;margin:9px 0 3px}
-input,select{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:1px solid var(--borda);border-radius:12px;font:14px Arial,sans-serif;background:#fffdfa;color:var(--marrom);-webkit-appearance:none;appearance:none}
+.hero .btn{margin-top:18px;animation:sobe .7s .55s both}
+section{padding:8px 16px 16px}
+.titulo{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
+.titulo h3{font-size:24px;font-weight:normal;color:var(--rosa)}
+.titulo span{font:11px Arial,sans-serif;letter-spacing:1.5px;color:var(--rosa);text-transform:uppercase}
+#busca{display:none;margin:6px 0}
+#busca.aberta{display:block;animation:desce .3s both}
+.fila{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 16px 16px;margin:0 -16px;scrollbar-width:none}
+.fila::-webkit-scrollbar{display:none}
+.card{flex:0 0 156px;scroll-snap-align:start;background:#fff;border-radius:20px;padding:8px;box-shadow:0 6px 18px rgba(142,90,95,.1);display:flex;flex-direction:column;opacity:0;transform:translateX(30px) scale(.95);transition:opacity .6s,transform .6s}
+.card.vis{opacity:1;transform:none}
+.foto{height:112px;border-radius:14px;background:linear-gradient(135deg,#f8e1dc,#f3d3cf);display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
+.foto img{width:100%;height:100%;object-fit:cover}
+.card h4{font-size:16px;font-weight:normal;color:var(--rosa2);margin:10px 4px 4px;line-height:1.2}
+.desc{font:11.5px/1.45 Arial,sans-serif;color:var(--cinza);margin:0 4px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.preco{font:bold 16px Arial,sans-serif;color:var(--rosa2);margin:8px 4px}
+.acao .btn{width:100%;padding:11px;font-size:11px}
+.step{display:flex;align-items:center;justify-content:space-between;background:var(--suave);border-radius:999px;padding:4px}
+.step button{width:34px;height:34px;border-radius:50%;border:0;background:#fff;color:var(--rosa2);font-size:20px;cursor:pointer}
+.step b{font:bold 15px Arial,sans-serif;color:var(--rosa2)}
+.faixa{margin:6px 16px 10px;border-radius:20px;background:linear-gradient(110deg,#f8e9e6,#fbf1ee,#f8e9e6);background-size:200% 100%;animation:brilho 6s linear infinite;padding:18px;display:flex;align-items:center;gap:14px;color:var(--rosa)}
+.faixa svg{width:40px;height:40px;flex:none;animation:bate 1.8s infinite}
+.faixa p{font-size:17px;line-height:1.25;flex:1}
+.faixa small{font:9px/1.9 Arial,sans-serif;letter-spacing:2px;border-left:1px solid #e5c8c4;padding-left:12px}
+.caixa{background:#fff;border-radius:20px;padding:14px;box-shadow:0 6px 18px rgba(142,90,95,.08)}
+label{display:block;font:bold 11px Arial,sans-serif;margin:9px 0 3px;color:var(--rosa2)}
+h5{font:bold 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;color:var(--rosa);margin:16px 0 2px}
+input,select{display:block;width:100%;min-width:0;max-width:100%;height:42px;padding:0 12px;border:1px solid var(--borda);border-radius:12px;font:14px Arial,sans-serif;background:#fffdfc;color:var(--txt);-webkit-appearance:none;appearance:none}
 .linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .linha.l73{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
 .resumo{font:14px Arial,sans-serif;line-height:1.7;white-space:pre-line}
-.total{font:bold 19px Arial,sans-serif;margin:8px 0}
-.aviso{font:12px Arial,sans-serif;color:#5a4a4a;margin-top:6px;line-height:1.5}
-.ped{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:14px;margin-top:10px;font-family:Arial,sans-serif}
+.total{font:bold 19px Arial,sans-serif;margin:8px 0;color:var(--rosa2)}
+.aviso{font:12px/1.5 Arial,sans-serif;color:var(--cinza);margin-top:6px}
+.ped{background:#fff;border-radius:18px;padding:14px;margin-top:10px;font-family:Arial,sans-serif;box-shadow:0 6px 18px rgba(142,90,95,.08)}
 .ped .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ped .topo b{font-size:15px}
-.badge{font-size:11px;font-weight:bold;padding:4px 10px;border-radius:999px;background:var(--rosa);color:var(--dourado)}
+.badge{font-size:11px;font-weight:bold;padding:4px 10px;border-radius:999px;background:var(--suave);color:var(--rosa2)}
 .badge.cancel{background:#fde7e5;color:#b3261e}
 .badge.ok{background:#e4f3e6;color:#2e7d32}
-.ped p{font-size:13px;margin-top:6px;line-height:1.5;color:#5a4a4a}
+.ped p{font-size:13px;margin-top:6px;line-height:1.5;color:var(--cinza)}
 .etapas{display:flex;margin:14px 0 4px}
-.etapa{flex:1;text-align:center;font-size:10px;color:#a89a8a;position:relative}
+.etapa{flex:1;text-align:center;font-size:10px;color:#b9aaaa;position:relative}
 .etapa i{display:block;width:14px;height:14px;border-radius:50%;background:var(--borda);margin:0 auto 4px;position:relative;z-index:1}
-.etapa::before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--borda)}
-.etapa:first-child::before{display:none}
-.etapa.feito{color:var(--dourado);font-weight:bold}
-.etapa.feito i,.etapa.feito::before{background:var(--dourado)}
+.etapa:before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--borda)}
+.etapa:first-child:before{display:none}
+.etapa.feito{color:var(--rosa2);font-weight:bold}
+.etapa.feito i,.etapa.feito:before{background:var(--rosa)}
 .acoes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acoes .btn{padding:8px 14px;font-size:12px}
-footer{text-align:center;padding:24px;font:12px Arial,sans-serif;color:#8a7a7a}
-@keyframes sobe{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.acoes .btn{padding:9px 14px;font-size:12px}
+nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--borda);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
+nav.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;font:11px Arial,sans-serif;color:#b9a5a5;text-decoration:none;transition:.2s}
+nav.abas a.on{color:var(--rosa2);transform:translateY(-2px)}
+footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cinza)}
+@keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@keyframes desce{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes entra{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
+@keyframes flutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+@keyframes bate{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.5)}}
+@keyframes brilho{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<header>
-  <div class="logo">Doces <span>&</span> Cia</div>
-  <nav><a class="btn" href="#cardapio">Cardápio</a><a class="btn escuro" href="#pedido">Pedir agora</a></nav>
+<svg width="0" height="0" style="position:absolute"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.500-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
+
+<header id="topo">
+  <button onclick="document.getElementById('menu').classList.toggle('aberto')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
+  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>Doces & Cia</h1><small>DOCES MOMENTOS, SEMPRE</small></div>
+  <button onclick="location.hash='pedido'" aria-label="Meu pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge">0</span></button>
+  <div id="menu"><a href="#cardapio" onclick="fechaMenu()">Cardápio</a><a href="#pedido" onclick="fechaMenu()">Meu pedido</a><a href="#meus" onclick="fechaMenu()">Meus pedidos</a></div>
 </header>
 
 <div class="hero">
-  <small>UM PEDACINHO DE FELICIDADE</small>
-  <h1>Doces feitos com carinho</h1>
-  <p>Receitas artesanais, ingredientes especiais e aquele sabor que transforma qualquer momento em celebração.</p>
-  <a class="btn dourado" href="#cardapio">Ver os doces</a>
+  <div>
+    <small>FEITOS COM CARINHO</small>
+    <h2>O doce perfeito para cada momento</h2>
+    <p>Brownies, pudins, gelinhos e muito mais. Tudo feito com ingredientes selecionados e muito amor.</p>
+    <a class="btn" href="#cardapio">Ver todos os doces →</a>
+  </div>
+  <div class="blob"><span>🍰</span></div>
 </div>
 
 <section id="cardapio">
-  <h2>Cardápio</h2>
-  <p class="aviso">Toque numa categoria para ver os doces.</p>
+  <div class="titulo"><h3>Nossos Doces</h3><span>deslize →</span></div>
+  <div id="busca"><input id="q" placeholder="Buscar doce..." maxlength="30"></div>
   <div id="lista"><p class="aviso">Carregando os doces...</p></div>
 </section>
 
+<div class="faixa"><svg><use href="#cor"/></svg><p>Doces que fazem a vida mais doce</p><small>QUALIDADE<br>SABOR<br>CARINHO</small></div>
+
 <section id="pedido">
-  <h2>Meu pedido</h2>
+  <div class="titulo"><h3>Meu pedido</h3></div>
   <div class="caixa">
     <div class="resumo" id="resumo">Nenhum doce escolhido ainda.</div>
     <div class="total" id="total"></div>
@@ -95,7 +136,7 @@ footer{text-align:center;padding:24px;font:12px Arial,sans-serif;color:#8a7a7a}
       <div><label>WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000"></div>
     </div>
 
-    <h3>Entrega</h3>
+    <h5>Entrega</h5>
     <div class="linha l73">
       <div><label>CEP</label><input id="cep" maxlength="9" inputmode="numeric" placeholder="00000-000"></div>
       <div><label>Número</label><input id="num" maxlength="8" placeholder="Nº"></div>
@@ -104,7 +145,7 @@ footer{text-align:center;padding:24px;font:12px Arial,sans-serif;color:#8a7a7a}
     <label>Bairro - Cidade</label><input id="bairro" maxlength="80">
     <label>Complemento (opcional)</label><input id="comp" maxlength="40">
 
-    <h3>Para quando você quer o pedido?</h3>
+    <h5>Para quando você quer o pedido?</h5>
     <div class="linha l73">
       <div><label>Data</label><input id="data" type="date"></div>
       <div><label>Horário</label><select id="hora"></select></div>
@@ -115,33 +156,41 @@ footer{text-align:center;padding:24px;font:12px Arial,sans-serif;color:#8a7a7a}
     <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
 
     <p class="aviso" id="erro" style="color:#b3261e"></p>
-    <button class="btn dourado" style="width:100%;margin-top:12px" onclick="enviar()">Pedir no WhatsApp</button>
+    <button class="btn" style="width:100%;margin-top:12px" onclick="enviar()">Pedir no WhatsApp</button>
   </div>
 </section>
 
 <section id="meus">
-  <h2>Meus pedidos</h2>
+  <div class="titulo"><h3>Meus pedidos</h3></div>
   <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
   <div class="caixa" style="margin-top:12px">
     <label style="margin-top:0">Tem um número de pedido? Acompanhe aqui</label>
-    <div class="linha l73"><input id="buscaNum" maxlength="20" placeholder="Ex.: P4K7Q2XM9A"><button class="btn" onclick="buscarNumero()">Buscar</button></div>
+    <div class="linha l73"><input id="buscaNum" maxlength="20" placeholder="Ex.: P4K7Q2XM9A"><button class="btn claro" onclick="buscarNumero()">Buscar</button></div>
   </div>
 </section>
 
 <footer>Doces & Cia · feito com carinho</footer>
 
+<nav class="abas">
+  <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
+  <a href="#cardapio" data-s="cardapio" onclick="abrirBusca()"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
+  <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
+  <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
+</nav>
+
 <script>
 const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
-const WHATS="5511985777215"; // <- número da loja, com 55 + DDD
+const WHATS="5500000000000"; // <- número da loja, com 55 + DDD
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
 let produtos=[],carrinho={},cache={};
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fechaMenu=()=>$("menu").classList.remove("aberto");
 
-/* ---------- Cardápio ---------- */
+/* ---------- Cardápio (fileiras horizontais) ---------- */
 async function carregar(){
   try{
     const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=*&order=id",{headers:H});
@@ -149,27 +198,29 @@ async function carregar(){
     produtos=await r.json();desenhar();
   }catch(e){$("lista").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
 }
+function foto(p){
+  return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">`:esc(p.emoji);
+}
 function desenhar(){
   const cats={};produtos.forEach(p=>(cats[p.categoria]=cats[p.categoria]||[]).push(p));
-  $("lista").innerHTML=Object.keys(cats).map((c,i)=>
-    `<button class="cat" id="b${i}" onclick="abrirCat(${i})">${esc(c)} <span>${cats[c].length} ▾</span></button>
-     <div class="grade" id="g${i}">`+cats[c].map(p=>
-    `<div class="card" id="c${p.id}"><div class="emo">${esc(p.emoji)}</div><b class="nm">${esc(p.nome)}</b><span class="preco">${R(p.preco)}</span>
-     <div class="det">${esc(p.descricao)}<div class="qtd"><button onclick="mudar(${p.id},-1)">−</button><b id="q${p.id}">${carrinho[p.id]||0}</b><button onclick="mudar(${p.id},1)">+</button></div></div>
-     <button class="btn" onclick="verProduto(this)">Ver produto</button></div>`
-    ).join("")+`</div>`).join("");
+  $("lista").innerHTML=Object.keys(cats).map(c=>
+    `<div class="cat"><div class="titulo"><h3 style="font-size:19px">${esc(c)}</h3></div><div class="fila">`+cats[c].map(p=>
+    `<div class="card" data-n="${esc(p.nome.toLowerCase())}"><div class="foto">${foto(p)}</div>
+      <h4>${esc(p.nome)}</h4><div class="desc">${esc(p.descricao)}</div><div class="preco">${R(p.preco)}</div>
+      <div class="acao" id="a${p.id}"></div></div>`).join("")+`</div></div>`).join("");
+  produtos.forEach(p=>acao(p.id));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("vis");io.unobserve(e.target)}}),{threshold:.2});
+  document.querySelectorAll(".card").forEach((c,i)=>{c.style.transitionDelay=(i%3)*90+"ms";io.observe(c)});
 }
-function abrirCat(i){
-  const g=$("g"+i),b=$("b"+i),abre=!g.classList.contains("aberta");
-  g.classList.toggle("aberta",abre);b.classList.toggle("aberta",abre);
-}
-function verProduto(btn){
-  const c=btn.parentNode;c.classList.toggle("aberto");
-  btn.textContent=c.classList.contains("aberto")?"Fechar":"Ver produto";
+function acao(id){
+  const q=carrinho[id]||0;
+  $("a"+id).innerHTML=q?`<div class="step"><button onclick="mudar(${id},-1)">−</button><b>${q}</b><button onclick="mudar(${id},1)">+</button></div>`
+    :`<button class="btn" onclick="mudar(${id},1)">Pedir →</button>`;
 }
 function mudar(id,d){
-  const q=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
-  carrinho[id]=q;$("q"+id).textContent=q;resumir();
+  carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
+  acao(id);resumir();
+  const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
 }
 function calc(){
   let t=0;
@@ -184,7 +235,21 @@ function resumir(){
   const {linhas,t}=calc();
   $("resumo").textContent=linhas.length?linhas.join("\n"):"Nenhum doce escolhido ainda.";
   $("total").textContent=linhas.length?"Total: "+R(t):"";
+  $("badge").textContent=Object.values(carrinho).reduce((a,b)=>a+b,0);
 }
+function abrirBusca(){$("busca").classList.add("aberta");setTimeout(()=>$("q").focus(),400)}
+$("q").addEventListener("input",e=>{
+  const t=e.target.value.trim().toLowerCase();
+  document.querySelectorAll(".card").forEach(c=>c.style.display=c.dataset.n.includes(t)?"":"none");
+  document.querySelectorAll(".cat").forEach(c=>c.style.display=[...c.querySelectorAll(".card")].some(x=>x.style.display!="none")?"":"none");
+});
+
+/* ---------- Abas (destaca a seção atual) ---------- */
+const secs=["topo","cardapio","pedido","meus"];
+addEventListener("scroll",()=>{
+  let at="topo";secs.forEach(s=>{if($(s).getBoundingClientRect().top<=140)at=s});
+  document.querySelectorAll("nav.abas a").forEach(a=>a.classList.toggle("on",a.dataset.s==at));
+},{passive:true});
 
 /* ---------- Formulário ---------- */
 $("tel").addEventListener("input",e=>{
@@ -219,7 +284,7 @@ async function enviar(){
   if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
   const numero=novoNumero();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
-  const w=window.open("","_blank"); // abre já, para o celular não bloquear
+  const w=window.open("","_blank");
   try{ // só itens, total e data vão ao banco: nada de dados pessoais
     const r=await fetch(SB_URL+"/rest/v1/pedidos",{method:"POST",headers:{...H,Prefer:"return=minimal"},
       body:JSON.stringify({numero,itens:linhas.join("; ").slice(0,500),total:Number(t.toFixed(2)),para_quando:quando})});
@@ -229,7 +294,7 @@ async function enviar(){
   const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${linhas.join("\n")}\n\n*Total:* ${R(t)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
-  carrinho={};resumir();document.querySelectorAll(".qtd b").forEach(b=>b.textContent="0");
+  carrinho={};produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   $("meus").scrollIntoView();
 }
@@ -245,7 +310,7 @@ async function desenharMeus(){
   const nums=guardados();
   if(!nums.length)return;
   const ps=await Promise.all(nums.map(consultar));
-  $("meusPedidos").innerHTML=ps.map((p,i)=>{
+  $("meusPedidos").innerHTML=ps.map(p=>{
     if(!p)return "";
     cache[p.numero]=p;
     const canc=p.status=="Cancelado",ent=p.status=="Entregue";
@@ -254,8 +319,8 @@ async function desenharMeus(){
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
       ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${e}</div>`).join("")}</div>`}
-      <div class="acoes"><button class="btn" onclick="desenharMeus()">Atualizar</button>
-      ${p.status=="Recebido"?`<button class="btn perigo" onclick="cancelar('${esc(p.numero)}')">Cancelar pedido</button>`:""}</div>
+      <div class="acoes"><button class="btn claro" onclick="desenharMeus()">Atualizar</button>
+      ${p.status=="Recebido"?`<button class="btn claro perigo" onclick="cancelar('${esc(p.numero)}')">Cancelar pedido</button>`:""}</div>
       ${!canc&&p.status!="Recebido"&&!ent?`<p class="aviso">Seu pedido já está sendo preparado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
   }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
 }
