@@ -393,3 +393,14 @@ nav.abas a.on svg{transform:translateY(-1px)}
 .frete-dica{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--ouro-claro);color:var(--choc2);font:600 13.5px/1.45 var(--sans);text-align:center}
 .frete-dica.bom{background:#e4f3e6;color:var(--ok)}
 .frete-dica.ruim{background:#fde7e5;color:var(--erro)}
+
+/* Cartão de confiança no resumo do pedido (preenche o espaço no desktop) */
+.bloco-confianca{display:none}
+@media(min-width:760px){
+  .bloco-confianca{display:flex;flex-direction:column;gap:15px;background:var(--creme);order:4}
+  .conf-item{display:flex;gap:12px;align-items:flex-start}
+  .conf-ic{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:13px;background:var(--rosa-bruma);color:var(--rosa)}
+  .conf-ic svg{width:20px;height:20px}
+  .conf-item b{display:block;font:600 14px/1.3 var(--sans);color:var(--choc);margin-bottom:2px}
+  .conf-item small{font-size:12.5px;color:var(--cinza);line-height:1.45}
+}
