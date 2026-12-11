@@ -412,7 +412,7 @@ function novoToken(){
   if(enviando)return;
   const {linhas}=calc();
   if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
-  if(!/^55\\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
+  if(!/^55\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
   if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
   if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
   if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
