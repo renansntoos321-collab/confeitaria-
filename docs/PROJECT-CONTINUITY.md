@@ -71,3 +71,13 @@ Redesign completo da loja Confeitaria para desktop e mobile, com visual acolhedo
 - `prefers-reduced-motion` desativa animações para acessibilidade.
 - Checagens estáticas após commit: cupcakeSvg:true, cupcakeFloat:true, gsap:true, reducedMotion:true, categoryState:true, cartFeedback:true, supabaseCreate:true, coupon:true, whatsapp:true.
 - Essas alterações estão somente na branch de redesign, não publicadas na branch `main`/site público. Ainda falta teste real em navegador, celular e fluxo de compra; não fazer merge/publicação antes desses testes.
+
+## Atualização — 2026-12-11 (redesign com as referências)
+- Branch: `claude/supabase-github-security-review-gmzr5b` (não está na `main`).
+- CSS movido para `css/site.css`; JS em `js/app.js` e `js/animacoes.js`; GSAP 3.13.0 local em `js/vendor/`.
+- Uiverse: botões com brilho, botão "Adicionar" 3D pressionável, campos e cards refinados.
+- React Bits (adaptado sem React): SplitText/BlurText no hero, fundo Aurora, ShinyText, Magnet nos botões principais, ClickSpark ao adicionar, ScrollVelocity na faixa, SpotlightCard, pílula deslizante nas categorias.
+- Framer: header em pílula flutuante, hero dividido com foto em arco, bento de ocasiões/vantagens, pedido em duas colunas no desktop com resumo fixo, rodapé novo, barra flutuante do carrinho no mobile.
+- Selo de desconto por quantidade nos cards vem dos campos reais `desconto_qtd_min`/`desconto_qtd_percentual`.
+- img2threejs não foi usado (opcional, pesado: three.js adicionaria centenas de KB).
+- Testado em Chromium (1440px e 390px) com produtos e fotos simulados: carrinho, categorias, busca, badge, barra do carrinho, sem erros no console. Falta testar com o Supabase real e em celular físico.

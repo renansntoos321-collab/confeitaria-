@@ -5,305 +5,178 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://zppiskgkkjsrmsyopynq.supabase.co https://viacep.com.br;">
-<title>DIG Confeitaria</title>
+<title>DIG Confeitaria — doces artesanais</title>
+<meta name="description" content="Brownies, pudins, gelinhos e kits artesanais da DIG Confeitaria. Escolha online e peça pelo WhatsApp.">
+<meta name="theme-color" content="#2b1613">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#fbf6f0;--choc:#2b1613;--fram:#c4375f;--fram2:#a22a4c;--ouro:#e6b566;--suave:#f7e4e1;--txt:#2b1c19;--cinza:#7d6a65;--borda:#eadcd4;--creme:#fffdf9;--hh:76px;
---foto-hero:url("https://images.unsplash.com/1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=1600");
---foto-kit:url("https://images.unsplash.com/1651239062782-80ea6edbf91f?auto=format&fit=crop&fm=jpg&q=80&w=1000");
---serif:Fraunces,Georgia,serif;--sans:"DM Sans",Arial,sans-serif}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:hidden}
-body{font-family:var(--sans);background:var(--bg);color:var(--txt);overflow-x:hidden;word-break:break-word;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
-svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-button,input,select{font-family:inherit}
-
-/* Topo */
-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:76px;padding:10px clamp(12px,5vw,72px);background:rgba(43,22,19,.94);backdrop-filter:blur(12px);color:#fff}
-header button{background:none;border:0;color:#fff;position:relative;width:44px;height:44px;cursor:pointer}
-.logo{text-align:center}
-.logo .linha{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ouro)}
-.logo .linha:before,.logo .linha:after{content:"";width:34px;height:1px;background:var(--ouro);opacity:.6}
-.logo .linha svg{width:16px;height:16px;animation:bate 1.8s infinite}
-.logo h1{font:600 28px/1 var(--serif);letter-spacing:7px;color:#fff;margin-top:2px}
-.logo small{display:block;font-size:8px;letter-spacing:1.6px;margin-top:5px;color:var(--ouro)}
-#badge{position:absolute;top:0;right:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--fram);color:#fff;font:bold 11px/20px var(--sans);text-align:center;padding:0 5px}
-#badge.pulo{animation:pulo .4s}
-#menu{display:none;position:absolute;top:70px;left:clamp(10px,5vw,72px);min-width:190px;background:#fff;border-radius:16px;box-shadow:0 14px 40px rgba(43,22,19,.25);padding:8px;z-index:30}
-#menu.aberto{display:block;animation:desce .25s both}
-#menu a{display:block;padding:13px 16px;color:var(--txt);text-decoration:none;font-size:14px;border-radius:10px}
-#menu a:active,#menu a:hover{background:var(--suave)}
-
-/* Botões */
-.btn{display:inline-block;font:700 12px var(--sans);letter-spacing:1.2px;text-transform:uppercase;border-radius:999px;padding:15px 24px;border:0;background:var(--fram);color:#fff;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;isolation:isolate;box-shadow:0 8px 20px rgba(196,55,95,.28);transition:transform .22s,box-shadow .22s,background .22s}
-.btn:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 25%,rgba(255,255,255,.35) 50%,transparent 75%);transform:translateX(-130%);transition:transform .6s}
-.btn:not(:disabled):hover{transform:translateY(-3px);background:var(--fram2);box-shadow:0 12px 26px rgba(196,55,95,.35)}
-.btn:hover:before{transform:translateX(130%)}
-.btn:not(:disabled):active{transform:scale(.96)}
-.btn:disabled{opacity:.7;cursor:wait}
-.btn.claro{background:#fff;color:var(--fram2);border:1px solid var(--borda);letter-spacing:0;text-transform:none;padding:11px 18px;box-shadow:none}
-.btn.claro:hover{background:var(--suave)}
-.btn.perigo{color:#b3261e;border-color:#e5b9b5}
-
-/* Hero com foto */
-.hero{position:relative;min-height:min(86vh,680px);display:flex;align-items:center;padding:60px clamp(22px,7vw,100px);overflow:hidden;background:var(--choc)}
-.hero-foto{position:absolute;inset:-6%;background:linear-gradient(90deg,rgba(43,22,19,.88) 0%,rgba(43,22,19,.55) 48%,rgba(43,22,19,.1) 100%),var(--foto-hero) center/cover;animation:kenburns 22s ease-in-out infinite alternate}
-.hero-txt{position:relative;z-index:2;max-width:560px;color:#fff}
-.hero-txt small{font-size:12px;letter-spacing:2.4px;color:var(--ouro);display:block}
-.hero-txt h2{font:600 clamp(40px,7vw,72px)/1.04 var(--serif);margin:18px 0}
-.hero-txt h2 .w{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em}
-.hero-txt h2 .w i{display:inline-block;font-style:normal}
-.hero-txt p{font-size:16px;line-height:1.7;color:#f1ddd6;max-width:440px}
-.hero-txt .btn{margin-top:28px}
-.selo{position:absolute;right:clamp(16px,6vw,90px);bottom:34px;z-index:2;width:112px;height:112px;border-radius:50%;background:var(--ouro);color:var(--choc);display:grid;place-items:center;text-align:center;font:700 12px/1.25 var(--sans);letter-spacing:.5px;animation:gira 14s linear infinite;box-shadow:0 10px 30px rgba(0,0,0,.3)}
-.selo span{display:block;animation:giraInv 14s linear infinite}
-
-/* Faixa que corre */
-.marquee{overflow:hidden;background:var(--fram);color:#fff;padding:14px 0;white-space:nowrap}
-.marquee-in{display:inline-flex;gap:34px;animation:corre 28s linear infinite;font:italic 600 19px var(--serif)}
-.marquee-in span:after{content:"✦";margin-left:34px;color:var(--ouro);font-style:normal}
-
-/* Categorias */
-.categorias{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:22px clamp(8px,5vw,80px);background:var(--creme);border-bottom:1px solid var(--borda)}
-.categoria{position:relative;border:1px solid transparent;border-radius:18px;background:transparent;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;font:700 10px var(--sans);letter-spacing:.8px;cursor:pointer;transition:background .25s,box-shadow .25s,transform .25s}
-.categoria b{display:block;width:62px;height:62px;border-radius:50%;overflow:hidden;background:var(--suave);box-shadow:0 0 0 3px #fff,0 6px 16px rgba(43,22,19,.18);transition:transform .3s,box-shadow .25s}.categoria b img{width:100%;height:100%;object-fit:cover;display:block}
-.categoria:hover b{transform:scale(1.1) rotate(-6deg)}
-.categoria.ativa{background:#fff;border-color:#efc9d2;box-shadow:0 8px 22px rgba(196,55,95,.14);transform:translateY(-2px)}
-.categoria.ativa b{box-shadow:0 0 0 3px var(--fram),0 8px 18px rgba(196,55,95,.35)}
-
-/* Kits */
-.kits{max-width:1248px;margin:34px auto 20px;padding:clamp(22px,4vw,40px);border-radius:24px;background:linear-gradient(110deg,#f3d9d6,#fbeceb);display:grid;grid-template-columns:1.1fr .9fr;gap:18px;align-items:center;overflow:hidden}
-.kits small{font-size:11px;letter-spacing:2px;color:var(--fram2)}
-.kits h3{font:600 clamp(24px,4vw,38px)/1.15 var(--serif);margin:12px 0}
-.kits p{font-size:14px;line-height:1.6;color:var(--cinza);margin-bottom:16px}
-.kits .arte{height:clamp(130px,26vw,230px);border-radius:46% 46% 18px 18px;background:var(--foto-kit) center/cover;box-shadow:0 18px 36px rgba(122,46,60,.25);animation:kitFloat 6s ease-in-out infinite}
-
-/* Seções */
-section{max-width:1312px;margin:0 auto;padding:10px clamp(16px,3vw,32px) 22px}
-.titulo{display:flex;justify-content:space-between;align-items:center;margin:22px 0 14px}
-.titulo h3{font:600 clamp(26px,4vw,38px)/1.1 var(--serif);color:var(--choc)}
-.titulo button{background:none;border:0;font-size:13px;color:var(--fram2);cursor:pointer;padding:8px}
-.destaques{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,18px)}
-.destaque{background:var(--creme);padding:8px;border-radius:16px;border:1px solid var(--borda);min-width:0}
-.destaque .mini-foto{height:clamp(86px,18vw,170px);border-radius:11px;background:var(--suave);display:grid;place-items:center;font-size:34px;overflow:hidden}
-.destaque .mini-foto img{width:100%;height:100%;object-fit:cover;transition:transform .6s}
-.destaque:hover .mini-foto img{transform:scale(1.07)}
-.destaque b{display:block;font:600 clamp(12px,1.6vw,16px) var(--serif);margin:10px 3px 3px}
-.destaque small{font-size:11px;color:var(--fram2);margin-left:3px}
-#fechado{background:var(--creme);border:1px solid var(--borda);border-radius:20px;padding:34px 18px;text-align:center}
-#fechado .emos{display:flex;justify-content:center;gap:10px;margin-bottom:14px}#fechado .emos img{width:clamp(70px,22vw,110px);height:clamp(70px,22vw,110px);object-fit:cover;border-radius:50%;border:3px solid #fff;box-shadow:0 8px 20px rgba(43,22,19,.2);animation:flutua 3.5s ease-in-out infinite}#fechado .emos img:nth-child(2){animation-delay:-1.2s}#fechado .emos img:nth-child(3){animation-delay:-2.4s}
-#fechado p{font-size:14px;line-height:1.5;color:var(--cinza);margin-bottom:16px}
-#aberto{display:none}
-#aberto.on{display:block;animation:sobe .5s both}
-
-/* Busca, abas e produtos */
-#q{display:block;width:100%;min-height:54px;padding:0 18px;border:1px solid var(--borda);border-radius:16px;background:#fff;font-size:15px;color:var(--txt);box-shadow:0 4px 16px rgba(43,22,19,.05)}
-.chips{display:flex;gap:9px;overflow-x:auto;padding:12px 0;position:sticky;top:var(--hh);z-index:15;background:rgba(251,246,240,.96);backdrop-filter:blur(8px);scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;min-height:44px;border:1px solid var(--borda);background:#fff;color:var(--fram2);border-radius:999px;padding:10px 18px;font:700 13px var(--sans);cursor:pointer;transition:background .25s,color .25s,transform .25s,box-shadow .25s}
-.chip.on{background:var(--fram);color:#fff;border-color:var(--fram);transform:translateY(-2px);box-shadow:0 8px 18px rgba(196,55,95,.3)}
-#categoriaStatus{margin:4px 0 14px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid var(--borda);color:var(--fram2);font-size:13px}
-.grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0 22px;transition:opacity .18s,transform .18s}
-.grade.trocando{opacity:.2;transform:translateY(8px)}
-.aviso{font-size:12px;line-height:1.5;color:var(--cinza);margin-top:6px}
-.card{--mx:50%;--my:50%;position:relative;display:flex;flex-direction:column;background:var(--creme);border-radius:20px;padding:8px;border:1px solid var(--borda);box-shadow:0 8px 24px rgba(43,22,19,.07);transform-style:preserve-3d;transition:box-shadow .3s,border-color .3s}
-.card:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .3s;background:radial-gradient(260px circle at var(--mx) var(--my),rgba(196,55,95,.13),transparent 60%)}
-.card:hover{box-shadow:0 22px 44px rgba(43,22,19,.16);border-color:#e3b9c3}
-.card:hover:before{opacity:1}
-.foto{height:clamp(130px,24vw,230px);border-radius:14px;background:var(--suave);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.foto img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.card:hover .foto img{transform:scale(1.08)}
-.foto-sem-imagem{display:grid;place-items:center;width:100%;height:100%;font-size:46px}
-.card h4{font:600 17px/1.2 var(--serif);color:var(--choc);margin:12px 4px 4px}
-.desc{font-size:12px;line-height:1.5;color:var(--cinza);margin:0 4px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.preco{font:700 18px var(--sans);color:var(--fram2);margin:10px 4px}
-.acao .btn{width:100%;min-height:46px;padding:11px;font-size:11px}
-.step{display:flex;align-items:center;justify-content:space-between;background:var(--suave);border-radius:999px;padding:4px}
-.step button{width:38px;height:38px;border-radius:50%;border:0;background:#fff;color:var(--fram2);font-size:20px;cursor:pointer;transition:transform .18s}
-.step button:active{transform:scale(.88)}
-.step b{font-size:15px;color:var(--fram2)}
-
-/* Faixa de confiança */
-.faixa{max-width:1248px;margin:26px auto 34px;border-radius:22px;background:var(--choc);color:#fff;padding:24px 28px;display:flex;align-items:center;gap:16px}
-.faixa svg{width:38px;height:38px;flex:none;color:var(--ouro);animation:bate 1.8s infinite}
-.faixa p{font:600 clamp(16px,2.4vw,24px)/1.25 var(--serif);flex:1}
-.faixa small{font-size:10px;line-height:1.9;letter-spacing:2px;border-left:1px solid rgba(255,255,255,.25);padding-left:14px;color:var(--ouro)}
-
-/* Formulário do pedido */
-.caixa{background:var(--creme);border:1px solid var(--borda);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 10px 28px rgba(43,22,19,.06)}
-label{display:block;font:700 12px var(--sans);margin:12px 0 6px;color:var(--fram2)}
-h5{font:700 12px var(--sans);letter-spacing:1.5px;text-transform:uppercase;color:var(--fram);margin:20px 0 2px}
-input,select{display:block;width:100%;min-width:0;max-width:100%;min-height:46px;padding:0 13px;border:1px solid var(--borda);border-radius:12px;font-size:14px;background:#fff;color:var(--txt);-webkit-appearance:none;appearance:none;transition:border-color .2s,box-shadow .2s}
-input[type=date]{display:flex;align-items:center;text-align:left}
-input:focus,select:focus{outline:none;border-color:var(--fram);box-shadow:0 0 0 3px rgba(196,55,95,.15)}
-.linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-.linha.l73{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
-.linha>div,.linha>input,.linha>button{min-width:0}
-.resumo{font-size:14px;line-height:1.7;white-space:pre-line}
-.totalbox{background:linear-gradient(125deg,var(--fram),var(--fram2));color:#fff;border-radius:18px;padding:16px;margin:14px 0 4px;box-shadow:0 10px 24px rgba(196,55,95,.3)}
-.totalbox .lin{display:flex;justify-content:space-between;font-size:13px;opacity:.92;margin-bottom:4px}
-.totalbox .grande{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,.55);margin-top:8px;padding-top:10px;font-size:12px;letter-spacing:3px}
-.totalbox .grande b{font:700 32px var(--serif);letter-spacing:0;display:inline-block}
-.totalbox .grande b.pop{animation:pulo .45s}
-
-/* Meus pedidos */
-.ped{background:#fff;border:1px solid var(--borda);border-radius:18px;padding:14px;margin-top:10px;box-shadow:0 6px 18px rgba(43,22,19,.05)}
-.ped .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.ped .topo b{font-size:15px}
-.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--suave);color:var(--fram2)}
-.badge.cancel{background:#fde7e5;color:#b3261e}
-.badge.ok{background:#e4f3e6;color:#2e7d32}
-.ped p{font-size:13px;margin-top:6px;line-height:1.5;color:var(--cinza)}
-.etapas{display:flex;margin:14px 0 4px}
-.etapa{flex:1;text-align:center;font-size:10px;color:#b9aaaa;position:relative}
-.etapa i{display:block;width:14px;height:14px;border-radius:50%;background:var(--borda);margin:0 auto 4px;position:relative;z-index:1}
-.etapa:before{content:"";position:absolute;top:6px;left:-50%;width:100%;height:2px;background:var(--borda)}
-.etapa:first-child:before{display:none}
-.etapa.feito{color:var(--fram2);font-weight:700}
-.etapa.feito i,.etapa.feito:before{background:var(--fram)}
-.acoes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.acoes .btn{padding:9px 14px;font-size:12px}
-
-/* Abas de baixo */
-nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid var(--borda);box-shadow:0 -8px 24px rgba(43,22,19,.08);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav.abas a{min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:14px;font-size:11px;color:#a58b8d;text-decoration:none;transition:.2s}
-nav.abas a.on{background:var(--suave);color:var(--fram2)}
-footer{text-align:center;padding:26px 16px;font-size:10px;letter-spacing:1px;color:var(--cinza)}
-.btn:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #e79ab0;outline-offset:3px}
-
-/* Animações */
-@keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
-@keyframes desce{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
-@keyframes flutua{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
-@keyframes bate{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
-@keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
-@keyframes kenburns{from{transform:scale(1) translate(0,0)}to{transform:scale(1.1) translate(-1.5%,-1%)}}
-@keyframes corre{to{transform:translateX(-50%)}}
-@keyframes gira{to{transform:rotate(360deg)}}
-@keyframes giraInv{to{transform:rotate(-360deg)}}
-@keyframes kitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-
-@media(min-width:760px){.grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.card{padding:12px}}
-@media(min-width:1100px){.grade{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:900px){nav.abas{display:grid}}
-@media(max-width:600px){
- header{min-height:72px}.logo h1{font-size:25px;letter-spacing:5px}.logo small{font-size:7px}
- .hero{min-height:540px;align-items:flex-end;padding:40px 22px 70px}
- .hero-foto{background:linear-gradient(0deg,rgba(43,22,19,.92) 0%,rgba(43,22,19,.35) 70%,rgba(43,22,19,.1) 100%),var(--foto-hero) center/cover}
- .hero-txt p{font-size:14px}
- .selo{width:84px;height:84px;font-size:10px;right:16px;top:20px;bottom:auto}
- .categoria{font-size:10px;letter-spacing:.4px;padding:10px 2px}.categoria b{width:54px;height:54px}
- .kits{margin:18px 14px 12px;grid-template-columns:minmax(0,1.2fr) minmax(80px,.8fr);border-radius:18px}
- .kits p{font-size:11px}.kits .arte{border-radius:14px}
- .faixa{margin:20px 14px 28px;padding:16px;gap:10px;border-radius:18px}.faixa svg{width:28px;height:28px}.faixa small{font-size:8px;padding-left:10px}
- .card h4{font-size:15px}.desc{font-size:10.5px}.preco{font-size:16px}.acao .btn{font-size:10px;padding:10px 4px}
- .etapa{font-size:8px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.500-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="currentColor"/></symbol></svg>
 
 <header id="topo">
-  <button data-acao="alternarMenu" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>DIG</h1><small>CONFEITARIA & PANIFICAÇÃO ARTESANAL</small></div>
-  <button data-acao="irPedido" aria-label="Meu pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge">0</span></button>
-  <div id="menu"><a href="#cardapio" data-acao="fechaMenuAbrir">Cardápio</a><a href="#pedido" data-acao="fechaMenu">Meu pedido</a><a href="#meus" data-acao="fechaMenu">Meus pedidos</a></div>
+  <button class="icone menu-btn" data-acao="alternarMenu" aria-label="Abrir menu" aria-controls="menu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button>
+  <div class="logo"><h1>DIG<svg aria-hidden="true"><use href="#cor"/></svg></h1><small>CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</small></div>
+  <nav class="nav-desk" aria-label="Seções"><a href="#cardapio" data-acao="abrirCardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#pedido">Meu pedido</a><a href="#meus">Acompanhar</a></nav>
+  <button class="icone carrinho" data-acao="irPedido" aria-label="Ver meu pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge" data-vazio="true">0</span></button>
+  <div id="menu"><a href="#cardapio" data-acao="fechaMenuAbrir">Cardápio</a><a href="#ocasioes" data-acao="fechaMenu">Ocasiões</a><a href="#pedido" data-acao="fechaMenu">Meu pedido</a><a href="#meus" data-acao="fechaMenu">Meus pedidos</a></div>
 </header>
 
-<div class="hero">
-  <div class="hero-foto" role="img" aria-label="Doces artesanais da confeitaria"></div>
+<main>
+<div class="hero" id="inicio">
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="hero-txt">
-    <small>DOCES ARTESANAIS</small>
-    <h2 id="heroTitulo">Pequenos prazeres, grandes momentos.</h2>
-    <p>Feitos com ingredientes selecionados e muito carinho. Escolha, peça pelo WhatsApp e receba em casa.</p>
-    <a class="btn" href="#cardapio" data-acao="abrirCardapio">Fazer pedido</a>
+    <p class="eyebrow"><span class="brilho">Doces artesanais</span></p>
+    <h2 id="heroTitulo">Pequenos prazeres, <em>grandes momentos.</em></h2>
+    <p class="hero-sub">Feitos com ingredientes selecionados e muito carinho. Escolha seus doces, peça pelo WhatsApp e receba em casa.</p>
+    <div class="hero-ctas">
+      <a class="btn magnetico" href="#cardapio" data-acao="abrirCardapio">Ver cardápio <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn fantasma" href="#meus">Acompanhar pedido</a>
+    </div>
+    <ul class="hero-info">
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Pix, cartão ou dinheiro</li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Entrega com data e horário</li>
+      <li><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l4 4 10-10"/></svg>Mesmo dia até as 12h</li>
+    </ul>
   </div>
-  <div class="selo" aria-hidden="true"><span>feito<br>à mão<br>todo dia</span></div>
+  <div class="hero-arte">
+    <div class="hero-foto" role="img" aria-label="Doces artesanais da confeitaria"></div>
+    <div class="flutuante f1" aria-hidden="true"><i><svg><use href="#cor"/></svg></i><span>Feito à mão<small>com carinho</small></span></div>
+    <div class="flutuante f2" aria-hidden="true"><i><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4zM2 6h20v4H2zM12 6v14M12 6c-2-3-6-3-6 0M12 6c2-3 6-3 6 0"/></svg></i><span>Kits presente<small>para toda ocasião</small></span></div>
+    <div class="selo" aria-hidden="true"><span>feito<br>à mão<br>todo dia</span></div>
+  </div>
 </div>
+
 <div class="marquee" aria-hidden="true"><div class="marquee-in" id="marquee"><span>Brownies recheados</span><span>Cupcakes</span><span>Bolos</span><span>Gelinhos</span><span>Pudins</span><span>Kits presente</span></div></div>
 
-<div class="categorias" aria-label="Categorias">
-<button class="categoria" type="button" aria-pressed="false" data-cat="brownie" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1504205758521-892897f3a28e?auto=format&fit=crop&fm=jpg&q=80&w=200" alt="" loading="lazy"></b>BROWNIES</button><button class="categoria" type="button" aria-pressed="false" data-cat="pudim" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&fit=crop&fm=jpg&q=80&w=200" alt="" loading="lazy"></b>PUDINS</button><button class="categoria" type="button" aria-pressed="false" data-cat="gelinho" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&fit=crop&fm=jpg&q=80&w=200" alt="" loading="lazy"></b>GELINHOS</button></div>
-<div class="kits"><div><small>KITS ESPECIAIS</small><h3>Doces para todas as ocasiões</h3><p>Aniversários, presentes, agradecimentos e muito mais.</p><a class="btn claro" href="#cardapio" data-acao="abrirCardapio">Ver opções</a></div><div class="arte" aria-hidden="true"></div></div>
-<section class="vitrine" aria-label="Mais vendidos"><div class="titulo"><h3>Mais vendidos</h3></div><div class="destaques" id="destaques"><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=500" alt=""></div><b>Brownies</b><small>Feitos com carinho</small></div><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1651239062782-80ea6edbf91f?auto=format&fit=crop&fm=jpg&q=80&w=500" alt=""></div><b>Doces artesanais</b><small>Consulte opções</small></div><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&fit=crop&fm=jpg&q=80&w=500" alt=""></div><b>Sobremesas</b><small>Para adoçar o dia</small></div></div></section>
-<section id="cardapio">
-  <div class="titulo"><h3>Nossos Doces</h3><button id="bFechar" style="display:none" data-acao="fecharCardapio">Fechar ✕</button></div>
+<section class="secao" aria-labelledby="tCategorias">
+  <div class="cabeca" style="justify-content:center;text-align:center"><div><p class="eyebrow">Explore</p><h3 id="tCategorias">Do que você tem <em>vontade?</em></h3></div></div>
+  <div class="categorias" aria-label="Categorias">
+    <button class="categoria" type="button" aria-pressed="false" data-cat="brownie" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1504205758521-892897f3a28e?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>BROWNIES</button>
+    <button class="categoria" type="button" aria-pressed="false" data-cat="pudim" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>PUDINS</button>
+    <button class="categoria" type="button" aria-pressed="false" data-cat="gelinho" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>GELINHOS</button>
+  </div>
+</section>
+
+<section class="secao" id="ocasioes" aria-labelledby="tOcasioes">
+  <div class="cabeca"><div><p class="eyebrow">Para cada ocasião</p><h3 id="tOcasioes">Doces que viram <em>lembrança</em></h3></div><p class="apoio">Aniversários, presentes, agradecimentos ou aquela vontade no meio da tarde.</p></div>
+  <div class="bento">
+    <article class="tile tile-kits" data-revela>
+      <small>KITS ESPECIAIS</small>
+      <h4>Doces para todas as ocasiões</h4>
+      <p>Aniversários, presentes, agradecimentos e muito mais.</p>
+      <a class="btn claro" href="#cardapio" data-acao="abrirCardapio">Ver opções <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </article>
+    <article class="tile" data-revela><span class="ic"><svg class="i" aria-hidden="true"><use href="#cor"/></svg></span><h4>Feito à mão</h4><p>Receitas artesanais preparadas com ingredientes selecionados.</p></article>
+    <article class="tile tile-hora" data-revela><span class="grande">12h</span><h4>É para hoje?</h4><p>Pedidos para o mesmo dia até as 12h.</p></article>
+    <article class="tile" data-revela><h4>Pague como preferir</h4><p>Combine o pagamento direto pelo WhatsApp.</p><div class="pilulas"><span>Pix</span><span>Cartão</span><span>Dinheiro</span></div></article>
+    <article class="tile" data-revela><h4>Acompanhe seu pedido</h4><p>Veja quando ele entra em preparo e sai para entrega.</p><div class="trilha" aria-hidden="true"><span></span><span></span><span></span><span></span></div></article>
+  </div>
+</section>
+
+<section class="secao vitrine" aria-labelledby="tVendidos">
+  <div class="cabeca"><div><p class="eyebrow">Favoritos</p><h3 id="tVendidos">Mais <em>pedidos</em></h3></div></div>
+  <div class="destaques" id="destaques"><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=500" alt=""></div><b>Brownies</b><small>Feitos com carinho</small></div><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1651239062782-80ea6edbf91f?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=500" alt=""></div><b>Doces artesanais</b><small>Consulte opções</small></div><div class="destaque"><div class="mini-foto"><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=500" alt=""></div><b>Sobremesas</b><small>Para adoçar o dia</small></div></div>
+</section>
+
+<section class="secao" id="cardapio" aria-labelledby="tCardapio">
+  <div class="titulo"><div><p class="eyebrow">Cardápio</p><h3 id="tCardapio">Nossos Doces</h3></div><button id="bFechar" type="button" style="display:none" data-acao="fecharCardapio">Fechar ✕</button></div>
   <div id="fechado">
-    <div class="emos"><img src="https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=300" alt=""><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&fit=crop&fm=jpg&q=80&w=300" alt=""><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&fit=crop&fm=jpg&q=80&w=300" alt=""></div>
+    <div class="emos"><img src="https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""></div>
     <p>Escolha entre brownies, sobremesas e muito mais.</p>
-    <button class="btn" data-acao="abrirCardapio">Ver cardápio</button>
+    <button class="btn magnetico" type="button" data-acao="abrirCardapio">Ver cardápio <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
   </div>
   <div id="aberto">
-    <input id="q" placeholder="Buscar doce..." maxlength="30">
+    <label class="busca"><span class="sr">Buscar doce</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="q" type="search" placeholder="Buscar doce..." maxlength="30" autocomplete="off"></label>
     <div class="chips" id="chips"></div>
     <div class="grade" id="grade"><p class="aviso">Carregando os doces...</p></div>
   </div>
 </section>
 
-<div class="faixa"><svg><use href="#cor"/></svg><p>Doces que fazem a vida mais doce</p><small>QUALIDADE<br>SABOR<br>CARINHO</small></div>
-
-<section id="pedido">
-  <div class="titulo"><h3>Meu pedido</h3></div>
-  <div class="caixa">
-    <div class="resumo" id="resumo">Nenhum doce escolhido ainda.</div>
-    <label>Cupom de desconto</label>
-    <div class="linha l73"><input id="cupom" maxlength="20" placeholder="Digite o cupom" autocapitalize="characters"><button class="btn claro" id="bCupom" data-acao="aplicarCupom">Aplicar</button></div>
-    <p class="aviso" id="msgCupom"></p>
-    <div class="totalbox">
-      <div class="lin"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
-      <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
-      <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
+<section class="secao" id="pedido" aria-labelledby="tPedido">
+  <div class="titulo"><div><p class="eyebrow">Quase lá</p><h3 id="tPedido">Meu pedido</h3></div></div>
+  <div class="pedido-grid">
+    <div class="caixa bloco-form">
+      <h5>Seus dados</h5>
+      <div class="linha">
+        <div><label for="nome">Seu nome</label><input id="nome" maxlength="40" placeholder="Nome" autocomplete="name"></div>
+        <div><label for="tel">WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="tel-national"></div>
+      </div>
+      <h5>Entrega</h5>
+      <div class="linha l73">
+        <div><label for="cep">CEP</label><input id="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"></div>
+        <div><label for="num">Número</label><input id="num" maxlength="8" placeholder="Nº"></div>
+      </div>
+      <label for="rua">Rua</label><input id="rua" maxlength="60" autocomplete="address-line1">
+      <label for="bairro">Bairro - Cidade</label><input id="bairro" maxlength="80">
+      <label for="comp">Complemento (opcional)</label><input id="comp" maxlength="40" autocomplete="address-line2">
+      <h5>Para quando?</h5>
+      <div class="linha l73">
+        <div><label for="data">Data</label><input id="data" type="date"></div>
+        <div><label for="hora">Horário</label><select id="hora"></select></div>
+      </div>
+      <p class="aviso">⏰ Pedidos feitos até as 12h para o mesmo dia.</p>
+      <h5>Pagamento</h5>
+      <label for="pag" class="sr">Forma de pagamento</label>
+      <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
     </div>
-    <div class="linha">
-      <div><label>Seu nome</label><input id="nome" maxlength="40" placeholder="Nome"></div>
-      <div><label>WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000"></div>
-    </div>
-    <h5>Entrega</h5>
-    <div class="linha l73">
-      <div><label>CEP</label><input id="cep" maxlength="9" inputmode="numeric" placeholder="00000-000"></div>
-      <div><label>Número</label><input id="num" maxlength="8" placeholder="Nº"></div>
-    </div>
-    <label>Rua</label><input id="rua" maxlength="60">
-    <label>Bairro - Cidade</label><input id="bairro" maxlength="80">
-    <label>Complemento (opcional)</label><input id="comp" maxlength="40">
-    <h5>Para quando você quer o pedido?</h5>
-    <div class="linha l73">
-      <div><label>Data</label><input id="data" type="date"></div>
-      <div><label>Horário</label><select id="hora"></select></div>
-    </div>
-    <p class="aviso">⏰ Pedidos feitos até as 12h para o mesmo dia.</p>
-    <label>Pagamento</label>
-    <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
-    <p class="aviso" id="erro" style="color:#b3261e"></p>
-    <button class="btn" id="btnEnviar" style="width:100%;margin-top:12px" data-acao="enviar">Pedir no WhatsApp</button>
+    <aside class="pedido-lado" aria-label="Resumo do pedido">
+      <div class="caixa bloco-itens">
+        <p class="caixa-titulo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Seus doces</p>
+        <div class="resumo" id="resumo">Nenhum doce escolhido ainda.</div>
+        <label for="cupom">Cupom de desconto</label>
+        <div class="linha l73"><input id="cupom" maxlength="20" placeholder="Digite o cupom" autocapitalize="characters"><button class="btn claro" id="bCupom" type="button" data-acao="aplicarCupom">Aplicar</button></div>
+        <p class="aviso" id="msgCupom" role="status"></p>
+      </div>
+      <div class="caixa bloco-total">
+        <div class="totalbox">
+          <div class="lin"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
+          <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
+          <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
+        </div>
+        <p class="aviso" id="erro" role="alert" style="color:#b3261e"></p>
+        <button class="btn" id="btnEnviar" type="button" data-acao="enviar">Pedir no WhatsApp</button>
+        <p class="garantia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Valores conferidos com segurança antes do envio</p>
+      </div>
+    </aside>
   </div>
 </section>
 
-<section id="meus">
-  <div class="titulo"><h3>Meus pedidos</h3></div>
-  <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
-  <div class="caixa" style="margin-top:12px">
-    <label style="margin-top:0">Tem um número de pedido? Acompanhe aqui</label>
-    <div class="linha l73"><input id="buscaNum" maxlength="20" placeholder="Número do pedido"><button class="btn claro" data-acao="buscarNumero">Buscar</button></div>
-    <label>Chave de acesso do pedido</label><input id="buscaToken" maxlength="64" autocomplete="off" placeholder="Chave de 64 caracteres">
+<section class="secao" id="meus" aria-labelledby="tMeus">
+  <div class="titulo"><div><p class="eyebrow">Acompanhe</p><h3 id="tMeus">Meus pedidos</h3></div></div>
+  <div class="meus-grid">
+    <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
+    <div class="caixa">
+      <p class="caixa-titulo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Tem um número de pedido?</p>
+      <p class="aviso">Use o número e a chave recebidos na confirmação.</p>
+      <div class="linha l73" style="margin-top:12px"><div><label for="buscaNum" class="sr">Número do pedido</label><input id="buscaNum" maxlength="20" placeholder="Número do pedido"></div><button class="btn claro" type="button" data-acao="buscarNumero">Buscar</button></div>
+      <label for="buscaToken">Chave de acesso do pedido</label><input id="buscaToken" maxlength="64" autocomplete="off" placeholder="Chave de 64 caracteres">
+    </div>
   </div>
 </section>
+</main>
 
-<footer>DIG · CONFEITARIA & PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</footer>
+<footer>
+  <div class="rodape">
+    <div><p class="marca">DIG<small>CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</small></p></div>
+    <div><p>Doces que fazem a vida mais doce. Qualidade, sabor e carinho em cada pedido.</p>
+      <nav aria-label="Rodapé" style="margin-top:16px"><a href="#cardapio" data-acao="abrirCardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#pedido">Meu pedido</a><a href="#meus">Acompanhar</a></nav></div>
+    <p class="base">DIG · CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</p>
+  </div>
+</footer>
 
-<nav class="abas">
-  <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
-  <a href="#cardapio" data-s="cardapio" data-acao="abrirBusca"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
-  <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
-  <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
+<a class="barra-carrinho" id="barraCarrinho" href="#pedido"><span id="barraQtd">0 itens</span><b id="barraTotal">R$ 0,00</b><em>Ver pedido →</em></a>
+
+<nav class="abas" aria-label="Navegação">
+  <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
+  <a href="#cardapio" data-s="cardapio" data-acao="abrirBusca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
+  <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
+  <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
 </nav>
 
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
-
 <script src="js/app.js"></script>
 <script src="js/animacoes.js"></script>
 </body>

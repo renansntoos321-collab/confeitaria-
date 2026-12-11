@@ -32,7 +32,7 @@ async function carregar(){
       return `<button class="chip" id="ch${i}" type="button" aria-pressed="false" data-sel="${i}">${esc(c)}</button>`}).join("");
     if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
     selecionar(0);
-    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
+    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:'<span class="foto-sem-imagem" aria-hidden="true"></span>'}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
   }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
 }
 function abrirCardapio(buscar){
@@ -45,9 +45,13 @@ function fecharCardapio(){
 function foto(p){
   return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<span class="foto-sem-imagem" role="img" aria-label="${esc(p.nome)}"></span>`;
 }
+function promo(p){
+  const min=Number(p.desconto_qtd_min),pct=Number(p.desconto_qtd_percentual);
+  return min>0&&pct>0?`<span class="promo">${min}+ un. · −${pct}%</span>`:"";
+}
 function mostrar(lista){
   $("grade").innerHTML=lista.length?lista.map(p=>
-    `<div class="card"><div class="foto">${foto(p)}</div>
+    `<div class="card"><div class="foto">${promo(p)}${foto(p)}</div>
       <h4>${esc(p.nome)}</h4><div class="desc">${esc(p.descricao)}</div><div class="preco">${R(p.preco)}</div>
       <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
   lista.forEach(p=>acao(p.id));
@@ -90,7 +94,7 @@ function acao(id){
   const el=$("a"+id);if(!el)return;
   const q=carrinho[id]||0;
   el.innerHTML=q?`<div class="step"><button type="button" data-mudar="${id}" data-delta="-1" aria-label="Diminuir quantidade">−</button><b>${q}</b><button type="button" data-mudar="${id}" data-delta="1" aria-label="Aumentar quantidade">+</button></div>`
-    :`<button class="btn" type="button" data-mudar="${id}" data-delta="1">Pedir</button>`;
+    :`<button class="btn btn-add" type="button" data-mudar="${id}" data-delta="1"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button>`;
 }
 function mudar(id,d){
   carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
@@ -123,7 +127,10 @@ function resumir(){
   if(cupomAt){$("tCupomNome").textContent="Cupom "+cupomAt.codigo;$("tDesc").textContent="− "+R(d)}
   const T=$("tTotal");
   if(T.textContent!=R(total)){T.textContent=R(total);T.classList.remove("pop");void T.offsetWidth;T.classList.add("pop")}
-  $("badge").textContent=Object.values(carrinho).reduce((a,b)=>a+b,0);
+  const n=Object.values(carrinho).reduce((a,b)=>a+b,0);
+  $("badge").textContent=n;$("badge").dataset.vazio=String(n===0);
+  const barra=$("barraCarrinho");
+  if(barra){$("barraQtd").textContent=n+(n===1?" item":" itens");$("barraTotal").textContent=R(total);barra.classList.toggle("tem",n>0)}
 }
 
 function msgCupom(txt,ok){const m=$("msgCupom");m.textContent=txt;m.style.color=ok?"#2e7d32":"#b3261e"}
