@@ -407,7 +407,9 @@ function guardar(numero,token){
 }
 function novoToken(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
-  return [...bytes].map(x=>x.toString(16).padStart(2,"0")async function enviar(){
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function enviar(){
   const erro=$("erro");erro.textContent="";
   if(enviando)return;
   const {linhas}=calc();
