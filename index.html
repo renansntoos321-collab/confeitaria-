@@ -5,37 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Confeitaria</title>
 <style>
-:root{--bg:#fdf8f6;--rosa:#b07a7e;--rosa2:#8e5a5f;--suave:#f8e9e6;--txt:#6e4a4e;--cinza:#8a7a7a;--borda:#f0e0dc;--hh:66px}
+:root{--bg:#f8f4ec;--rosa:#c98f8b;--rosa2:#9a6868;--suave:#f2dfdc;--txt:#392b27;--cinza:#8b7770;--borda:#ded3c9;--creme:#fffcf7;--cobre:#b87965;--hh:76px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;scroll-padding-top:80px;overflow-x:hidden}
 body{font-family:Georgia,serif;background:var(--bg);color:var(--txt);overflow-x:hidden;width:100%;position:relative;word-break:break-word;padding-bottom:90px}
 svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
-header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:10px 12px;background:rgba(253,248,246,.94);backdrop-filter:blur(8px)}
+header{position:sticky;top:0;z-index:20;display:grid;grid-template-columns:48px 1fr 48px;align-items:center;padding:12px;background:rgba(255,252,247,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--borda)}
 header button{background:none;border:0;color:var(--rosa);position:relative;width:44px;height:44px;cursor:pointer}
 .logo{text-align:center;animation:desce .8s both}
 .logo .linha{display:flex;align-items:center;justify-content:center;gap:8px;color:var(--rosa)}
 .logo .linha:before,.logo .linha:after{content:"";width:34px;height:1px;background:var(--rosa);opacity:.5}
 .logo .linha svg{width:18px;height:18px;animation:bate 1.8s infinite}
-.logo h1{font-size:27px;font-weight:normal;color:var(--rosa);line-height:1}
-.logo small{display:block;font:9px Arial,sans-serif;letter-spacing:3px;margin-top:4px;color:var(--rosa)}
+.logo h1{font-size:27px;font-weight:normal;color:var(--txt);line-height:1;letter-spacing:5px}
+.logo small{display:block;font:8px Arial,sans-serif;letter-spacing:1.6px;margin-top:5px;color:var(--cobre)}
 #badge{position:absolute;top:2px;right:0;min-width:18px;height:18px;border-radius:9px;background:var(--rosa);color:#fff;font:bold 11px/18px Arial,sans-serif;text-align:center;padding:0 4px}
 #badge.pulo{animation:pulo .4s}
 #menu{display:none;position:absolute;top:60px;left:12px;background:#fff;border:1px solid var(--borda);border-radius:16px;box-shadow:0 10px 30px rgba(142,90,95,.15);padding:8px;z-index:30}
 #menu.aberto{display:block;animation:desce .25s both}
 #menu a{display:block;padding:12px 18px;color:var(--txt);text-decoration:none;font:14px Arial,sans-serif;border-radius:10px}
 #menu a:active{background:var(--suave)}
-.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:8px;align-items:center;padding:14px 16px 10px;overflow:hidden}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:0;align-items:center;padding:0 0 0 20px;min-height:390px;overflow:hidden;background:linear-gradient(110deg,#f8eee7 0%,#f4e1dc 56%,#e9c8c2 100%)}
 .hero small{font:11px Arial,sans-serif;letter-spacing:2.5px;color:var(--rosa);animation:sobe .7s .1s both;display:block}
-.hero h2{font-size:30px;font-weight:normal;color:var(--rosa);line-height:1.15;margin:10px 0;animation:sobe .7s .25s both}
-.hero p{font:13px/1.55 Arial,sans-serif;color:var(--cinza);animation:sobe .7s .4s both}
-.blob{aspect-ratio:1;border-radius:46% 0 0 46%;margin-right:-16px;background:linear-gradient(135deg,#f8e1dc,#efc9c4);display:flex;align-items:center;justify-content:center;font-size:84px;animation:entra .9s .2s both}
-.blob span{animation:flutua 3.5s ease-in-out infinite;display:block}
+.hero h2{font-size:clamp(25px,7vw,34px);font-weight:normal;color:var(--txt);line-height:1.12;margin:12px 0;animation:sobe .7s .25s both}
+.hero p{font:12px/1.65 Arial,sans-serif;color:var(--cinza);animation:sobe .7s .4s both}
+.blob{height:330px;border-radius:52% 0 0 52%;margin-right:-26px;background:radial-gradient(circle at 35% 35%,#fff8f0 0 8%,transparent 9%),radial-gradient(circle at 60% 62%,#7b4034 0 14%,#4a2924 15% 18%,transparent 19%),radial-gradient(circle at 30% 70%,#b87965 0 13%,#7b4034 14% 17%,transparent 18%),radial-gradient(circle at 65% 25%,#d7a66f 0 12%,#7b4034 13% 17%,transparent 18%),linear-gradient(145deg,#efd5cc,#d5a39c);display:flex;align-items:center;justify-content:center;font-size:0;animation:entra .9s .2s both}
+.blob span{display:none}
 .btn{font:bold 12px Arial,sans-serif;letter-spacing:1.5px;text-transform:uppercase;border-radius:999px;padding:14px 20px;border:0;background:var(--rosa);color:#fff;cursor:pointer;text-decoration:none;display:inline-block;transition:transform .15s}
 .btn:active{transform:scale(.94)}
 .btn.claro{background:#fff;color:var(--rosa2);border:1px solid var(--borda);letter-spacing:0;text-transform:none;padding:10px 16px}
 .btn.perigo{color:#b3261e;border-color:#e5b9b5}
 .hero .btn{margin-top:18px;animation:sobe .7s .55s both}
-section{padding:8px 16px 16px}
+section{padding:8px 16px 16px}.categorias{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 8px;background:var(--creme);border-bottom:1px solid var(--borda)}.categoria{border:0;border-right:1px solid var(--borda);background:transparent;color:var(--txt);display:flex;flex-direction:column;align-items:center;gap:8px;font:9px Arial,sans-serif;letter-spacing:.7px;cursor:pointer}.categoria:last-child{border:0}.categoria b{font:25px Georgia,serif;color:var(--cobre)}.kits{margin:22px 16px 12px;padding:22px 18px;border-radius:3px;background:linear-gradient(105deg,#e8c3be,#f3ded9);display:grid;grid-template-columns:1.1fr .9fr;gap:8px;align-items:center;min-height:190px}.kits small{font:9px Arial,sans-serif;letter-spacing:2px;color:#805b55}.kits h3{font:normal 23px/1.18 Georgia,serif;color:var(--txt);margin:12px 0}.kits p{font:11px/1.5 Arial,sans-serif;color:var(--cinza);margin-bottom:14px}.kits .arte{height:145px;border-radius:48% 48% 8px 8px;background:radial-gradient(circle at 50% 50%,#4a2924 0 9%,#8a5140 10% 13%,transparent 14%),radial-gradient(circle at 25% 30%,#7b4034 0 9%,#d6a36e 10% 13%,transparent 14%),radial-gradient(circle at 75% 32%,#9a5b4c 0 9%,#e9c3be 10% 13%,transparent 14%),radial-gradient(circle at 28% 72%,#4a2924 0 9%,#7b4034 10% 13%,transparent 14%),radial-gradient(circle at 72% 72%,#7b4034 0 9%,#d6a36e 10% 13%,transparent 14%),#d5a39c;box-shadow:0 8px 18px #9b6e6540}.vitrine{padding-top:8px}.vitrine .titulo{justify-content:center;gap:12px}.vitrine .titulo:before,.vitrine .titulo:after{content:"";height:1px;background:var(--borda);flex:1}.destaques{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.destaque{background:var(--creme);padding:7px;border:1px solid var(--borda);min-width:0}.destaque .mini-foto{height:90px;background:linear-gradient(145deg,#f3ded9,#e5c1b8);display:grid;place-items:center;font-size:35px;overflow:hidden}.destaque b{display:block;font:12px Georgia,serif;margin:8px 0 4px;color:var(--txt)}.destaque small{font:10px Arial,sans-serif;color:var(--cobre)}
 .titulo{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 8px}
 .titulo h3{font-size:24px;font-weight:normal;color:var(--rosa)}
 .titulo button{background:none;border:0;font:12px Arial,sans-serif;color:var(--rosa);cursor:pointer;padding:6px}
@@ -50,8 +50,8 @@ section{padding:8px 16px 16px}
 .chip{flex:none;border:1px solid var(--borda);background:#fff;color:var(--rosa2);border-radius:999px;padding:10px 16px;font:bold 13px Arial,sans-serif;cursor:pointer;transition:.25s}
 .chip.on{background:var(--rosa);color:#fff;border-color:var(--rosa);transform:scale(1.05);box-shadow:0 4px 12px rgba(142,90,95,.3)}
 .grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:8px 0 12px}
-.card{background:#fff;border-radius:20px;padding:8px;box-shadow:0 6px 18px rgba(142,90,95,.1);display:flex;flex-direction:column;animation:sobe .5s both}
-.foto{height:112px;border-radius:14px;background:linear-gradient(135deg,#f8e1dc,#f3d3cf);display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
+.card{background:var(--creme);border-radius:3px;padding:8px;border:1px solid var(--borda);box-shadow:0 5px 16px rgba(80,50,40,.05);display:flex;flex-direction:column;animation:sobe .5s both}
+.foto{height:132px;border-radius:3px;background:linear-gradient(135deg,#f1ded8,#e5c1b8);display:flex;align-items:center;justify-content:center;font-size:52px;overflow:hidden}
 .foto img{width:100%;height:100%;object-fit:cover}
 .card h4{font-size:16px;font-weight:normal;color:var(--rosa2);margin:10px 4px 4px;line-height:1.2}
 .desc{font:11.5px/1.45 Arial,sans-serif;color:var(--cinza);margin:0 4px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
@@ -100,7 +100,7 @@ input[type=date]::-webkit-datetime-edit{padding:0}
 nav.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(10px);border-top:1px solid var(--borda);padding:8px 4px calc(8px + env(safe-area-inset-bottom))}
 nav.abas a{display:flex;flex-direction:column;align-items:center;gap:3px;font:11px Arial,sans-serif;color:#b9a5a5;text-decoration:none;transition:.2s}
 nav.abas a.on{color:var(--rosa2);transform:translateY(-2px)}
-footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cinza)}
+footer{text-align:center;padding:22px 16px;font:10px Arial,sans-serif;letter-spacing:1px;color:var(--cinza)}
 @keyframes sobe{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes desce{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
 @keyframes entra{from{opacity:0;transform:translateX(60px)}to{opacity:1;transform:none}}
@@ -116,21 +116,20 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
 
 <header id="topo">
   <button onclick="document.getElementById('menu').classList.toggle('aberto')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>Confeitaria</h1><small>DOCES MOMENTOS, SEMPRE</small></div>
+  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>DIG</h1><small>CONFEITARIA & PANIFICAÇÃO ARTESANAL</small></div>
   <button onclick="location.hash='pedido'" aria-label="Meu pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge">0</span></button>
   <div id="menu"><a href="#cardapio" onclick="fechaMenu();abrirCardapio()">Cardápio</a><a href="#pedido" onclick="fechaMenu()">Meu pedido</a><a href="#meus" onclick="fechaMenu()">Meus pedidos</a></div>
 </header>
 
 <div class="hero">
-  <div>
-    <small>FEITOS COM CARINHO</small>
-    <h2>O doce perfeito para cada momento</h2>
-    <p>Brownies, pudins, gelinhos e muito mais. Tudo feito com ingredientes selecionados e muito amor.</p>
-    <a class="btn" href="#cardapio" onclick="abrirCardapio()">Ver todos os doces →</a>
-  </div>
-  <div class="blob"><span>🍰</span></div>
+  <div><small>DOCES ARTESANAIS</small><h2>Pequenos prazeres, grandes momentos.</h2><p>Feitos com ingredientes selecionados e muito carinho.</p><a class="btn" href="#cardapio" onclick="abrirCardapio()">Fazer pedido →</a></div>
+  <div class="blob" aria-label="Ilustração decorativa de doces"><span></span></div>
 </div>
-
+<div class="categorias" aria-label="Categorias">
+<button class="categoria" onclick="abrirCardapio();selecionarPorNome('brigadeiro')"><b>◉</b>BRIGADEIROS</button><button class="categoria" onclick="abrirCardapio();selecionarPorNome('cupcake')"><b>♧</b>CUPCAKES</button><button class="categoria" onclick="abrirCardapio();selecionarPorNome('bolo')"><b>♡</b>BOLOS</button><button class="categoria" onclick="abrirCardapio();selecionarPorNome('kit')"><b>◇</b>KITS PRESENTE</button>
+</div>
+<div class="kits"><div><small>KITS ESPECIAIS</small><h3>Doces para todas as ocasiões</h3><p>Aniversários, presentes, agradecimentos e muito mais.</p><a class="btn claro" href="#cardapio" onclick="abrirCardapio()">Ver opções →</a></div><div class="arte" aria-hidden="true"></div></div>
+<section class="vitrine" aria-label="Mais vendidos"><div class="titulo"><h3>Mais vendidos</h3></div><div class="destaques" id="destaques"><div class="destaque"><div class="mini-foto">🍫</div><b>Brownies</b><small>Feitos com carinho</small></div><div class="destaque"><div class="mini-foto">🧁</div><b>Doces artesanais</b><small>Consulte opções</small></div><div class="destaque"><div class="mini-foto">🍮</div><b>Sobremesas</b><small>Para adoçar o dia</small></div></div></section>
 <section id="cardapio">
   <div class="titulo"><h3>Nossos Doces</h3><button id="bFechar" style="display:none" onclick="fecharCardapio()">Fechar ✕</button></div>
   <div id="fechado">
@@ -201,7 +200,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
   </div>
 </section>
 
-<footer>Confeitaria · feito com carinho</footer>
+<footer>DIG · CONFEITARIA & PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</footer>
 
 <nav class="abas">
   <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
@@ -235,7 +234,7 @@ async function carregar(){
     $("chips").innerHTML=cats.map((c,i)=>{
       const e=produtos.find(p=>p.categoria==c).emoji;
       return `<button class="chip" id="ch${i}" onclick="selecionar(${i})">${esc(e)} ${esc(c)}</button>`}).join("");
-    selecionar(0);
+    selecionar(0);\n    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" style="width:100%;height:100%;object-fit:cover">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
   }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
 }
 function abrirCardapio(buscar){
@@ -255,7 +254,7 @@ function mostrar(lista){
       <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
   lista.forEach(p=>acao(p.id));
 }
-function selecionar(i){
+function selecionarPorNome(termo){const i=cats.findIndex(c=>String(c).toLowerCase().includes(termo));if(i>=0)selecionar(i);else mostrar(produtos.filter(p=>(p.nome+" "+p.categoria).toLowerCase().includes(termo)));}\nfunction selecionar(i){
   catAtual=i;$("q").value="";
   cats.forEach((_,k)=>$("ch"+k).classList.toggle("on",k==i));
   const ch=$("ch"+i);$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
