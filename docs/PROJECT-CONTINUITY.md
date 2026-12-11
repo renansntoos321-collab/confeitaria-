@@ -81,3 +81,18 @@ Redesign completo da loja Confeitaria para desktop e mobile, com visual acolhedo
 - Selo de desconto por quantidade nos cards vem dos campos reais `desconto_qtd_min`/`desconto_qtd_percentual`.
 - img2threejs não foi usado (opcional, pesado: three.js adicionaria centenas de KB).
 - Testado em Chromium (1440px e 390px) com produtos e fotos simulados: carrinho, categorias, busca, badge, barra do carrinho, sem erros no console. Falta testar com o Supabase real e em celular físico.
+
+## Atualização — 2026-12-11 (captcha + próxima etapa)
+- Cloudflare Turnstile ativo: site key em `js/app.js`; secret `TURNSTILE_SECRET_KEY` nas secrets das Edge Functions; `store-api` v4 exige captcha para criar pedido (falha fechada). Código da função em `supabase/functions/store-api/index.ts`.
+- Pendência: rotacionar a secret do Turnstile (apareceu em captura de tela).
+
+## Próxima etapa planejada — Painel ADM + WhatsApp Business
+Objetivo: o ADM vê os pedidos, aprova/recusa e atualiza o status; o cliente recebe a confirmação automaticamente no WhatsApp dele, enviada pelo número da empresa, com número do pedido e link/chave de acompanhamento.
+
+Mudanças necessárias:
+1. Banco: passar a guardar nome, WhatsApp e endereço do cliente no pedido (hoje só vão na mensagem). Acesso só para ADM via RLS; cliente só vê o próprio pedido com a chave. Aviso de privacidade (LGPD) e consentimento para mensagens no WhatsApp.
+2. Status: incluir "Aguardando aprovação" e "Aprovado" antes de "Em preparo"; cliente só cancela antes da aprovação.
+3. Painel ADM: página `admin.html` no mesmo site, login pelo Supabase Auth (e-mail + senha, com 2FA), tabela `admins`, lista de pedidos em tempo real, botões Aprovar / Recusar / avançar status.
+4. WhatsApp: API oficial da Meta (WhatsApp Cloud API). Ao aprovar, uma Edge Function envia um modelo de mensagem aprovado pela Meta ("pedido aprovado") para o WhatsApp do cliente. Token da Meta guardado como secret no Supabase.
+
+Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o número atual na API (coexistência); quando "aprovar" (antes ou depois do pagamento/Pix); se o cliente ainda deve ser levado ao WhatsApp da loja.
