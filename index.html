@@ -220,7 +220,7 @@ const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fechaMenu=()=>$("menu").classList.remove("aberto");
-const rpc=(f,body)=>fetch(SB_URL+"/rest/v1/rpc/"+f,{method:"POST",headers:H,body:JSON.stringify(body)});
+const rpc=(f,body)=>fetch(SB_URL+"/functions/v1/store-api",{method:"POST",headers:H,body:JSON.stringify({action:f,payload:body})});
 const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 addEventListener("resize",medir);
 
