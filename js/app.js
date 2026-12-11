@@ -36,11 +36,29 @@ async function carregarConfig(){
   }catch(_){}
 }
 $("querData").addEventListener("change",e=>{$("blocoData").hidden=!e.target.checked;if(e.target.checked)atualizarAgenda()});
-async function carregar(){
+/* Carrega o cardápio. No celular o Safari pode cortar a conexão ao trocar de app
+   (ex.: ir ao WhatsApp e voltar); por isso tenta de novo sozinho e oferece um botão. */
+let carregando=false,tCarregar;
+async function carregar(tentativa=0){
+  if(carregando)return;carregando=true;clearTimeout(tCarregar);
+  const grade=$("grade");
+  if(tentativa===0&&!produtos.length)grade.innerHTML='<p class="aviso">Carregando o cardápio…</p>';
+  let lista;
   try{
-    const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=id,nome,descricao,preco,emoji,categoria,imagem,desconto_qtd_min,desconto_qtd_percentual&order=id",{headers:H});
-    if(!r.ok)throw 0;
-    produtos=await r.json();
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
+    const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=id,nome,descricao,preco,emoji,categoria,imagem,desconto_qtd_min,desconto_qtd_percentual&order=id",{headers:H,cache:"no-store",signal:ctrl.signal}).finally(()=>clearTimeout(timer));
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    lista=await r.json();
+    if(!Array.isArray(lista))throw new Error("resposta inválida");
+  }catch(e){
+    carregando=false;
+    if(tentativa<3){tCarregar=setTimeout(()=>carregar(tentativa+1),1200*(tentativa+1));return;}
+    grade.innerHTML='<p class="aviso">Não foi possível carregar o cardápio. Verifique sua internet.</p><button class="btn claro" type="button" data-acao="recarregarCardapio">Tentar de novo</button>';
+    return;
+  }
+  carregando=false;
+  produtos=lista;
+  try{
     cats=[...new Set(produtos.map(p=>p.categoria))];
     $("chips").innerHTML=cats.map((c,i)=>{
       const e=produtos.find(p=>p.categoria==c).emoji;
@@ -48,8 +66,12 @@ async function carregar(){
     if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
     selecionar(0);
     const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:'<span class="foto-sem-imagem" aria-hidden="true"></span>'}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
-  }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
+  }catch(e){console.error(e);grade.innerHTML='<p class="aviso">Erro ao exibir o cardápio. Recarregue a página.</p>';}
 }
+const tentarCardapio=()=>{if(!produtos.length&&!carregando&&document.visibilityState!=="hidden")carregar();};
+addEventListener("pageshow",tentarCardapio);
+addEventListener("online",tentarCardapio);
+document.addEventListener("visibilitychange",tentarCardapio);
 function abrirCardapio(buscar){
   $("fechado").style.display="none";$("aberto").classList.add("on");$("bFechar").style.display="block";
   if(buscar)setTimeout(()=>$("q").focus(),500);
@@ -394,6 +416,7 @@ medir();carregarConfig();carregar();desenharMeus();resumir();iniciarCaptcha();
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={
   abrirCardapio:()=>abrirCardapio(),
+  recarregarCardapio:()=>carregar(),
   abrirBusca:()=>abrirCardapio(true),
   fecharCardapio:()=>fecharCardapio(),
   atalhoCategoria:b=>{abrirCardapio();selecionarPorNome(b.dataset.cat)},
