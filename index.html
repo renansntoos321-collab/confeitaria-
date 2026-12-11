@@ -316,6 +316,27 @@ input:focus,select:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 
   *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
 
+
+
+/* Experiência de navegação: categoria ativa, feedback e fotografia */
+.categorias .categoria{position:relative;border:1px solid transparent;border-radius:999px;padding:12px 17px;transition:background .28s ease,color .28s ease,box-shadow .28s ease,transform .28s ease,border-color .28s ease}
+.categorias .categoria b{display:inline-grid;place-items:center;width:29px;height:29px;margin-right:8px;border-radius:50%;background:#f6e8e4;color:var(--rosa2);transition:all .28s ease}
+.categorias .categoria.ativa{background:#fff;border-color:#e5c8c3;color:var(--rosa2);box-shadow:0 7px 22px rgba(157,98,107,.13);transform:translateY(-2px)}
+.categorias .categoria.ativa b{background:var(--rosa2);color:white;transform:rotate(-8deg) scale(1.06)}
+.categorias .categoria.ativa:after{content:"";position:absolute;left:22px;right:22px;bottom:4px;height:2px;border-radius:2px;background:var(--rosa)}
+#categoriaStatus{display:flex;align-items:center;gap:8px;margin:3px 0 12px;padding:10px 13px;border-radius:10px;background:#fff8f5;color:var(--rosa2);font-size:12px;border:1px solid #f0dfda;animation:statusIn .28s ease both}
+#categoriaStatus:before{content:"";width:7px;height:7px;flex:none;border-radius:50%;background:#78a68b;box-shadow:0 0 0 4px rgba(120,166,139,.13)}
+#grade{transition:opacity .18s ease,transform .18s ease}
+#grade.trocando{opacity:0;transform:translateY(7px)}
+#grade .card{animation:produtoEntra .42s cubic-bezier(.2,.75,.25,1) both}
+@keyframes produtoEntra{from{opacity:0;transform:translateY(13px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes statusIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+.hero .blob{background-image:linear-gradient(90deg,rgba(67,38,34,.04),rgba(67,38,34,.04)),url("https://images.unsplash.com/photo-1777647362214-ae62d7d4a707?auto=format&fit=crop&fm=jpg&q=85&w=1200");background-size:cover;background-position:center 48%;border-radius:48% 48% 44% 44%;box-shadow:0 22px 48px rgba(103,66,60,.16)}
+.hero .blob:after{content:"";display:none}
+.kits .arte{background-image:linear-gradient(0deg,rgba(55,35,30,.08),rgba(55,35,30,.02)),url("https://images.unsplash.com/photo-1783286943732-3aad8d4d273c?auto=format&fit=crop&fm=jpg&q=85&w=900");background-size:cover;background-position:center;border-radius:48% 48% 14px 14px}
+@media(max-width:600px){.categorias .categoria{padding:8px 3px;font-size:8px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px}.categorias .categoria b{margin:0;width:27px;height:27px}.categorias .categoria.ativa:after{left:9px;right:9px;bottom:1px}#categoriaStatus{font-size:11px;padding:9px 11px;margin-bottom:9px}.hero .blob{height:150px;border-radius:15px;background-position:center 45%}.kits .arte{height:118px;border-radius:13px;background-position:center}}
+@media(prefers-reduced-motion:reduce){#grade,#categoriaStatus,.categorias .categoria,.categorias .categoria b{animation:none!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -440,7 +461,8 @@ async function carregar(){
     cats=[...new Set(produtos.map(p=>p.categoria))];
     $("chips").innerHTML=cats.map((c,i)=>{
       const e=produtos.find(p=>p.categoria==c).emoji;
-      return `<button class="chip" id="ch${i}" onclick="selecionar(${i})">${esc(e)} ${esc(c)}</button>`}).join("");
+      return `<button class="chip" id="ch${i}" type="button" aria-pressed="false" onclick="selecionar(${i})">${esc(e)} ${esc(c)}</button>`}).join("");
+    if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
     selecionar(0);
     const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" style="width:100%;height:100%;object-fit:cover">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
   }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
@@ -462,18 +484,39 @@ function mostrar(lista){
       <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
   lista.forEach(p=>acao(p.id));
 }
-function selecionarPorNome(termo){const i=cats.findIndex(c=>String(c).toLowerCase().includes(termo));if(i>=0)selecionar(i);else mostrar(produtos.filter(p=>(p.nome+" "+p.categoria).toLowerCase().includes(termo)));}
+function selecionarPorNome(termo){
+  const aliases={brigadeiro:["brigadeiro","brig"],cupcake:["cupcake","cup cake"],bolo:["bolo","torta"],kit:["kit","presente"]};
+  const termos=aliases[termo]||[termo];
+  let i=cats.findIndex(c=>termos.some(t=>String(c).toLowerCase().includes(t)));
+  if(i<0)i=cats.findIndex(c=>produtos.some(p=>p.categoria===c&&termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
+  if(i>=0){selecionar(i);$("cardapio").scrollIntoView({behavior:"smooth",block:"start"});}
+  else mostrar(produtos.filter(p=>termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
+}
 function selecionar(i){
+  if(!cats[i])return;
   catAtual=i;$("q").value="";
-  cats.forEach((_,k)=>$("ch"+k).classList.toggle("on",k==i));
-  const ch=$("ch"+i);$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
-  mostrar(produtos.filter(p=>p.categoria==cats[i]));
+  cats.forEach((_,k)=>{const b=$("ch"+k);if(!b)return;const ativo=k===i;b.classList.toggle("on",ativo);b.setAttribute("aria-pressed",String(ativo));});
+  document.querySelectorAll(".categorias .categoria").forEach(b=>{
+    const termos={brigadeiro:["brigadeiro","brig"],cupcake:["cupcake"],bolo:["bolo","torta"],kit:["kit","presente"]}[b.dataset.cat]||[b.dataset.cat];
+    const ativo=termos.some(t=>String(cats[i]).toLowerCase().includes(t));
+    b.classList.toggle("ativa",ativo);b.setAttribute("aria-pressed",String(ativo));
+  });
+  const ch=$("ch"+i);if(ch)$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
+  const lista=produtos.filter(p=>p.categoria===cats[i]);
+  const status=$("categoriaStatus");if(status)status.innerHTML=`Exibindo <strong>${esc(cats[i])}</strong> · ${lista.length} ${lista.length===1?"produto disponível":"produtos disponíveis"}`;
+  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Nossos doces · "+cats[i];
+  const grade=$("grade");grade.classList.add("trocando");
+  setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
 }
 $("q").addEventListener("input",e=>{
   const t=e.target.value.trim().toLowerCase();
   if(!t)return selecionar(catAtual);
-  cats.forEach((_,k)=>$("ch"+k).classList.remove("on"));
-  mostrar(produtos.filter(p=>(p.nome+" "+p.descricao).toLowerCase().includes(t)));
+  cats.forEach((_,k)=>{const b=$("ch"+k);b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  document.querySelectorAll(".categorias .categoria").forEach(b=>{b.classList.remove("ativa");b.setAttribute("aria-pressed","false");});
+  const lista=produtos.filter(p=>(p.nome+" "+p.descricao).toLowerCase().includes(t));
+  const status=$("categoriaStatus");if(status)status.textContent="Busca: "+t+" · "+lista.length+" resultado(s)";
+  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Resultados da busca";
+  const grade=$("grade");grade.classList.add("trocando");setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
 });
 function acao(id){
   const el=$("a"+id);if(!el)return;
