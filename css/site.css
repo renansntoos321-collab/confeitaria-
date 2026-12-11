@@ -101,7 +101,27 @@ header .icone:active{transform:scale(.92)}
 /* Texto com brilho (ShinyText) */
 .brilho{background:linear-gradient(100deg,var(--rosa2) 35%,#f3a6bb 50%,var(--rosa2) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 4s linear infinite}
 .hero-arte{position:relative;justify-self:center;width:min(100%,460px)}
-.hero-foto{position:relative;overflow:hidden;aspect-ratio:4/4.6;width:100%;border-radius:999px 999px 34px 34px;background:var(--foto-hero) center/cover no-repeat,radial-gradient(130% 95% at 32% 18%,#ffdfe7,#f6b9c9 52%,#e488a1);box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}.hero-foto:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 64%);transform:translateX(-120%);animation:gloss 7s cubic-bezier(.4,0,.2,1) 1.4s infinite;pointer-events:none}
+.hero-foto{position:relative;overflow:hidden;aspect-ratio:4/4.6;width:100%;display:grid;place-items:center;border-radius:999px 999px 34px 34px;background:radial-gradient(135% 100% at 30% 14%,#ffe7ee,#f7bccb 50%,#ea93ab 82%,#e07e99);box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}.hero-foto:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 64%);transform:translateX(-120%);animation:gloss 7s cubic-bezier(.4,0,.2,1) 1.4s infinite;pointer-events:none}
+/* ---------- Brigadeiro 3D no topo (gira como vitrine de produto) ---------- */
+.palco-logo{position:absolute;inset:0 0 6%;display:grid;place-items:center;z-index:0;
+  font:700 clamp(96px,15vw,210px)/1 var(--serif);letter-spacing:4px;color:rgba(255,255,255,.26);
+  text-shadow:0 2px 24px rgba(255,255,255,.25);user-select:none;pointer-events:none}
+.brig{position:relative;z-index:1;width:72%;max-width:300px;aspect-ratio:1;perspective:760px;animation:brigBob 5.5s ease-in-out infinite}
+.brig-cena{position:absolute;left:50%;top:50%;transform-style:preserve-3d;transform:rotateX(-7deg)}
+.brig-esfera{position:absolute;left:0;top:0;width:188px;height:188px;margin:-94px 0 0 -94px;border-radius:50%;
+  background:radial-gradient(circle at 34% 27%,#9c552f,#6a3419 46%,#431f0f 76%,#2a130a);
+  box-shadow:inset -16px -20px 40px rgba(0,0,0,.6),inset 14px 12px 26px rgba(255,210,170,.28),0 18px 40px -14px rgba(60,20,8,.6)}
+.brig-luz{position:absolute;left:22%;top:14%;width:44%;height:36%;border-radius:50%;
+  background:radial-gradient(circle at 42% 40%,rgba(255,255,255,.92),rgba(255,255,255,0) 68%);filter:blur(2px)}
+.brig-giro{position:absolute;left:0;top:0;width:0;height:0;transform-style:preserve-3d;animation:brigGira 13s linear infinite}
+.brig-giro i{position:absolute;left:-3px;top:-8px;width:6px;height:16px;border-radius:5px;background:var(--c);
+  box-shadow:inset 0 0 0 .5px rgba(0,0,0,.18),0 0 1px rgba(0,0,0,.3)}
+.brig-sombra{position:absolute;left:50%;bottom:7%;width:60%;height:26px;transform:translateX(-50%);
+  background:radial-gradient(ellipse,rgba(90,25,35,.38),transparent 70%);filter:blur(3px);z-index:0;animation:brigSombra 5.5s ease-in-out infinite}
+@keyframes brigGira{to{transform:rotateY(360deg)}}
+@keyframes brigBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes brigSombra{0%,100%{transform:translateX(-50%) scale(1);opacity:.9}50%{transform:translateX(-50%) scale(.82);opacity:.6}}
+
 .flutuante{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sombra);font:600 13px/1.2 var(--sans);color:var(--choc);animation:flutua 6s ease-in-out infinite}
 .flutuante i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rosa-claro);color:var(--rosa);font-style:normal}
 .flutuante i svg{width:18px;height:18px}
