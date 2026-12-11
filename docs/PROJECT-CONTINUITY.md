@@ -117,6 +117,10 @@ Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o nú
 
 ## Taxa de entrega (frete por distância)
 
+> ⏳ **PENDENTE — NÃO LIGAR AINDA.** O dono ainda vai ajustar as regras com a dona do negócio.
+> O código está publicado, mas a taxa fica **DESLIGADA** (`config_loja.frete_ativo=false`) e
+> **falta** o endereço da loja e o segredo `ORS_API_KEY`. Só ligar depois que o dono confirmar.
+
 - Regra (configurável no painel, Loja → Entrega e frete): a cada 3 km, R$ 5; entrega até 15 km;
   frete grátis quando subtotal − desconto ≥ R$ 60. Começa DESLIGADA (`config_loja.frete_ativo=false`).
 - A distância é a rota de carro calculada no servidor (store-api, ação `calcular_frete`) com
