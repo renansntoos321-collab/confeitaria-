@@ -109,6 +109,163 @@ footer{text-align:center;padding:22px 16px;font:10px Arial,sans-serif;letter-spa
 @keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes brilho{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* ===== REDESIGN CONFEITARIA · desktop + mobile ===== */
+:root{
+ --bg:#faf6f1;--rosa:#c9878b;--rosa2:#9d626b;--suave:#f4e4e1;
+ --txt:#3d302d;--cinza:#887873;--borda:#e8dad3;--creme:#fffcf8;
+ --cobre:#b77c68;--hh:76px;
+}
+body{font-family:Inter,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+header{min-height:88px;padding:12px clamp(18px,5vw,76px);grid-template-columns:48px minmax(180px,1fr) 48px;background:rgba(255,252,248,.96);border-bottom:1px solid var(--borda)}
+.logo h1{font-family:Georgia,serif;font-size:30px;letter-spacing:5px}
+.logo small{font-size:9px;letter-spacing:1.8px}
+.logo .linha:before,.logo .linha:after{width:42px}
+header button{color:var(--rosa2)}
+#menu{top:76px;left:clamp(18px,5vw,76px);min-width:190px}
+#menu a{font-size:13px;padding:13px 16px}
+.hero{grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);min-height:490px;padding:42px clamp(28px,7vw,100px);background:linear-gradient(110deg,#faf0ec 0%,#f4e4e1 58%,#ead0cb 100%)}
+.hero small{font-size:11px;letter-spacing:2.4px;color:var(--cobre)}
+.hero h2{font-family:Georgia,serif;font-size:clamp(38px,4.2vw,58px);line-height:1.08;max-width:650px;margin:18px 0}
+.hero p{font-size:15px;line-height:1.75;max-width:520px}
+.hero .btn{margin-top:26px}
+.blob{height:390px;max-width:500px;width:100%;margin:0 auto;border-radius:48% 48% 46% 46%;background:radial-gradient(circle at 50% 50%,#fff9f3 0 8%,transparent 9%),radial-gradient(circle at 35% 40%,#8b5145 0 12%,#d5a39c 13% 17%,transparent 18%),radial-gradient(circle at 65% 62%,#6b3d35 0 13%,#c9878b 14% 18%,transparent 19%),linear-gradient(145deg,#f1d9d2,#d9aaa2);box-shadow:0 24px 50px rgba(125,75,70,.12);position:relative}
+.blob:after{content:"🍰   🧁   🍫";display:block;font-size:42px;letter-spacing:4px;text-align:center;line-height:390px;color:#fff}
+.categorias{padding:25px clamp(12px,5vw,80px);background:var(--creme);border-bottom:1px solid var(--borda)}
+.categoria{font-size:10px;letter-spacing:1px;gap:10px}
+.categoria b{font-size:30px;color:var(--cobre)}
+.kits{max-width:1248px;margin:34px auto 22px;padding:30px 34px;min-height:205px;border-radius:16px;background:linear-gradient(110deg,#f0dad5,#f8e9e6)}
+.kits small{font-size:10px;letter-spacing:2px}
+.kits h3{font-size:32px;line-height:1.15;margin:12px 0}
+.kits p{font-size:13px;line-height:1.65}
+.kits .arte{height:165px;border-radius:48% 48% 12px 12px}
+section{max-width:1312px;margin-left:auto;margin-right:auto;padding:12px 32px 22px}
+.titulo{margin:22px 0 14px;align-items:center}
+.titulo h3{font-family:Georgia,serif;font-size:30px;color:var(--rosa2)}
+.titulo button{font-size:13px}
+.vitrine{max-width:1312px;margin:auto;padding-top:8px}
+.vitrine .titulo{justify-content:flex-start}
+.destaques{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.destaque{padding:10px;border-radius:14px;background:var(--creme);border:1px solid var(--borda);box-shadow:0 8px 24px rgba(80,50,40,.045)}
+.destaque .mini-foto{height:140px;border-radius:10px;background:linear-gradient(145deg,#f7e8e4,#ead0cb)}
+.destaque b{font-size:15px;margin:12px 4px 5px}
+.destaque small{font-size:11px}
+#cardapio{max-width:1312px}
+#cardapio .titulo h3{font-size:32px}
+#fechado{padding:34px 20px;border:1px solid var(--borda);border-radius:18px;background:var(--creme)}
+#fechado p{font-size:14px}
+.chips{padding:12px 4px;margin:0 0 8px;top:var(--hh)}
+.chip{padding:11px 18px;border-color:var(--borda);font-size:12px}
+.grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:12px 0 18px}
+.card{border-radius:14px;padding:10px;border:1px solid var(--borda);box-shadow:0 8px 24px rgba(80,50,40,.055)}
+.foto{height:180px;border-radius:10px;background:linear-gradient(135deg,#f7e8e4,#ead0cb)}
+.card h4{font-size:18px;margin:12px 4px 5px}
+.desc{font-size:12px;line-height:1.55}
+.preco{font-size:17px;margin:12px 4px}
+.acao .btn{padding:13px;font-size:11px}
+.step{padding:5px}
+.faixa{max-width:1248px;margin:18px auto;border-radius:16px;padding:22px 28px}
+.caixa{border:1px solid var(--borda);border-radius:18px;padding:22px;box-shadow:0 8px 26px rgba(80,50,40,.05)}
+input,select{border-radius:10px;border-color:var(--borda);background:#fff}
+label{font-size:12px;color:var(--rosa2)}
+.totalbox{border-radius:16px;background:linear-gradient(125deg,#c9878b,#9d626b)}
+.ped{border:1px solid var(--borda);border-radius:16px;box-shadow:0 8px 24px rgba(80,50,40,.05)}
+nav.abas{display:none}
+footer{padding:30px 16px;font-size:11px}
+.btn{font-family:Inter,Arial,sans-serif;letter-spacing:1px;border-radius:999px}
+.btn.claro{background:#fff;border-color:var(--borda);color:var(--rosa2)}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #d9a6a7;outline-offset:3px}
+@media(max-width:900px){
+ .hero{padding:30px 26px;min-height:400px;grid-template-columns:1fr  .85fr;gap:12px}
+ .hero h2{font-size:clamp(30px,5vw,42px)}
+ .blob{height:280px}
+ .blob:after{line-height:280px;font-size:32px}
+ .grade{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .foto{height:150px}
+ .kits{margin:24px 18px;padding:24px}
+ section{padding-left:20px;padding-right:20px}
+ .destaques{gap:12px}
+ .destaque .mini-foto{height:110px}
+ nav.abas{display:grid}
+}
+@media(max-width:600px){
+ body{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+ header{min-height:74px;padding:9px 12px;grid-template-columns:42px 1fr 42px}
+ .logo h1{font-size:25px;letter-spacing:4px}
+ .logo small{font-size:7px;letter-spacing:1.2px}
+ .logo .linha:before,.logo .linha:after{width:25px}
+ header button{width:40px;height:42px}
+ #menu{top:62px;left:10px}
+ .hero{grid-template-columns:1fr;padding:30px 22px 22px;min-height:0;gap:18px}
+ .hero small{font-size:9px;letter-spacing:1.8px}
+ .hero h2{font-size:clamp(30px,8vw,38px);line-height:1.1;margin:12px 0}
+ .hero p{font-size:12px;line-height:1.65}
+ .hero .btn{margin-top:17px;padding:13px 18px}
+ .blob{height:145px;max-width:none;width:100%;border-radius:18px;margin:0;background:linear-gradient(130deg,#efd8d2,#d9aaa2)}
+ .blob:after{font-size:34px;line-height:145px;letter-spacing:2px}
+ .categorias{padding:18px 5px;grid-template-columns:repeat(4,minmax(0,1fr))}
+ .categoria{font-size:8px;letter-spacing:.2px;gap:6px}
+ .categoria b{font-size:23px}
+ .kits{margin:18px 14px 12px;padding:19px 16px;grid-template-columns:minmax(0,1.2fr) minmax(78px,.8fr);gap:8px;min-height:160px;border-radius:13px}
+ .kits small{font-size:8px;letter-spacing:1.4px}
+ .kits h3{font-size:21px;line-height:1.15;margin:9px 0}
+ .kits p{font-size:10px;line-height:1.45;margin-bottom:10px}
+ .kits .arte{height:118px;border-radius:42% 42% 8px 8px}
+ .kits .btn.claro{font-size:10px;padding:9px 11px}
+ section{padding:8px 16px 16px}
+ .titulo{margin:18px 0 10px}
+ .titulo h3,#cardapio .titulo h3{font-size:25px}
+ .vitrine{padding:6px 14px 12px}
+ .vitrine .titulo{margin-top:12px}
+ .destaques{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .destaque{padding:6px;border-radius:10px}
+ .destaque .mini-foto{height:82px;border-radius:7px;font-size:27px}
+ .destaque b{font-size:11px;line-height:1.25;margin:7px 2px 3px}
+ .destaque small{font-size:9px}
+ #fechado{padding:22px 14px;border-radius:15px}
+ #fechado .emos{font-size:29px}
+ #fechado p{font-size:12px}
+ .chips{margin:0 -16px;padding:10px 16px;gap:7px;top:var(--hh)}
+ .chip{font-size:11px;padding:9px 13px}
+ .grade{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:7px 0 12px}
+ .card{padding:7px;border-radius:11px}
+ .foto{height:112px;border-radius:8px;font-size:40px}
+ .card h4{font-size:14px;margin:8px 3px 4px}
+ .desc{font-size:10px;line-height:1.4;margin:0 3px;-webkit-line-clamp:3}
+ .preco{font-size:14px;margin:8px 3px}
+ .acao .btn{padding:10px 5px;font-size:9px;letter-spacing:.5px}
+ .step{padding:3px}
+ .step button{width:30px;height:30px;font-size:18px}
+ .faixa{margin:10px 14px;border-radius:13px;padding:14px;gap:10px}
+ .faixa svg{width:30px;height:30px}
+ .faixa p{font-size:13px}
+ .faixa small{font-size:7px;letter-spacing:1px;padding-left:8px}
+ .caixa{padding:14px;border-radius:15px}
+ .linha{gap:7px}
+ label{font-size:10px}
+ input,select{height:42px;padding:0 9px;font-size:13px}
+ .totalbox{padding:13px;border-radius:14px}
+ .totalbox .grande b{font-size:28px}
+ .ped{padding:12px;border-radius:14px}
+ .ped .topo b{font-size:13px}
+ .ped p{font-size:11px}
+ .etapa{font-size:8px}
+ .etapa i{width:12px;height:12px}
+ .acoes .btn{font-size:10px}
+ nav.abas{grid-template-columns:repeat(4,1fr);padding:7px 4px calc(7px + env(safe-area-inset-bottom))}
+ nav.abas a{font-size:10px}
+ footer{font-size:9px;padding:20px 12px}
+}
+@media(max-width:360px){
+ .hero{padding-left:17px;padding-right:17px}
+ .hero h2{font-size:29px}
+ .kits{margin-left:10px;margin-right:10px;padding:15px 12px}
+ .categoria{font-size:7px}
+ .card h4{font-size:13px}
+ .acao .btn{font-size:8px}
+}
+
 </style>
 </head>
 <body>
