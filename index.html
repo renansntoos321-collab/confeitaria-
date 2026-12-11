@@ -402,6 +402,52 @@ nav.abas a svg{transition:transform .2s ease}
  nav.abas a{font-size:10px}
 }
 
+
+/* ===== Movimento delicado e microinterações ===== */
+.blob{isolation:isolate;overflow:visible}
+.blob:after{content:none!important}
+.cupcake-art{position:absolute;z-index:2;width:min(76%,330px);height:auto;left:50%;top:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 18px 18px rgba(85,48,45,.2));overflow:visible}
+.cupcake-body,.cupcake-icing{transform-box:fill-box;transform-origin:50% 100%}
+.cupcake-orbit{position:absolute;z-index:3;color:#fff7ef;font-size:28px;text-shadow:0 2px 8px #9d626b55;animation:orbitFloat 4.6s ease-in-out infinite}
+.orbit-one{left:12%;top:20%}.orbit-two{right:12%;bottom:22%;animation-delay:-2.1s}
+@keyframes cupcakeBob{0%,100%{transform:translate(-50%,-50%) rotate(-2deg)}50%{transform:translate(-50%,calc(-50% - 11px)) rotate(2deg)}}
+@keyframes icingSway{0%,100%{transform:rotate(-1deg)}50%{transform:rotate(1.4deg)}}
+@keyframes orbitFloat{0%,100%{transform:translateY(0) scale(.92);opacity:.65}50%{transform:translateY(-10px) scale(1.08);opacity:1}}
+.cupcake-art{animation:cupcakeBob 5.2s ease-in-out infinite}
+.cupcake-icing{animation:icingSway 4.5s ease-in-out infinite}
+.btn{position:relative;overflow:hidden;isolation:isolate;transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s,background-color .24s}
+.btn:not(:disabled):hover{transform:translateY(-3px);box-shadow:0 9px 22px rgba(157,98,107,.22)}
+.btn:not(:disabled):active{transform:translateY(1px) scale(.97);box-shadow:0 2px 7px rgba(157,98,107,.15)}
+.btn:disabled{opacity:.72;cursor:wait}
+.categoria{position:relative;min-height:64px;transition:color .25s,background .25s,transform .25s}
+.categoria b{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s,color .25s}
+.categoria.ativa b{background:var(--suave);color:var(--rosa2);transform:translateY(-3px) rotate(-8deg) scale(1.08)}
+.categoria.ativa:after{content:"";position:absolute;bottom:-17px;left:25%;right:25%;height:3px;border-radius:4px;background:var(--rosa2);animation:underlineIn .28s both}
+@keyframes underlineIn{from{transform:scaleX(.2);opacity:0}to{transform:scaleX(1);opacity:1}}
+.chip{transition:background .25s,color .25s,border-color .25s,transform .25s,box-shadow .25s}
+.grade{transition:opacity .2s,transform .2s}
+.grade.trocando{opacity:.25;transform:translateY(9px)}
+.card{transition:transform .28s,box-shadow .28s,border-color .28s}
+.card:hover{transform:translateY(-5px);box-shadow:0 15px 30px rgba(80,50,40,.10);border-color:#d9b8b2}
+.card .foto img{transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.card:hover .foto img{transform:scale(1.045)}
+.step button{transition:transform .18s,background .18s,box-shadow .18s}
+.step button:active{transform:scale(.88);box-shadow:0 2px 8px rgba(90,55,50,.18)}
+#badge{transition:transform .2s}
+.faixa{background-size:220% 100%;transition:transform .3s}
+.kits .arte{animation:kitFloat 6s ease-in-out infinite}
+@keyframes kitFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@media(max-width:600px){
+ .cupcake-art{width:min(65%,230px)}
+ .cupcake-orbit{font-size:20px}
+ .categoria.ativa:after{bottom:-12px}
+ .card:hover{transform:none;box-shadow:0 8px 24px rgba(80,50,40,.055)}
+}
+@media(prefers-reduced-motion:reduce){
+ .cupcake-art,.cupcake-icing,.cupcake-orbit,.kits .arte{animation:none!important}
+ .btn,.categoria,.categoria b,.chip,.card,.card .foto img,.step button{transition:none!important}
+ .grade.trocando{transform:none}
+}
 </style>
 </head>
 <body>
@@ -416,7 +462,24 @@ nav.abas a svg{transition:transform .2s ease}
 
 <div class="hero">
   <div><small>DOCES ARTESANAIS</small><h2>Pequenos prazeres, grandes momentos.</h2><p>Feitos com ingredientes selecionados e muito carinho.</p><a class="btn" href="#cardapio" onclick="abrirCardapio()">Fazer pedido →</a></div>
-  <div class="blob" aria-label="Ilustração decorativa de doces"><span></span></div>
+  <div class="blob" aria-label="Cupcake ilustrado em movimento suave">
+  <span class="cupcake-orbit orbit-one" aria-hidden="true">✦</span><span class="cupcake-orbit orbit-two" aria-hidden="true">✧</span>
+  <svg class="cupcake-art" viewBox="0 0 300 300" role="img" aria-label="Cupcake com cobertura rosa">
+    <ellipse cx="151" cy="258" rx="76" ry="13" fill="#744b46" opacity=".14"/>
+    <g class="cupcake-body">
+      <path d="M91 151 L111 242 Q151 257 191 242 L211 151Z" fill="#c98770"/>
+      <path d="M100 169 Q151 183 202 169 M105 192 Q151 205 197 192 M110 216 Q151 229 192 216" fill="none" stroke="#f6d8c5" stroke-width="5" stroke-linecap="round" opacity=".85"/>
+      <path d="M89 151 Q151 165 213 151" fill="none" stroke="#8e594e" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g class="cupcake-icing">
+      <path d="M83 153 C62 143 76 119 98 118 C88 91 112 77 132 91 C131 62 168 55 180 84 C204 69 229 91 214 115 C242 121 242 151 216 158 Q151 176 83 153Z" fill="#fff4ed"/>
+      <path d="M91 145 C78 133 91 121 108 124 C99 102 120 91 137 105 C138 79 164 73 174 99 C192 83 215 99 203 121 C225 123 226 145 208 151 Q151 164 91 145Z" fill="#d98f9c"/>
+      <path d="M119 111 C129 98 143 104 143 115 C145 91 171 89 178 110" fill="none" stroke="#f8d8dc" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="151" cy="79" r="8" fill="#b66a79"/><path d="M151 69 Q159 59 168 65" fill="none" stroke="#78916a" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g class="cupcake-sparkles" fill="#fff9f4"><path d="M52 105 L57 118 L70 123 L57 128 L52 141 L47 128 L34 123 L47 118Z"/><path d="M238 168 L242 178 L252 182 L242 186 L238 196 L234 186 L224 182 L234 178Z"/></g>
+  </svg>
+</div>
 </div>
 <div class="categorias" aria-label="Categorias">
 <button class="categoria" type="button" aria-pressed="false" data-cat="brigadeiro" onclick="abrirCardapio();selecionarPorNome('brigadeiro')"><b>◉</b>BRIGADEIROS</button><button class="categoria" type="button" aria-pressed="false" data-cat="cupcake" onclick="abrirCardapio();selecionarPorNome('cupcake')"><b>♧</b>CUPCAKES</button><button class="categoria" type="button" aria-pressed="false" data-cat="bolo" onclick="abrirCardapio();selecionarPorNome('bolo')"><b>♡</b>BOLOS</button><button class="categoria" type="button" aria-pressed="false" data-cat="kit" onclick="abrirCardapio();selecionarPorNome('kit')"><b>◇</b>KITS PRESENTE</button>
@@ -502,6 +565,7 @@ nav.abas a svg{transition:transform .2s ease}
   <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
 </nav>
 
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
 <script>
 const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
@@ -821,6 +885,30 @@ async function buscarNumero(){
   guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
 }
 setInterval(()=>{if(document.visibilityState=="visible"&&guardados().length)desenharMeus()},20000);
+
+
+/* Movimento de entrada com GSAP opcional e fallback nativo */
+(function(){
+  const reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce)return;
+  const cupcake=document.querySelector(".cupcake-art");
+  if(cupcake&&window.gsap){
+    gsap.fromTo(cupcake,{opacity:0,scale:.88},{opacity:1,scale:1,duration:1.05,ease:"back.out(1.35)",delay:.18});
+    gsap.to(cupcake,{y:-10,rotation:2,duration:2.8,ease:"sine.inOut",yoyo:true,repeat:-1});
+  }
+  const revealTargets=document.querySelectorAll(".kits,.vitrine,.faixa,#cardapio .titulo,.caixa");
+  if("IntersectionObserver" in window){
+    const observer=new IntersectionObserver(entries=>{
+      entries.forEach(entry=>{
+        if(!entry.isIntersecting)return;
+        entry.target.classList.add("entrou");
+        if(window.gsap)gsap.fromTo(entry.target,{opacity:.65,y:16},{opacity:1,y:0,duration:.65,ease:"power2.out",overwrite:true});
+        observer.unobserve(entry.target);
+      });
+    },{threshold:.12});
+    revealTargets.forEach(el=>observer.observe(el));
+  }
+})();
 
 medir();carregar();desenharMeus();resumir();
 </script>
