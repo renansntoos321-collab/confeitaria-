@@ -96,3 +96,13 @@ Mudanças necessárias:
 4. WhatsApp: API oficial da Meta (WhatsApp Cloud API). Ao aprovar, uma Edge Function envia um modelo de mensagem aprovado pela Meta ("pedido aprovado") para o WhatsApp do cliente. Token da Meta guardado como secret no Supabase.
 
 Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o número atual na API (coexistência); quando "aprovar" (antes ou depois do pagamento/Pix); se o cliente ainda deve ser levado ao WhatsApp da loja.
+
+## Atualização — 2026-12-11 (painel ADM no ar)
+- Painel em `/adm-dig/` (sem link no site, `noindex`). Login Supabase Auth (e-mail + senha) + 2FA TOTP obrigatório; troca da senha inicial no primeiro acesso. Pode ser adicionado à tela de início (manifest + ícone).
+- Conta ADM única, criada direto no banco e listada em `private.admins`. O e-mail não aparece em nenhum arquivo do repositório.
+- Segurança no banco: `eh_admin()` = está em `private.admins` E sessão `aal2`. RLS de `pedidos` só libera leitura ao ADM; mudanças de status via `admin_mudar_status` (fluxo validado, devolve cupom em Recusado/Cancelado); config via `admin_salvar_config`.
+- Pedido agora guarda nome, WhatsApp, endereço, pagamento e consentimento de WhatsApp. Status inicial "Aguardando aprovação". Cliente só cancela antes da aprovação.
+- Data de entrega opcional ("Preciso de uma data específica"); padrão = texto de prazo configurável no painel (`config_loja.prazo_texto`).
+- `store-api` v5: aceita `p_cliente`, `p_para_quando` nulo; limite de criação 20/h por IP.
+- Migração versionada em `supabase/migrations/20261211_painel_adm.sql`.
+- Pendente: cadastro público do Supabase Auth ainda precisa ser desligado no painel do Supabase (Allow new users to sign up); Pix automático (Mercado Pago); WhatsApp Cloud API.

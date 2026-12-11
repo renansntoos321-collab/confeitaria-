@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://zppiskgkkjsrmsyopynq.supabase.co wss://zppiskgkkjsrmsyopynq.supabase.co; manifest-src 'self'">
+<title>DIG · Painel</title>
+<meta name="theme-color" content="#2b1613">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DIG ADM">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icone-180.png">
+<link rel="icon" href="icone-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="adm.css">
+</head>
+<body class="adm">
+
+<header class="adm-topo">
+  <div class="logo"><h1>DIG</h1><small>PAINEL DO ADM</small></div>
+  <span class="ao-vivo" id="aoVivo" hidden><i></i>ao vivo</span>
+  <button class="icone" id="bSair" type="button" aria-label="Sair" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
+</header>
+
+<main class="adm-main">
+  <p class="aviso-tela" id="aviso" role="alert" hidden></p>
+
+  <!-- 1) Login -->
+  <section class="tela caixa" id="telaLogin" hidden>
+    <p class="caixa-titulo">Entrar</p>
+    <form id="formLogin" autocomplete="on">
+      <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Entrar</button>
+    </form>
+  </section>
+
+  <!-- 2) Cadastrar o segundo fator -->
+  <section class="tela caixa" id="telaMfaCadastro" hidden>
+    <p class="caixa-titulo">Ative a verificação em duas etapas</p>
+    <ol class="passos">
+      <li>Abra um app autenticador no seu celular (Senhas do iPhone, Google Authenticator ou Authy).</li>
+      <li>Escaneie o QR Code abaixo, ou digite o código manual.</li>
+      <li>Digite o código de 6 dígitos que aparecer no app.</li>
+    </ol>
+    <div class="qr"><img id="qrImg" alt="QR Code da verificação em duas etapas"></div>
+    <p class="segredo">Código manual: <code id="qrSegredo"></code></p>
+    <form id="formMfaCadastro">
+      <label for="codigoCadastro">Código de 6 dígitos</label>
+      <input id="codigoCadastro" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button class="btn" type="submit">Ativar</button>
+    </form>
+  </section>
+
+  <!-- 3) Digitar o código do segundo fator -->
+  <section class="tela caixa" id="telaMfaCodigo" hidden>
+    <p class="caixa-titulo">Código de verificação</p>
+    <p class="aviso">Digite o código de 6 dígitos do seu app autenticador.</p>
+    <form id="formMfaCodigo">
+      <label for="codigo" class="sr">Código</label>
+      <input id="codigo" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button class="btn" type="submit">Confirmar</button>
+    </form>
+  </section>
+
+  <!-- 4) Trocar a senha inicial -->
+  <section class="tela caixa" id="telaSenha" hidden>
+    <p class="caixa-titulo">Crie sua senha</p>
+    <p class="aviso">Por segurança, troque a senha inicial. Use pelo menos 12 caracteres.</p>
+    <form id="formSenha">
+      <label for="novaSenha">Nova senha</label><input id="novaSenha" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="novaSenha2">Repita a nova senha</label><input id="novaSenha2" type="password" autocomplete="new-password" minlength="12" required>
+      <button class="btn" type="submit">Salvar senha</button>
+    </form>
+  </section>
+
+  <!-- 5) Painel -->
+  <section class="tela" id="telaPainel" hidden>
+    <nav class="abas-adm" role="tablist">
+      <button type="button" role="tab" data-aba="novos" class="on">Novos <b id="nNovos">0</b></button>
+      <button type="button" role="tab" data-aba="andamento">Em andamento <b id="nAndamento">0</b></button>
+      <button type="button" role="tab" data-aba="finalizados">Finalizados</button>
+      <button type="button" role="tab" data-aba="config">Loja</button>
+    </nav>
+    <div id="listaPedidos" class="lista-pedidos"></div>
+
+    <div id="abaConfig" class="caixa" hidden>
+      <p class="caixa-titulo">Como a loja funciona</p>
+      <form id="formConfig">
+        <label for="cfgModo">Aprovação e pagamento</label>
+        <select id="cfgModo">
+          <option value="manual">Aprovo manualmente (cliente paga antes, ex.: Pix pelo WhatsApp)</option>
+          <option value="pagar_na_entrega">Aprovo e o cliente paga na entrega</option>
+          <option value="pix_automatico" disabled>Pix na hora + aprovação automática (em breve)</option>
+        </select>
+        <label for="cfgPrazo">Prazo de entrega mostrado ao cliente</label>
+        <textarea id="cfgPrazo" maxlength="200" rows="3" required></textarea>
+        <label class="opcao"><input type="checkbox" id="cfgData"><span>Permitir que o cliente escolha uma data específica</span></label>
+        <button class="btn" type="submit">Salvar</button>
+        <p class="aviso" id="cfgMsg" role="status"></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../js/vendor/supabase.js"></script>
+<script src="adm.js"></script>
+</body>
+</html>

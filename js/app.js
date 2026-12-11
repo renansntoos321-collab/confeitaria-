@@ -4,7 +4,9 @@ const WHATS="5511985777215";
 /* Cloudflare Turnstile (anti-robô). Chave pública do widget; vazia = captcha desligado. */
 const TURNSTILE_SITE_KEY="0x4AAAAAAGrJgeJNUDcb2GyC";
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
-const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
+const ETAPAS=["Aguardando aprovação","Aprovado","Em preparo","Saiu para entrega","Entregue"];
+const ETAPA_CURTA={"Aguardando aprovação":"Recebido","Aprovado":"Aprovado","Em preparo":"Em preparo","Saiu para entrega":"A caminho","Entregue":"Entregue"};
+const CANCELAVEIS=["Recebido","Aguardando aprovação","Aguardando pagamento"];
 let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
@@ -23,6 +25,17 @@ const rpc=(f,body,extra)=>{
 const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 addEventListener("resize",medir);
 
+async function carregarConfig(){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/config_loja?select=modo,prazo_texto,aceita_data_especifica&id=eq.1",{headers:H});
+    if(!r.ok)return;
+    const c=(await r.json())[0];if(!c)return;
+    if(c.prazo_texto)$("prazoTexto").textContent=c.prazo_texto;
+    if(c.modo==="pagar_na_entrega")$("modoTexto").textContent="A loja confirma seu pedido e você paga na entrega (Pix, cartão ou dinheiro).";
+    if(!c.aceita_data_especifica){$("querData").checked=false;$("opcaoData").hidden=true;$("blocoData").hidden=true}
+  }catch(_){}
+}
+$("querData").addEventListener("change",e=>{$("blocoData").hidden=!e.target.checked;if(e.target.checked)atualizarAgenda()});
 async function carregar(){
   try{
     const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=id,nome,descricao,preco,emoji,categoria,imagem,desconto_qtd_min,desconto_qtd_percentual&order=id",{headers:H});
@@ -241,24 +254,31 @@ async function enviar(){
   if(!/^55\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
   if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
   if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
-  if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
+  const comData=$("querData").checked;
+  if(comData){
+  if(!$("data").value)return erro.textContent="Escolha a data específica da entrega.";
   atualizarAgenda();
   if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
   if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
+  }
   const captcha=tokenCaptcha();
   if(TURNSTILE_SITE_KEY&&!captcha)return erro.textContent="Aguarde a verificação anti-robô terminar (logo acima do botão) e tente de novo.";
   enviando=true;
   const botao=$("btnEnviar");
   botao.disabled=true;botao.textContent="Enviando...";
   const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
-  const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
+  const quando=comData?$("data").value.split("-").reverse().join("/")+" às "+$("hora").value:null;
+  const cliente={nome:$("nome").value.trim(),whatsapp:$("tel").value.replace(/\D/g,""),cep:$("cep").value.trim(),
+    rua:$("rua").value.trim(),numero:$("num").value.trim(),complemento:$("comp").value.trim(),
+    bairro:$("bairro").value.trim(),pagamento:$("pag").value,aceita_whatsapp:$("aceitaWhats").checked};
   const itens=itensCarrinho();
   const codigoCupom=cupomAt?cupomAt.codigo:null;
   const fingerprint=JSON.stringify({
     itens,codigoCupom,quando,nome:$("nome").value.trim(),
     telefone:$("tel").value.replace(/\\D/g,""),rua:$("rua").value.trim(),
     numeroEndereco:$("num").value.trim(),complemento:$("comp").value.trim(),
-    bairro:$("bairro").value.trim(),cep:$("cep").value.trim(),pagamento:$("pag").value
+    bairro:$("bairro").value.trim(),cep:$("cep").value.trim(),pagamento:$("pag").value,
+    aceitaWhats:$("aceitaWhats").checked
   });
   let tentativa=null;
   try{tentativa=JSON.parse(sessionStorage.getItem("pedidoTentativaV1")||"null")}catch(_){}
@@ -272,7 +292,7 @@ async function enviar(){
   try{
     const r=await rpc("criar_pedido_seguro",{
       p_numero:numero,p_itens:itens,p_cupom:codigoCupom,
-      p_para_quando:quando,p_token:token
+      p_para_quando:quando,p_token:token,p_cliente:cliente
     },{captcha});
     reiniciarCaptcha();
     if(r.status===403){erro.textContent="A verificação anti-robô não foi aceita. Aguarde ela terminar e tente de novo.";if(w)w.close();liberarEnvio();return}
@@ -288,7 +308,7 @@ async function enviar(){
   guardar(numero,token);
   const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
-  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
@@ -313,16 +333,16 @@ async function desenharMeus(){
   $("meusPedidos").innerHTML=ps.map(p=>{
     if(!p)return "";
     cache[p.numero]=p;
-    const canc=p.status=="Cancelado",ent=p.status=="Entregue";
-    const idx=ETAPAS.indexOf(p.status);
+    const canc=p.status=="Cancelado"||p.status=="Recusado",ent=p.status=="Entregue";
+    const idx=ETAPAS.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
     return `<div class="ped"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
       ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
-      ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${e}</div>`).join("")}</div>`}
+      ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${ETAPA_CURTA[e]}</div>`).join("")}</div>`}
       <div class="acoes"><button class="btn claro" type="button" data-acao="desenharMeus">Atualizar</button>
-      ${p.status=="Recebido"?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
-      ${!canc&&p.status!="Recebido"&&!ent?`<p class="aviso">Seu pedido já está sendo preparado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
+      ${CANCELAVEIS.includes(p.status)?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
+      ${!canc&&!CANCELAVEIS.includes(p.status)&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
   }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
 }
 document.getElementById("meusPedidos").addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);});
@@ -369,7 +389,7 @@ function reiniciarCaptcha(){
   try{if(captchaId!==null&&window.turnstile)window.turnstile.reset(captchaId)}catch(_){}
 }
 
-medir();carregar();desenharMeus();resumir();iniciarCaptcha();
+medir();carregarConfig();carregar();desenharMeus();resumir();iniciarCaptcha();
 
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={

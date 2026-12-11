@@ -1,0 +1,286 @@
+/* Painel do ADM da DIG Confeitaria.
+   Segurança: o acesso aos pedidos é decidido no banco (RLS + função eh_admin, que exige
+   estar na lista de ADM e ter entrado com o segundo fator). Esta página só exibe o que o
+   banco libera. */
+(function(){
+  const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
+  const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
+  const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:"dig-adm"}});
+
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const R=v=>"R$ "+Number(v||0).toFixed(2).replace(".",",");
+  const TELAS=["telaLogin","telaMfaCadastro","telaMfaCodigo","telaSenha","telaPainel"];
+  const GRUPOS={
+    novos:["Recebido","Aguardando aprovação","Aguardando pagamento"],
+    andamento:["Aprovado","Em preparo","Saiu para entrega"],
+    finalizados:["Entregue","Cancelado","Recusado"],
+  };
+  const ACOES={
+    "Recebido":[["Aprovado","Aprovar",""],["Recusado","Recusar","claro perigo"]],
+    "Aguardando aprovação":[["Aprovado","Aprovar",""],["Recusado","Recusar","claro perigo"]],
+    "Aguardando pagamento":[["Aprovado","Aprovar",""],["Recusado","Recusar","claro perigo"]],
+    "Aprovado":[["Em preparo","Começar preparo",""],["Cancelado","Cancelar","claro perigo"]],
+    "Em preparo":[["Saiu para entrega","Saiu para entrega",""],["Cancelado","Cancelar","claro perigo"]],
+    "Saiu para entrega":[["Entregue","Marcar como entregue",""]],
+  };
+  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp";
+
+  let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
+
+  /* ---------- utilidades de tela ---------- */
+  function mostrar(id){
+    TELAS.forEach(t=>{$(t).hidden=t!==id});
+    $("bSair").hidden=id==="telaLogin";
+  }
+  function aviso(txt,ok){const a=$("aviso");a.textContent=txt||"";a.hidden=!txt;a.classList.toggle("ok",!!ok)}
+  let tToast;
+  function toast(txt){const t=$("toast");t.textContent=txt;t.classList.add("on");clearTimeout(tToast);tToast=setTimeout(()=>t.classList.remove("on"),3200)}
+  function ocupado(form,sim){form.querySelectorAll("button,input,select,textarea").forEach(e=>e.disabled=sim)}
+  function msgErro(e){
+    const m=(e&&e.message)||"";
+    if(/invalid login credentials/i.test(m))return "E-mail ou senha incorretos.";
+    if(/invalid totp|invalid code|expired/i.test(m))return "Código inválido ou expirado. Confira o app e tente de novo.";
+    if(/rate limit|too many/i.test(m))return "Muitas tentativas. Aguarde alguns minutos.";
+    if(/password/i.test(m)&&/weak|short|least/i.test(m))return "Senha fraca. Use pelo menos 12 caracteres, misturando letras e números.";
+    if(/reauthenticat/i.test(m))return "Por segurança, saia e entre de novo antes de trocar a senha.";
+    return "Não foi possível concluir. "+(m?"("+m+")":"");
+  }
+
+  /* ---------- fluxo de acesso ---------- */
+  async function fluxo(){
+    aviso("");
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session)return mostrar("telaLogin");
+
+    const {data:aal,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if(error){aviso(msgErro(error));return mostrar("telaLogin")}
+    if(aal.currentLevel!=="aal2"){
+      if(aal.nextLevel==="aal2")return pedirCodigo();
+      return cadastrarSegundoFator();
+    }
+
+    const {data:{user}}=await sb.auth.getUser();
+    if(user&&user.user_metadata&&user.user_metadata.trocar_senha)return mostrar("telaSenha");
+
+    const {data:ehAdm,error:e2}=await sb.rpc("eh_admin");
+    if(e2||ehAdm!==true){
+      await sb.auth.signOut();
+      aviso("Esta conta não tem acesso ao painel.");
+      return mostrar("telaLogin");
+    }
+    abrirPainel();
+  }
+
+  async function cadastrarSegundoFator(){
+    const {data:lista}=await sb.auth.mfa.listFactors();
+    for(const f of (lista&&lista.all)||[]){
+      if(f.status!=="verified")await sb.auth.mfa.unenroll({factorId:f.id});
+    }
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"DIG ADM"});
+    if(error){aviso(msgErro(error));return mostrar("telaLogin")}
+    factorPendente=data.id;
+    const qr=String(data.totp.qr_code||"");
+    const svg=qr.startsWith("<svg")||qr.startsWith("<?xml")?qr:qr.startsWith("data:image/svg+xml;utf-8,")?qr.slice(qr.indexOf(",")+1):null;
+    $("qrImg").src=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):qr;
+    $("qrSegredo").textContent=data.totp.secret;
+    mostrar("telaMfaCadastro");
+    $("codigoCadastro").focus();
+  }
+
+  async function pedirCodigo(){
+    const {data,error}=await sb.auth.mfa.listFactors();
+    const f=data&&data.totp&&data.totp[0];
+    if(error||!f){aviso(msgErro(error));return cadastrarSegundoFator()}
+    factorPendente=f.id;
+    mostrar("telaMfaCodigo");
+    $("codigo").value="";$("codigo").focus();
+  }
+
+  $("formLogin").addEventListener("submit",async e=>{
+    e.preventDefault();ocupado(e.target,true);aviso("");
+    const {error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("senha").value});
+    ocupado(e.target,false);$("senha").value="";
+    if(error)return aviso(msgErro(error));
+    prepararSom();
+    fluxo();
+  });
+
+  async function verificar(form,input){
+    ocupado(form,true);aviso("");
+    const {error}=await sb.auth.mfa.challengeAndVerify({factorId:factorPendente,code:input.value.trim()});
+    ocupado(form,false);input.value="";
+    if(error)return aviso(msgErro(error));
+    fluxo();
+  }
+  $("formMfaCadastro").addEventListener("submit",e=>{e.preventDefault();verificar(e.target,$("codigoCadastro"))});
+  $("formMfaCodigo").addEventListener("submit",e=>{e.preventDefault();prepararSom();verificar(e.target,$("codigo"))});
+
+  $("formSenha").addEventListener("submit",async e=>{
+    e.preventDefault();aviso("");
+    const a=$("novaSenha").value,b=$("novaSenha2").value;
+    if(a.length<12)return aviso("Use pelo menos 12 caracteres.");
+    if(a!==b)return aviso("As senhas não são iguais.");
+    ocupado(e.target,true);
+    const {error}=await sb.auth.updateUser({password:a,data:{trocar_senha:false}});
+    ocupado(e.target,false);$("novaSenha").value="";$("novaSenha2").value="";
+    if(error)return aviso(msgErro(error));
+    aviso("Senha alterada com sucesso.",true);
+    setTimeout(fluxo,800);
+  });
+
+  $("bSair").addEventListener("click",async()=>{
+    if(canal){sb.removeChannel(canal);canal=null}
+    await sb.auth.signOut();
+    pedidos=[];conhecidos=null;$("listaPedidos").innerHTML="";
+    $("aoVivo").hidden=true;
+    mostrar("telaLogin");
+  });
+  sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")mostrar("telaLogin")});
+
+  /* ---------- painel ---------- */
+  function abrirPainel(){
+    mostrar("telaPainel");
+    carregarPedidos();
+    carregarConfig();
+    if(!canal){
+      canal=sb.channel("pedidos-adm")
+        .on("postgres_changes",{event:"*",schema:"public",table:"pedidos"},()=>{clearTimeout(tRecarga);tRecarga=setTimeout(carregarPedidos,400)})
+        .subscribe(st=>{
+          const v=$("aoVivo");v.hidden=false;
+          const ok=st==="SUBSCRIBED";
+          v.classList.toggle("off",!ok);
+          v.lastChild.textContent=ok?"ao vivo":"reconectando…";
+        });
+    }
+  }
+
+  async function carregarPedidos(){
+    const {data,error}=await sb.from("pedidos").select(COLS).order("criado_em",{ascending:false}).limit(300);
+    if(error){aviso(msgErro(error));return}
+    const novosAgora=data.filter(p=>GRUPOS.novos.includes(p.status));
+    if(conhecidos){
+      const chegou=novosAgora.filter(p=>!conhecidos.has(p.numero));
+      if(chegou.length)alertarNovo(chegou);
+    }
+    conhecidos=new Set(data.map(p=>p.numero));
+    pedidos=data;
+    desenhar();
+  }
+
+  function contar(){
+    const n=g=>pedidos.filter(p=>GRUPOS[g].includes(p.status)).length;
+    const nn=n("novos"),na=n("andamento");
+    $("nNovos").textContent=nn;$("nNovos").dataset.zero=String(nn===0);
+    $("nAndamento").textContent=na;$("nAndamento").dataset.zero=String(na===0);
+    document.title=(nn?"("+nn+") ":"")+"DIG · Painel";
+  }
+
+  function telefone(t){
+    const d=String(t||"").replace(/^55/,"");
+    if(d.length===11)return "("+d.slice(0,2)+") "+d.slice(2,7)+"-"+d.slice(7);
+    if(d.length===10)return "("+d.slice(0,2)+") "+d.slice(2,6)+"-"+d.slice(6);
+    return d;
+  }
+  function quando(iso){
+    return new Date(iso).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+  }
+
+  function cartao(p,novo){
+    const canc=p.status==="Cancelado"||p.status==="Recusado";
+    const classeBadge=canc?"cancel":p.status==="Entregue"?"ok":GRUPOS.novos.includes(p.status)?"aguardando":"";
+    const end=[p.entrega_rua&&(p.entrega_rua+", "+(p.entrega_numero||"s/n")),p.entrega_complemento,p.entrega_bairro,p.entrega_cep&&("CEP "+p.entrega_cep.replace(/^(\d{5})(\d{3})$/,"$1-$2"))].filter(Boolean).join(" · ");
+    const mapa=end?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(end):"";
+    const zap=p.cliente_whatsapp?"https://wa.me/"+encodeURIComponent(p.cliente_whatsapp):"";
+    const botoes=(ACOES[p.status]||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
+    return `<article class="pc${novo?" novo":""}">
+      <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
+      ${p.data_especifica&&p.para_quando?`<p class="data-esp">📅 Data específica: ${esc(p.para_quando)}</p>`:""}
+      <div class="pc-bloco"><span class="rot">Cliente</span>${esc(p.cliente_nome||"— (pedido antigo, sem dados)")}
+        ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>
+      ${end?`<div class="pc-bloco"><span class="rot">Entrega</span>${esc(end)}<br><a href="${mapa}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a></div>`:""}
+      <div class="pc-itens">${esc(String(p.itens||"").split("; ").join("\n"))}</div>
+      <div class="pc-total"><span>${esc(p.pagamento||"")}${p.cupom?` · cupom ${esc(p.cupom)} (−${R(p.desconto)})`:""}</span><b>${R(p.total)}</b></div>
+      ${botoes?`<div class="pc-acoes">${botoes}</div>`:""}
+    </article>`;
+  }
+
+  let recemChegados=new Set();
+  function desenhar(){
+    contar();
+    if(aba==="config")return;
+    const lista=pedidos.filter(p=>GRUPOS[aba].includes(p.status));
+    const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",finalizados:"Nenhum pedido finalizado ainda."}[aba];
+    $("listaPedidos").innerHTML=lista.length?lista.map(p=>cartao(p,recemChegados.has(p.numero))).join(""):`<p class="vazio">${vazio}</p>`;
+    recemChegados.clear();
+  }
+
+  document.querySelector(".abas-adm").addEventListener("click",e=>{
+    const b=e.target.closest("[data-aba]");if(!b)return;
+    aba=b.dataset.aba;
+    document.querySelectorAll(".abas-adm button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",String(x===b))});
+    $("abaConfig").hidden=aba!=="config";
+    $("listaPedidos").hidden=aba==="config";
+    desenhar();
+  });
+
+  $("listaPedidos").addEventListener("click",async e=>{
+    const b=e.target.closest("[data-status]");if(!b)return;
+    const numero=b.dataset.numero,status=b.dataset.status;
+    if((status==="Recusado"||status==="Cancelado")&&!confirm(`${status==="Recusado"?"Recusar":"Cancelar"} o pedido ${numero}? O cupom usado volta a ficar disponível.`))return;
+    const grupo=b.parentElement;grupo.querySelectorAll("button").forEach(x=>x.disabled=true);
+    const {data,error}=await sb.rpc("admin_mudar_status",{p_numero:numero,p_status:status});
+    if(error){grupo.querySelectorAll("button").forEach(x=>x.disabled=false);return aviso(msgErro(error))}
+    if(data==="transicao_invalida"){toast("Esse pedido já mudou de status. Atualizando…")}
+    else if(data==="nao_encontrado"){toast("Pedido não encontrado.")}
+    else toast(`Pedido ${numero}: ${data}`);
+    carregarPedidos();
+  });
+
+  /* ---------- alerta de pedido novo ---------- */
+  let audio=null;
+  function prepararSom(){
+    try{if(!audio)audio=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume()}catch(_){}
+  }
+  function bip(){
+    if(!audio)return;
+    try{
+      [0,.18].forEach(t=>{
+        const o=audio.createOscillator(),g=audio.createGain();
+        o.frequency.value=880;o.connect(g);g.connect(audio.destination);
+        g.gain.setValueAtTime(.0001,audio.currentTime+t);
+        g.gain.exponentialRampToValueAtTime(.25,audio.currentTime+t+.02);
+        g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+t+.15);
+        o.start(audio.currentTime+t);o.stop(audio.currentTime+t+.16);
+      });
+    }catch(_){}
+  }
+  function alertarNovo(chegou){
+    const n=chegou.length;
+    toast(n===1?"🔔 Novo pedido chegou!":`🔔 ${n} novos pedidos!`);
+    bip();
+    if(navigator.vibrate)navigator.vibrate([120,80,120]);
+    chegou.forEach(p=>recemChegados.add(p.numero));
+  }
+
+  /* ---------- configuração da loja ---------- */
+  async function carregarConfig(){
+    const {data,error}=await sb.from("config_loja").select("modo,prazo_texto,aceita_data_especifica").eq("id",1).single();
+    if(error||!data)return;
+    $("cfgModo").value=data.modo;$("cfgPrazo").value=data.prazo_texto;$("cfgData").checked=!!data.aceita_data_especifica;
+  }
+  $("formConfig").addEventListener("submit",async e=>{
+    e.preventDefault();$("cfgMsg").textContent="";
+    ocupado(e.target,true);
+    const {error}=await sb.rpc("admin_salvar_config",{p_modo:$("cfgModo").value,p_prazo_texto:$("cfgPrazo").value,p_aceita_data_especifica:$("cfgData").checked});
+    ocupado(e.target,false);
+    $("cfgMsg").textContent=error?msgErro(error):"✅ Configuração salva. O site já mostra a nova regra.";
+    $("cfgMsg").style.color=error?"var(--erro)":"var(--ok)";
+  });
+
+  /* Atualiza ao voltar para o app e a cada minuto (reserva caso o tempo real caia). */
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!$("telaPainel").hidden)carregarPedidos()});
+  setInterval(()=>{if(document.visibilityState==="visible"&&!$("telaPainel").hidden)carregarPedidos()},60000);
+
+  fluxo();
+})();

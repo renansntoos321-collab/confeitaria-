@@ -19,7 +19,7 @@ const allowed = new Set([
 ]);
 
 const limits: Record<string, [number, number]> = {
-  criar_pedido_seguro: [5, 3600],
+  criar_pedido_seguro: [20, 3600],
   consultar_pedido_seguro: [30, 60],
   cancelar_pedido_seguro: [5, 3600],
   validar_cupom_seguro: [20, 60],
@@ -71,13 +71,25 @@ async function readLimited(req: Request): Promise<string | null> {
   return new TextDecoder("utf-8", { fatal: true }).decode(merged);
 }
 
+const CAMPOS_CLIENTE: Record<string, number> = {
+  nome: 40, whatsapp: 20, cep: 9, rua: 60, numero: 8, complemento: 40, bairro: 80, pagamento: 10,
+};
+function validCliente(c: unknown): boolean {
+  if (!c || typeof c !== "object" || Array.isArray(c)) return false;
+  const o = c as Record<string, unknown>;
+  return Object.keys(o).every(k => k === "aceita_whatsapp" ? typeof o[k] === "boolean"
+    : Object.hasOwn(CAMPOS_CLIENTE, k) && typeof o[k] === "string" && (o[k] as string).length <= CAMPOS_CLIENTE[k]);
+}
+
 function validPayload(action: string, payload: Record<string, unknown>): boolean {
   const keys = Object.keys(payload);
   if (action === "criar_pedido_seguro") {
-    return keys.every(k => ["p_numero", "p_itens", "p_cupom", "p_para_quando", "p_token"].includes(k))
+    return keys.every(k => ["p_numero", "p_itens", "p_cupom", "p_para_quando", "p_token", "p_cliente"].includes(k))
       && typeof payload.p_numero === "string" && /^P[A-HJ-NP-Z2-9]{10}$/.test(payload.p_numero)
       && typeof payload.p_token === "string" && /^[0-9a-f]{64}$/.test(payload.p_token)
-      && typeof payload.p_para_quando === "string" && payload.p_para_quando.length <= 40
+      && (payload.p_para_quando === null || payload.p_para_quando === undefined
+        || (typeof payload.p_para_quando === "string" && payload.p_para_quando.length <= 40))
+      && (payload.p_cliente === undefined || validCliente(payload.p_cliente))
       && (payload.p_cupom === null || (typeof payload.p_cupom === "string" && payload.p_cupom.length <= 20))
       && Array.isArray(payload.p_itens) && payload.p_itens.length >= 1 && payload.p_itens.length <= 30;
   }

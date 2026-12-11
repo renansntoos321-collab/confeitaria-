@@ -103,7 +103,7 @@
         <div><label for="nome">Seu nome</label><input id="nome" maxlength="40" placeholder="Nome" autocomplete="name"></div>
         <div><label for="tel">WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="tel-national"></div>
       </div>
-      <h5>Entrega</h5>
+      <h5>Endereço</h5>
       <div class="linha l73">
         <div><label for="cep">CEP</label><input id="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"></div>
         <div><label for="num">Número</label><input id="num" maxlength="8" placeholder="Nº"></div>
@@ -111,15 +111,21 @@
       <label for="rua">Rua</label><input id="rua" maxlength="60" autocomplete="address-line1">
       <label for="bairro">Bairro - Cidade</label><input id="bairro" maxlength="80">
       <label for="comp">Complemento (opcional)</label><input id="comp" maxlength="40" autocomplete="address-line2">
-      <h5>Para quando?</h5>
-      <div class="linha l73">
-        <div><label for="data">Data</label><input id="data" type="date"></div>
-        <div><label for="hora">Horário</label><select id="hora"></select></div>
+      <h5>Entrega</h5>
+      <p class="prazo" id="prazoTexto">Pedidos pagos até 12h são entregues no mesmo dia. Depois disso, em até 3 dias úteis.</p>
+      <label class="opcao" id="opcaoData"><input type="checkbox" id="querData"><span>Preciso de uma data específica <small>(ex.: presente, aniversário)</small></span></label>
+      <div id="blocoData" hidden>
+        <div class="linha l73">
+          <div><label for="data">Data</label><input id="data" type="date"></div>
+          <div><label for="hora">Horário</label><select id="hora"></select></div>
+        </div>
+        <p class="aviso">⏰ Para o mesmo dia, só pedidos feitos até as 12h.</p>
       </div>
-      <p class="aviso">⏰ Pedidos feitos até as 12h para o mesmo dia.</p>
       <h5>Pagamento</h5>
       <label for="pag" class="sr">Forma de pagamento</label>
       <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
+      <label class="opcao"><input type="checkbox" id="aceitaWhats" checked><span>Quero receber as atualizações do pedido no meu WhatsApp</span></label>
+      <p class="privacidade">🔒 Usamos seu nome, WhatsApp e endereço só para preparar, entregar e avisar sobre este pedido. Seus dados não são compartilhados.</p>
     </div>
     <aside class="pedido-lado" aria-label="Resumo do pedido">
       <div class="caixa bloco-itens">
@@ -135,6 +141,7 @@
           <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
           <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
         </div>
+        <p class="modo-texto" id="modoTexto">A loja confirma seu pedido e combina o pagamento com você pelo WhatsApp.</p>
         <div id="captcha" class="captcha"></div>
         <p class="aviso" id="erro" role="alert" style="color:#b3261e"></p>
         <button class="btn" id="btnEnviar" type="button" data-acao="enviar">Pedir no WhatsApp</button>
