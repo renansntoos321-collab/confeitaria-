@@ -196,7 +196,8 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
   <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
   <div class="caixa" style="margin-top:12px">
     <label style="margin-top:0">Tem um número de pedido? Acompanhe aqui</label>
-    <div class="linha l73"><input id="buscaNum" maxlength="20" placeholder="Ex.: P4K7Q2XM9A"><button class="btn claro" onclick="buscarNumero()">Buscar</button></div>
+    <div class="linha l73"><input id="buscaNum" maxlength="20" placeholder="Número do pedido"><button class="btn claro" onclick="buscarNumero()">Buscar</button></div>
+    <label>Chave de acesso do pedido</label><input id="buscaToken" maxlength="64" autocomplete="off" placeholder="Chave de 64 caracteres">
   </div>
 </section>
 
@@ -278,12 +279,19 @@ function mudar(id,d){
   const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
   clearTimeout(tReval);tReval=setTimeout(revalidar,400);
 }
+function itensCarrinho(){
+  return produtos.filter(p=>Number(carrinho[p.id])>0)
+    .map(p=>({id:String(p.id),quantidade:Number(carrinho[p.id])}));
+}
 function calc(){
   let t=0;
-  const linhas=produtos.filter(p=>carrinho[p.id]>0).map(p=>{
-    const q=carrinho[p.id];let sub=p.preco*q;
-    if(p.nome=="Brownies Recheados"&&q>=5)sub*=0.95;
-    if(p.nome=="Chocotone"&&q>=5)sub*=0.90;
+  const linhas=produtos.filter(p=>Number(carrinho[p.id])>0).map(p=>{
+    const q=Number(carrinho[p.id]);
+    let sub=Number(p.preco)*q;
+    const minimo=Number(p.desconto_qtd_min||0);
+    const percentual=Number(p.desconto_qtd_percentual||0);
+    if(minimo>0&&q>=minimo&&percentual>0)sub*=1-percentual/100;
+    sub=Math.round(sub*100)/100;
     t+=sub;return `${q}x ${p.nome} — ${R(sub)}`});
   return{linhas,t:Math.round(t*100)/100};
 }
@@ -307,7 +315,9 @@ async function aplicarCupom(){
   if(!codigo)return;
   if(!t)return msgCupom("Escolha um doce antes de usar o cupom.");
   try{
-    const r=(await (await rpc("validar_cupom",{p_codigo:codigo,p_subtotal:t})).json())[0];
+    const resposta=await rpc("validar_cupom_seguro",{p_itens:itensCarrinho(),p_codigo:codigo});
+    if(!resposta.ok)throw 0;
+    const r=(await resposta.json())[0];
     if(r&&r.r_ok){cupomAt={codigo,desconto:Number(r.r_desconto)};$("cupom").disabled=true;$("bCupom").textContent="Remover";msgCupom("🎉 "+r.r_mensagem+" Você economizou "+R(r.r_desconto),true)}
     else msgCupom(r?r.r_mensagem:"Cupom inválido.");
   }catch(_){msgCupom("Não foi possível validar o cupom agora.")}
@@ -317,7 +327,9 @@ async function revalidar(){ // recalcula o desconto quando o carrinho muda
   if(!cupomAt)return;
   const t=calc().t,codigo=cupomAt.codigo;
   try{
-    const r=t?(await (await rpc("validar_cupom",{p_codigo:codigo,p_subtotal:t})).json())[0]:null;
+    const resposta=t?await rpc("validar_cupom_seguro",{p_itens:itensCarrinho(),p_codigo:codigo}):null;
+    if(resposta&&!resposta.ok)throw 0;
+    const r=resposta?(await resposta.json())[0]:null;
     if(r&&r.r_ok)cupomAt.desconto=Number(r.r_desconto);
     else{cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom(r?r.r_mensagem:"")}
   }catch(_){}
@@ -352,32 +364,49 @@ function novoNumero(){
   const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(10));
   return "P"+[...b].map(x=>a[x%a.length]).join("");
 }
-function guardados(){try{return JSON.parse(localStorage.getItem("pedidosDoces")||"[]")}catch(_){return[]}}
-function guardar(n){const l=[n,...guardados().filter(x=>x!==n)].slice(0,5);try{localStorage.setItem("pedidosDoces",JSON.stringify(l))}catch(_){}}
+function guardados(){
+  try{
+    const dados=JSON.parse(localStorage.getItem("pedidosDoces")||"[]");
+    return Array.isArray(dados)?dados.map(x=>typeof x==="string"?{numero:x,token:null}:x).filter(x=>x&&x.numero):[];
+  }catch(_){return[]}
+}
+function guardar(numero,token){
+  const lista=[{numero,token},...guardados().filter(x=>x.numero!==numero)].slice(0,5);
+  try{localStorage.setItem("pedidosDoces",JSON.stringify(lista))}catch(_){}
+}
+function novoToken(){
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
 
 async function enviar(){
   const erro=$("erro");erro.textContent="";
-  const {linhas,t}=calc();
+  const {linhas}=calc();
   if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
   if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
   if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
   if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
   const numero=novoNumero();
+  const token=novoToken();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
   const w=window.open("","_blank");
   let res;
-  try{ // só itens, total, cupom e data vão ao banco: nada de dados pessoais
-    const r=await rpc("criar_pedido",{p_numero:numero,p_itens:linhas.join("; ").slice(0,500),p_subtotal:t,p_cupom:cupomAt?cupomAt.codigo:null,p_para_quando:quando});
+  try{
+    const r=await rpc("criar_pedido_seguro",{
+      p_numero:numero,p_itens:itensCarrinho(),p_cupom:cupomAt?cupomAt.codigo:null,
+      p_para_quando:quando,p_token:token
+    });
     if(!r.ok)throw 0;
     res=(await r.json())[0];
   }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();return}
-  if(!res||res.r_mensagem!="ok"){
+  if(!res||res.r_mensagem!=="ok"){
     erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
     cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();return;
   }
-  guardar(numero);
-  const desc=Number(res.r_desconto),total=Number(res.r_total);
-  const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${linhas.join("\n")}\n\n*Subtotal:* ${R(t)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  guardar(numero,token);
+  const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
+  const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
+  const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
@@ -387,15 +416,18 @@ async function enviar(){
 }
 
 /* ---------- Meus pedidos ---------- */
-async function consultar(n){
+async function consultar(numero,token){
+  if(!/^[0-9a-f]{64}$/.test(token||""))return null;
   try{
-    const d=await (await rpc("consultar_pedido",{p_numero:n})).json();return d[0]||null;
-  }catch(_){return cache[n]||null}
+    const r=await rpc("consultar_pedido_seguro",{p_numero:numero,p_token:token});
+    if(!r.ok)return null;
+    const d=await r.json();return d[0]||null;
+  }catch(_){return cache[numero]||null}
 }
 async function desenharMeus(){
-  const nums=guardados();
-  if(!nums.length)return;
-  const ps=await Promise.all(nums.map(consultar));
+  const pedidos=guardados();
+  if(!pedidos.length)return;
+  const ps=await Promise.all(pedidos.map(x=>consultar(x.numero,x.token)));
   $("meusPedidos").innerHTML=ps.map(p=>{
     if(!p)return "";
     cache[p.numero]=p;
@@ -413,18 +445,24 @@ async function desenharMeus(){
 }
 async function cancelar(n){
   if(!confirm("Quer mesmo cancelar o pedido "+n+"?"))return;
+  const salvo=guardados().find(x=>x.numero===n);
+  if(!salvo||!salvo.token)return alert("Este pedido antigo não possui chave de acesso salva. Use a chave recebida na confirmação.");
   try{
-    const s=await (await rpc("cancelar_pedido",{p_numero:n})).json();
-    if(s!="Cancelado")alert("Esse pedido já está em preparo e não dá mais para cancelar por aqui.");
+    const r=await rpc("cancelar_pedido_seguro",{p_numero:n,p_token:salvo.token});
+    if(!r.ok)throw 0;
+    const s=await r.json();
+    if(s!=="Cancelado")alert("Esse pedido já está em preparo ou a chave não confere.");
   }catch(_){alert("Não foi possível cancelar agora. Tente de novo.")}
   desenharMeus();
 }
 async function buscarNumero(){
   const n=$("buscaNum").value.trim().toUpperCase();
-  if(n.length<6)return;
-  const p=await consultar(n);
-  if(!p)return alert("Pedido não encontrado.");
-  guardar(n);$("buscaNum").value="";desenharMeus();
+  const token=$("buscaToken").value.trim().toLowerCase()||guardados().find(x=>x.numero===n)?.token;
+  if(n.length<6)return alert("Informe o número do pedido.");
+  if(!/^[0-9a-f]{64}$/.test(token||""))return alert("Informe a chave de acesso de 64 caracteres recebida na confirmação do pedido.");
+  const p=await consultar(n,token);
+  if(!p)return alert("Pedido não encontrado ou chave de acesso incorreta.");
+  guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
 }
 setInterval(()=>{if(document.visibilityState=="visible"&&guardados().length)desenharMeus()},20000);
 
