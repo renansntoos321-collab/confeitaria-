@@ -13,8 +13,8 @@
   --sombra-s:0 1px 2px rgba(43,22,19,.05),0 4px 14px -6px rgba(43,22,19,.14);
   --sombra:0 1px 2px rgba(43,22,19,.04),0 18px 40px -18px rgba(43,22,19,.28);
   --sombra-rosa:0 14px 30px -12px rgba(196,55,95,.55);
-  --foto-hero:url("https://images.unsplash.com/1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=1400");
-  --foto-kit:url("https://images.unsplash.com/1651239062782-80ea6edbf91f?auto=format&fit=crop&fm=jpg&q=80&w=1000");
+  --foto-hero:url("https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=1400");
+  --foto-kit:url("https://images.unsplash.com/photo-1651239062782-80ea6edbf91f?auto=format&fit=crop&fm=jpg&q=80&w=1000");
   --serif:Fraunces,Georgia,serif;--sans:"DM Sans",system-ui,Arial,sans-serif;
   --hh:76px;--mola:cubic-bezier(.34,1.56,.64,1);--suave:cubic-bezier(.2,.8,.2,1);
 }
@@ -93,13 +93,15 @@ header .icone:active{transform:scale(.92)}
 .hero-txt h2 .w i{display:inline-block;font-style:inherit}
 .hero-sub{font-size:clamp(15px,1.6vw,18px);line-height:1.65;color:var(--cinza);max-width:470px}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
-.hero-info{list-style:none;display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:28px;font-size:13px;color:var(--cinza)}
-.hero-info li{display:flex;align-items:center;gap:7px}
-.hero-info svg{width:17px;height:17px;color:var(--rosa)}
+.hero-ctas .magnetico{animation:pulsoCta 3.6s ease-out 1s infinite}
+.hero-info{list-style:none;display:flex;flex-wrap:wrap;gap:10px;margin-top:28px;font-size:13px;color:var(--choc2);font-weight:600}
+.hero-info li{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:7px 14px 7px 9px;border-radius:999px;box-shadow:var(--sombra-s);transition:transform .35s var(--mola)}
+.hero-info li:hover{transform:translateY(-2px)}
+.hero-info li svg{width:14px;height:14px;color:#fff;background:var(--ok);border-radius:50%;padding:3px;box-sizing:content-box}
 /* Texto com brilho (ShinyText) */
 .brilho{background:linear-gradient(100deg,var(--rosa2) 35%,#f3a6bb 50%,var(--rosa2) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 4s linear infinite}
 .hero-arte{position:relative;justify-self:center;width:min(100%,460px)}
-.hero-foto{aspect-ratio:4/4.6;width:100%;border-radius:999px 999px 34px 34px;background:var(--rosa-claro) var(--foto-hero) center/cover;box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}
+.hero-foto{position:relative;overflow:hidden;aspect-ratio:4/4.6;width:100%;border-radius:999px 999px 34px 34px;background:var(--foto-hero) center/cover no-repeat,radial-gradient(130% 95% at 32% 18%,#ffdfe7,#f6b9c9 52%,#e488a1);box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}.hero-foto:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 64%);transform:translateX(-120%);animation:gloss 7s cubic-bezier(.4,0,.2,1) 1.4s infinite;pointer-events:none}
 .flutuante{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sombra);font:600 13px/1.2 var(--sans);color:var(--choc);animation:flutua 6s ease-in-out infinite}
 .flutuante i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rosa-claro);color:var(--rosa);font-style:normal}
 .flutuante i svg{width:18px;height:18px}
@@ -303,6 +305,8 @@ nav.abas a.on svg{transform:translateY(-1px)}
 @keyframes pulo{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
 @keyframes corre{to{transform:translateX(-50%)}}
 @keyframes gira{to{transform:rotate(360deg)}}
+@keyframes gloss{0%{transform:translateX(-120%)}24%,100%{transform:translateX(120%)}}
+@keyframes pulsoCta{0%{box-shadow:var(--sombra-rosa),0 0 0 0 rgba(196,55,95,.4)}70%,100%{box-shadow:var(--sombra-rosa),0 0 0 15px rgba(196,55,95,0)}}
 @keyframes giraInv{to{transform:rotate(-360deg)}}
 @keyframes aurora{0%{transform:translate(0,0) scale(1)}50%{transform:translate(6%,4%) scale(1.12)}100%{transform:translate(-4%,8%) scale(.95)}}
 @keyframes brilho{to{background-position:-250% 0}}
