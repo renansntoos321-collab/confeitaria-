@@ -1,0 +1,591 @@
+{
+  "tables": [
+    {
+      "type": "bigint",
+      "table": "api_rate_limits",
+      "column": "id",
+      "schema": "private",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "api_rate_limits",
+      "column": "ip_hash",
+      "schema": "private",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "api_rate_limits",
+      "column": "action",
+      "schema": "private",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "api_rate_limits",
+      "column": "created_at",
+      "schema": "private",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "type": "bigint",
+      "table": "cupons",
+      "column": "id",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "cupons",
+      "column": "codigo",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "cupons",
+      "column": "tipo",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "numeric",
+      "table": "cupons",
+      "column": "valor",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "numeric",
+      "table": "cupons",
+      "column": "minimo",
+      "schema": "public",
+      "default": "0",
+      "nullable": "NO"
+    },
+    {
+      "type": "date",
+      "table": "cupons",
+      "column": "validade",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "integer",
+      "table": "cupons",
+      "column": "usos_max",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "integer",
+      "table": "cupons",
+      "column": "usos",
+      "schema": "public",
+      "default": "0",
+      "nullable": "NO"
+    },
+    {
+      "type": "boolean",
+      "table": "cupons",
+      "column": "ativo",
+      "schema": "public",
+      "default": "true",
+      "nullable": "NO"
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "cupons",
+      "column": "criado_em",
+      "schema": "public",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "type": "bigint",
+      "table": "pedidos",
+      "column": "id",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "pedidos",
+      "column": "numero",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "pedidos",
+      "column": "itens",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "numeric",
+      "table": "pedidos",
+      "column": "total",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "pedidos",
+      "column": "criado_em",
+      "schema": "public",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "pedidos",
+      "column": "status",
+      "schema": "public",
+      "default": "'Recebido'::text",
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "pedidos",
+      "column": "para_quando",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "numeric",
+      "table": "pedidos",
+      "column": "subtotal",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "numeric",
+      "table": "pedidos",
+      "column": "desconto",
+      "schema": "public",
+      "default": "0",
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "pedidos",
+      "column": "cupom",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "bytea",
+      "table": "pedidos",
+      "column": "acesso_hash",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "bigint",
+      "table": "produtos",
+      "column": "id",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "produtos",
+      "column": "nome",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "produtos",
+      "column": "descricao",
+      "schema": "public",
+      "default": "''::text",
+      "nullable": "NO"
+    },
+    {
+      "type": "numeric",
+      "table": "produtos",
+      "column": "preco",
+      "schema": "public",
+      "default": null,
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "produtos",
+      "column": "emoji",
+      "schema": "public",
+      "default": "'🍬'::text",
+      "nullable": "NO"
+    },
+    {
+      "type": "boolean",
+      "table": "produtos",
+      "column": "ativo",
+      "schema": "public",
+      "default": "true",
+      "nullable": "NO"
+    },
+    {
+      "type": "timestamp with time zone",
+      "table": "produtos",
+      "column": "criado_em",
+      "schema": "public",
+      "default": "now()",
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "produtos",
+      "column": "categoria",
+      "schema": "public",
+      "default": "'Doces'::text",
+      "nullable": "NO"
+    },
+    {
+      "type": "text",
+      "table": "produtos",
+      "column": "imagem",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "integer",
+      "table": "produtos",
+      "column": "desconto_qtd_min",
+      "schema": "public",
+      "default": null,
+      "nullable": "YES"
+    },
+    {
+      "type": "numeric",
+      "table": "produtos",
+      "column": "desconto_qtd_percentual",
+      "schema": "public",
+      "default": "0",
+      "nullable": "NO"
+    }
+  ],
+  "indexes": [
+    {
+      "name": "api_rate_limits_lookup_idx",
+      "table": "api_rate_limits",
+      "schema": "private",
+      "definition": "CREATE INDEX api_rate_limits_lookup_idx ON private.api_rate_limits USING btree (ip_hash, action, created_at DESC)"
+    },
+    {
+      "name": "api_rate_limits_pkey",
+      "table": "api_rate_limits",
+      "schema": "private",
+      "definition": "CREATE UNIQUE INDEX api_rate_limits_pkey ON private.api_rate_limits USING btree (id)"
+    },
+    {
+      "name": "cupons_codigo_key",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CREATE UNIQUE INDEX cupons_codigo_key ON public.cupons USING btree (codigo)"
+    },
+    {
+      "name": "cupons_pkey",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CREATE UNIQUE INDEX cupons_pkey ON public.cupons USING btree (id)"
+    },
+    {
+      "name": "pedidos_numero_key",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CREATE UNIQUE INDEX pedidos_numero_key ON public.pedidos USING btree (numero)"
+    },
+    {
+      "name": "pedidos_pkey",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CREATE UNIQUE INDEX pedidos_pkey ON public.pedidos USING btree (id)"
+    },
+    {
+      "name": "produtos_pkey",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "CREATE UNIQUE INDEX produtos_pkey ON public.produtos USING btree (id)"
+    }
+  ],
+  "policies": [
+    {
+      "cmd": "SELECT",
+      "qual": "(ativo = true)",
+      "roles": [
+        "anon"
+      ],
+      "tablename": "produtos",
+      "permissive": "PERMISSIVE",
+      "policyname": "publico le apenas produtos ativos",
+      "schemaname": "public",
+      "with_check": null
+    }
+  ],
+  "functions": [
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "p_itens jsonb",
+      "name": "calcular_itens",
+      "schema": "private",
+      "definition": "CREATE OR REPLACE FUNCTION private.calcular_itens(p_itens jsonb)\n RETURNS TABLE(r_subtotal numeric, r_itens text)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_item record;\n  v_id bigint;\n  v_qtd integer;\n  v_nome text;\n  v_preco numeric;\n  v_ativo boolean;\n  v_min integer;\n  v_pct numeric;\n  v_linha numeric;\n  v_total numeric := 0;\n  v_texto text := '';\nbegin\n  if p_itens is null\n     or pg_catalog.jsonb_typeof(p_itens) <> 'array'\n     or pg_catalog.jsonb_array_length(p_itens) < 1\n     or pg_catalog.jsonb_array_length(p_itens) > 30 then\n    raise exception 'Lista de produtos inválida.';\n  end if;\n\n  if exists (\n    select 1\n    from pg_catalog.jsonb_array_elements(p_itens) as e(value)\n    where coalesce(e.value->>'id','') !~ '^[0-9]{1,18}$'\n       or coalesce(e.value->>'quantidade','') !~ '^[0-9]{1,2}$'\n  ) then\n    raise exception 'Produto ou quantidade inválidos.';\n  end if;\n\n  if exists (\n    select 1\n    from pg_catalog.jsonb_array_elements(p_itens) as e(value)\n    group by e.value->>'id'\n    having pg_catalog.count(*) > 1\n  ) then\n    raise exception 'Produto duplicado na lista.';\n  end if;\n\n  for v_item in\n    select (e.value->>'id')::bigint as id,\n           (e.value->>'quantidade')::integer as quantidade\n    from pg_catalog.jsonb_array_elements(p_itens) as e(value)\n    order by (e.value->>'id')::bigint\n  loop\n    v_id := v_item.id;\n    v_qtd := v_item.quantidade;\n    if v_qtd < 1 or v_qtd > 99 then\n      raise exception 'Quantidade fora do limite.';\n    end if;\n\n    select p.nome, p.preco, p.ativo,\n           p.desconto_qtd_min, p.desconto_qtd_percentual\n      into v_nome, v_preco, v_ativo, v_min, v_pct\n    from public.produtos p where p.id = v_id;\n\n    if not found or not v_ativo then\n      raise exception 'Produto indisponível.';\n    end if;\n\n    v_linha := v_preco * v_qtd;\n    if v_min is not null and v_qtd >= v_min and v_pct > 0 then\n      v_linha := v_linha * (1 - (v_pct / 100));\n    end if;\n\n    v_total := v_total + v_linha;\n    if v_texto <> '' then v_texto := v_texto || '; '; end if;\n    v_texto := v_texto || v_qtd::text || 'x ' || v_nome ||\n      ' — R$ ' || pg_catalog.replace(\n        pg_catalog.to_char(v_linha, 'FM999999990.00'), '.', ','\n      );\n  end loop;\n\n  return query select pg_catalog.round(v_total, 2), v_texto;\nend;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "p_numero text",
+      "name": "cancelar_pedido",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.cancelar_pedido(p_numero text)\n RETURNS text\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare s text; c text;\nbegin\n  update public.pedidos set status = 'Cancelado'\n  where numero = p_numero and status = 'Recebido'\n  returning status, cupom into s, c;\n  if s is not null and c is not null then\n    update public.cupons set usos = greatest(usos - 1, 0) where codigo = c;\n  end if;\n  return coalesce(s, 'nao_cancelavel');\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "args": "p_numero text, p_token text",
+      "name": "cancelar_pedido_seguro",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.cancelar_pedido_seguro(p_numero text, p_token text)\n RETURNS text\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  s text;\n  c text;\nbegin\n  if p_token is null or p_token !~ '^[0-9a-f]{64}$' then\n    return 'nao_encontrado';\n  end if;\n\n  update public.pedidos\n  set status = 'Cancelado'\n  where numero = p_numero\n    and acesso_hash = extensions.digest(p_token, 'sha256')\n    and status = 'Recebido'\n  returning status, cupom into s, c;\n\n  if s is not null and c is not null then\n    update public.cupons\n    set usos = pg_catalog.greatest(usos - 1, 0)\n    where codigo = c;\n  end if;\n\n  if s is not null then\n    return s;\n  end if;\n\n  if exists (\n    select 1 from public.pedidos p\n    where p.numero = p_numero\n      and p.acesso_hash = extensions.digest(p_token, 'sha256')\n  ) then\n    return 'nao_cancelavel';\n  end if;\n\n  return 'nao_encontrado';\nend;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "p_numero text",
+      "name": "consultar_pedido",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.consultar_pedido(p_numero text)\n RETURNS TABLE(numero text, itens text, total numeric, status text, para_quando text, criado_em timestamp with time zone, subtotal numeric, desconto numeric, cupom text)\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  select p.numero, p.itens, p.total, p.status, p.para_quando, p.criado_em, p.subtotal, p.desconto, p.cupom\n  from public.pedidos p where p.numero = p_numero\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "args": "p_numero text, p_token text",
+      "name": "consultar_pedido_seguro",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.consultar_pedido_seguro(p_numero text, p_token text)\n RETURNS TABLE(numero text, itens text, total numeric, status text, para_quando text, criado_em timestamp with time zone, subtotal numeric, desconto numeric, cupom text)\n LANGUAGE sql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\n  select p.numero, p.itens, p.total, p.status, p.para_quando,\n         p.criado_em, p.subtotal, p.desconto, p.cupom\n  from public.pedidos p\n  where p.numero = p_numero\n    and p_token ~ '^[0-9a-f]{64}$'\n    and p.acesso_hash = extensions.digest(p_token, 'sha256')\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "p_numero text, p_itens text, p_subtotal numeric, p_cupom text, p_para_quando text",
+      "name": "criar_pedido",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.criar_pedido(p_numero text, p_itens text, p_subtotal numeric, p_cupom text, p_para_quando text)\n RETURNS TABLE(r_total numeric, r_desconto numeric, r_mensagem text)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare v record; d numeric := 0; cod text := null; n int;\nbegin\n  if length(p_numero) not between 6 and 20 or length(p_itens) not between 1 and 500\n     or p_subtotal < 0 or p_subtotal >= 100000 or length(coalesce(p_para_quando,'')) > 40 then\n    raise exception 'dados invalidos';\n  end if;\n  if p_cupom is not null and trim(p_cupom) <> '' then\n    select * into v from public.validar_cupom(p_cupom, p_subtotal);\n    if not v.r_ok then\n      return query select 0::numeric, 0::numeric, v.r_mensagem; return;\n    end if;\n    d := v.r_desconto; cod := upper(trim(p_cupom));\n    update public.cupons set usos = usos + 1 where codigo = cod and (usos_max is null or usos < usos_max);\n    get diagnostics n = row_count;\n    if n = 0 then\n      return query select 0::numeric, 0::numeric, 'Esse cupom esgotou.'::text; return;\n    end if;\n  end if;\n  insert into public.pedidos(numero, itens, subtotal, desconto, cupom, total, para_quando)\n  values (p_numero, p_itens, p_subtotal, d, cod, greatest(p_subtotal - d, 0), p_para_quando);\n  return query select greatest(p_subtotal - d, 0), d, 'ok'::text;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "args": "p_numero text, p_itens jsonb, p_cupom text, p_para_quando text, p_token text",
+      "name": "criar_pedido_seguro",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.criar_pedido_seguro(p_numero text, p_itens jsonb, p_cupom text, p_para_quando text, p_token text)\n RETURNS TABLE(r_total numeric, r_desconto numeric, r_mensagem text, r_itens text, r_subtotal numeric, r_numero text)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n v_subtotal numeric; v_itens text; v_desconto numeric:=0; v_codigo text:=null;\n c public.cupons%rowtype; n integer; v_data date; v_hora time; v_agora timestamp;\nbegin\n if p_numero is null or p_numero !~ '^P[A-HJ-NP-Z2-9]{10}$'\n or p_token is null or p_token !~ '^[0-9a-f]{64}$'\n or p_para_quando is null or pg_catalog.length(p_para_quando)>40 then\n  raise exception 'Dados do pedido inválidos.';\n end if;\n if p_para_quando !~ '^[0-9]{2}/[0-9]{2}/[0-9]{4} às (09|10|11|12|13|14|15|16|17|18|19):(00|30)$'\n or pg_catalog.right(p_para_quando,5)='19:30' then\n  raise exception 'Data ou horário de entrega inválido.';\n end if;\n v_data:=pg_catalog.to_date(pg_catalog.left(p_para_quando,10),'DD/MM/YYYY');\n if pg_catalog.to_char(v_data,'DD/MM/YYYY')<>pg_catalog.left(p_para_quando,10) then\n  raise exception 'Data inválida.';\n end if;\n v_hora:=pg_catalog.split_part(p_para_quando,' às ',2)::time;\n v_agora:=CURRENT_TIMESTAMP AT TIME ZONE 'America/Sao_Paulo';\n if v_data<v_agora::date then raise exception 'A data escolhida já passou.'; end if;\n if v_data=v_agora::date and v_agora::time>=time '12:00' then\n  raise exception 'Pedidos para o mesmo dia só podem ser feitos até 12h.';\n end if;\n if v_data=v_agora::date and v_hora<=v_agora::time then raise exception 'O horário escolhido já passou.'; end if;\n select x.r_subtotal,x.r_itens into v_subtotal,v_itens from private.calcular_itens(p_itens) x;\n if p_cupom is not null and pg_catalog.btrim(p_cupom)<>'' then\n  select * into c from public.cupons where codigo=pg_catalog.upper(pg_catalog.btrim(p_cupom)) for update;\n  if not found or not c.ativo then return query select 0::numeric,0::numeric,'Cupom inválido.'::text,v_itens,v_subtotal,p_numero; return; end if;\n  if c.validade is not null and c.validade<CURRENT_DATE then return query select 0::numeric,0::numeric,'Esse cupom expirou.'::text,v_itens,v_subtotal,p_numero; return; end if;\n  if c.usos_max is not null and c.usos>=c.usos_max then return query select 0::numeric,0::numeric,'Esse cupom esgotou.'::text,v_itens,v_subtotal,p_numero; return; end if;\n  if v_subtotal<c.minimo then\n   return query select 0::numeric,0::numeric,('Pedido mínimo de R$ '||pg_catalog.to_char(c.minimo,'FM999990D00'))::text,v_itens,v_subtotal,p_numero; return;\n  end if;\n  v_desconto:=case when c.tipo='percentual' then pg_catalog.round(v_subtotal*c.valor/100,2) else LEAST(c.valor,v_subtotal) end;\n  v_codigo:=c.codigo;\n  update public.cupons set usos=usos+1 where id=c.id and ativo=true and (validade is null or validade>=CURRENT_DATE) and (usos_max is null or usos<usos_max) returning usos into n;\n  if n is null then return query select 0::numeric,0::numeric,'Esse cupom esgotou.'::text,v_itens,v_subtotal,p_numero; return; end if;\n end if;\n insert into public.pedidos(numero,itens,subtotal,desconto,cupom,total,para_quando,acesso_hash)\n values(p_numero,v_itens,v_subtotal,v_desconto,v_codigo,GREATEST(v_subtotal-v_desconto,0),p_para_quando,extensions.digest(p_token,'sha256'));\n return query select GREATEST(v_subtotal-v_desconto,0),v_desconto,'ok'::text,v_itens,v_subtotal,p_numero;\nend;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "args": "p_ip text, p_acao text, p_limite integer, p_janela_seg integer",
+      "name": "registrar_limite_api",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.registrar_limite_api(p_ip text, p_acao text, p_limite integer, p_janela_seg integer)\n RETURNS boolean\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare\n  v_hash text;\n  v_count integer;\nbegin\n  if p_ip is null or pg_catalog.length(p_ip) < 3 or pg_catalog.length(p_ip) > 200\n     or p_acao not in ('criar','consultar','cancelar','cupom')\n     or p_limite < 1 or p_limite > 100\n     or p_janela_seg < 1 or p_janela_seg > 86400 then\n    return false;\n  end if;\n\n  v_hash := pg_catalog.encode(extensions.digest(p_ip, 'sha256'), 'hex');\n  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_hash || ':' || p_acao, 0));\n\n  select pg_catalog.count(*)::integer into v_count\n  from private.api_rate_limits\n  where ip_hash = v_hash\n    and action = p_acao\n    and created_at > now() - pg_catalog.make_interval(secs => p_janela_seg);\n\n  if v_count >= p_limite then\n    return false;\n  end if;\n\n  insert into private.api_rate_limits(ip_hash, action) values (v_hash, p_acao);\n\n  if random() < 0.02 then\n    delete from private.api_rate_limits where created_at < now() - interval '2 days';\n  end if;\n  return true;\nend;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "",
+      "name": "rls_auto_enable",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.rls_auto_enable()\n RETURNS event_trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE\n  cmd record;\n  tbl name;\nBEGIN\n  FOR cmd IN\n    SELECT *\n    FROM pg_event_trigger_ddl_commands()\n    WHERE command_tag IN ('CREATE TABLE', 'CREATE TABLE AS', 'SELECT INTO')\n      AND object_type IN ('table','partitioned table')\n  LOOP\n     IF cmd.schema_name IS NOT NULL AND cmd.schema_name IN ('public') AND cmd.schema_name NOT IN ('pg_catalog','information_schema') AND cmd.schema_name NOT LIKE 'pg_toast%' AND cmd.schema_name NOT LIKE 'pg_temp%' THEN\n      BEGIN\n        SELECT c.relname INTO tbl FROM pg_catalog.pg_class c WHERE c.oid = cmd.objid;\n        EXECUTE format('alter table if exists %I.%I enable row level security', cmd.schema_name, tbl);\n        RAISE LOG 'rls_auto_enable: enabled RLS on %', cmd.object_identity;\n      EXCEPTION\n        WHEN OTHERS THEN\n          RAISE LOG 'rls_auto_enable: failed to enable RLS on %', cmd.object_identity;\n      END;\n     ELSE\n        RAISE LOG 'rls_auto_enable: skip % (either system schema or not in enforced list: %.)', cmd.object_identity, cmd.schema_name;\n     END IF;\n  END LOOP;\nEND;\n$function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres"
+      ],
+      "args": "p_codigo text, p_subtotal numeric",
+      "name": "validar_cupom",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.validar_cupom(p_codigo text, p_subtotal numeric)\n RETURNS TABLE(r_ok boolean, r_mensagem text, r_desconto numeric, r_tipo text, r_valor numeric)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\ndeclare c public.cupons; d numeric;\nbegin\n  select * into c from public.cupons where codigo = upper(trim(p_codigo));\n  if not found or not c.ativo then\n    return query select false, 'Cupom inválido.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  if c.validade is not null and c.validade < current_date then\n    return query select false, 'Esse cupom expirou.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  if c.usos_max is not null and c.usos >= c.usos_max then\n    return query select false, 'Esse cupom esgotou.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  if p_subtotal < c.minimo then\n    return query select false, 'Pedido mínimo de R$ ' || to_char(c.minimo, 'FM999990D00') || ' para este cupom.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  d := case when c.tipo = 'percentual' then round(p_subtotal * c.valor / 100, 2) else least(c.valor, p_subtotal) end;\n  return query select true, 'Cupom aplicado!', d, c.tipo, c.valor;\nend $function$\n"
+    },
+    {
+      "acl": [
+        "postgres=X/postgres",
+        "service_role=X/postgres"
+      ],
+      "args": "p_itens jsonb, p_codigo text",
+      "name": "validar_cupom_seguro",
+      "schema": "public",
+      "definition": "CREATE OR REPLACE FUNCTION public.validar_cupom_seguro(p_itens jsonb, p_codigo text)\n RETURNS TABLE(r_ok boolean, r_mensagem text, r_desconto numeric, r_tipo text, r_valor numeric)\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO ''\nAS $function$\ndeclare v_subtotal numeric; v_itens text; c public.cupons%rowtype; d numeric;\nbegin\n  select x.r_subtotal, x.r_itens into v_subtotal, v_itens from private.calcular_itens(p_itens) x;\n  if p_codigo is null or pg_catalog.length(pg_catalog.btrim(p_codigo)) < 3 or pg_catalog.length(pg_catalog.btrim(p_codigo)) > 20 then\n    return query select false, 'Cupom inválido.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  select * into c from public.cupons where codigo = pg_catalog.upper(pg_catalog.btrim(p_codigo));\n  if not found or not c.ativo then return query select false, 'Cupom inválido.', 0::numeric, null::text, null::numeric; return; end if;\n  if c.validade is not null and c.validade < CURRENT_DATE then return query select false, 'Esse cupom expirou.', 0::numeric, null::text, null::numeric; return; end if;\n  if c.usos_max is not null and c.usos >= c.usos_max then return query select false, 'Esse cupom esgotou.', 0::numeric, null::text, null::numeric; return; end if;\n  if v_subtotal < c.minimo then\n    return query select false, 'Pedido mínimo de R$ ' || pg_catalog.to_char(c.minimo, 'FM999990D00') || ' para este cupom.', 0::numeric, null::text, null::numeric; return;\n  end if;\n  d := case when c.tipo = 'percentual' then pg_catalog.round(v_subtotal * c.valor / 100, 2) else LEAST(c.valor, v_subtotal) end;\n  return query select true, 'Cupom aplicado!', d, c.tipo, c.valor;\nend;\n$function$\n"
+    }
+  ],
+  "captured_at": "2026-12-11T13:20:14.302144+00:00",
+  "constraints": [
+    {
+      "name": "cupons_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK (((tipo <> 'percentual'::text) OR (valor <= (100)::numeric)))"
+    },
+    {
+      "name": "cupons_codigo_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK (((codigo = upper(codigo)) AND ((length(codigo) >= 3) AND (length(codigo) <= 20))))"
+    },
+    {
+      "name": "cupons_codigo_key",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "UNIQUE (codigo)"
+    },
+    {
+      "name": "cupons_minimo_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK ((minimo >= (0)::numeric))"
+    },
+    {
+      "name": "cupons_pkey",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "cupons_tipo_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK ((tipo = ANY (ARRAY['percentual'::text, 'valor'::text])))"
+    },
+    {
+      "name": "cupons_usos_max_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK ((usos_max > 0))"
+    },
+    {
+      "name": "cupons_valor_check",
+      "table": "cupons",
+      "schema": "public",
+      "definition": "CHECK ((valor > (0)::numeric))"
+    },
+    {
+      "name": "pedidos_acesso_hash_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK (((acesso_hash IS NULL) OR (octet_length(acesso_hash) = 32)))"
+    },
+    {
+      "name": "pedidos_desconto_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK ((desconto >= (0)::numeric))"
+    },
+    {
+      "name": "pedidos_itens_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK ((length(itens) <= 500))"
+    },
+    {
+      "name": "pedidos_numero_key",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "UNIQUE (numero)"
+    },
+    {
+      "name": "pedidos_para_quando_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK ((length(para_quando) <= 40))"
+    },
+    {
+      "name": "pedidos_pkey",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "pedidos_status_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK ((status = ANY (ARRAY['Recebido'::text, 'Em preparo'::text, 'Saiu para entrega'::text, 'Entregue'::text, 'Cancelado'::text])))"
+    },
+    {
+      "name": "pedidos_total_check",
+      "table": "pedidos",
+      "schema": "public",
+      "definition": "CHECK ((total >= (0)::numeric))"
+    },
+    {
+      "name": "api_rate_limits_pkey",
+      "table": "private.api_rate_limits",
+      "schema": "private",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "produtos_desconto_qtd_min_check",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "CHECK (((desconto_qtd_min IS NULL) OR (desconto_qtd_min >= 2)))"
+    },
+    {
+      "name": "produtos_desconto_qtd_percentual_check",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "CHECK (((desconto_qtd_percentual >= (0)::numeric) AND (desconto_qtd_percentual <= (100)::numeric)))"
+    },
+    {
+      "name": "produtos_imagem_check",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "CHECK ((length(imagem) <= 500))"
+    },
+    {
+      "name": "produtos_pkey",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "PRIMARY KEY (id)"
+    },
+    {
+      "name": "produtos_preco_check",
+      "table": "produtos",
+      "schema": "public",
+      "definition": "CHECK ((preco >= (0)::numeric))"
+    }
+  ]
+}
