@@ -1,6 +1,8 @@
 const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
 const WHATS="5511985777215";
+/* Cloudflare Turnstile (anti-robô). Chave pública do widget; vazia = captcha desligado. */
+const TURNSTILE_SITE_KEY="";
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
 let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
@@ -8,8 +10,8 @@ const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fechaMenu=()=>$("menu").classList.remove("aberto");
-const rpc=(f,body)=>{
-  const serialized=JSON.stringify({action:f,payload:body});
+const rpc=(f,body,extra)=>{
+  const serialized=JSON.stringify({action:f,payload:body,...(extra||{})});
   if(serialized.length>32*1024) return Promise.reject(new Error("Requisição muito grande."));
   const ctrl=new AbortController();
   const timer=setTimeout(()=>ctrl.abort(),12000);
@@ -243,6 +245,8 @@ async function enviar(){
   atualizarAgenda();
   if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
   if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
+  const captcha=tokenCaptcha();
+  if(TURNSTILE_SITE_KEY&&!captcha)return erro.textContent="Aguarde a verificação anti-robô terminar (logo acima do botão) e tente de novo.";
   enviando=true;
   const botao=$("btnEnviar");
   botao.disabled=true;botao.textContent="Enviando...";
@@ -269,7 +273,9 @@ async function enviar(){
     const r=await rpc("criar_pedido_seguro",{
       p_numero:numero,p_itens:itens,p_cupom:codigoCupom,
       p_para_quando:quando,p_token:token
-    });
+    },{captcha});
+    reiniciarCaptcha();
+    if(r.status===403){erro.textContent="A verificação anti-robô não foi aceita. Aguarde ela terminar e tente de novo.";if(w)w.close();liberarEnvio();return}
     if(!r.ok)throw new Error("HTTP "+r.status);
     res=(await r.json())[0];
   }catch(_){erro.textContent="Não consegui confirmar o pedido. Sua tentativa foi preservada: tente novamente sem alterar os dados para evitar duplicidade.";if(w)w.close();liberarEnvio();return}
@@ -344,7 +350,26 @@ async function buscarNumero(){
 let atualizandoPedidos=false;
 setInterval(async()=>{if(document.visibilityState!=="visible"||!guardados().length||atualizandoPedidos)return;atualizandoPedidos=true;try{await desenharMeus()}finally{atualizandoPedidos=false}},45000);
 
-medir();carregar();desenharMeus();resumir();
+/* ---------- Captcha ---------- */
+let captchaId=null;
+function iniciarCaptcha(){
+  if(!TURNSTILE_SITE_KEY||!$("captcha"))return;
+  const s=document.createElement("script");
+  s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+  s.async=true;
+  s.onload=()=>{
+    try{captchaId=window.turnstile.render("#captcha",{sitekey:TURNSTILE_SITE_KEY,action:"pedido",theme:"light",language:"pt-br",appearance:"interaction-only"})}catch(_){}
+  };
+  document.head.append(s);
+}
+function tokenCaptcha(){
+  try{return captchaId!==null&&window.turnstile?window.turnstile.getResponse(captchaId)||"":""}catch(_){return ""}
+}
+function reiniciarCaptcha(){
+  try{if(captchaId!==null&&window.turnstile)window.turnstile.reset(captchaId)}catch(_){}
+}
+
+medir();carregar();desenharMeus();resumir();iniciarCaptcha();
 
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={

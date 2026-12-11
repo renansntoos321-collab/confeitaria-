@@ -236,6 +236,7 @@ input:disabled{opacity:.7}
 .totalbox .grande{display:flex;justify-content:space-between;align-items:baseline;border-top:1px dashed rgba(255,255,255,.3);margin-top:10px;padding-top:12px;font-size:12px;letter-spacing:3px;color:var(--ouro)}
 .totalbox .grande b{font:600 34px var(--serif);letter-spacing:-.5px;color:#fff;display:inline-block}
 .totalbox .grande b.pop{animation:pulo .45s}
+.captcha:not(:empty){display:flex;justify-content:center;margin:4px 0 10px}
 #btnEnviar{width:100%;min-height:58px;font-size:15px}
 #btnEnviar svg{width:20px;height:20px}
 .garantia{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--cinza);margin-top:12px;text-align:center}

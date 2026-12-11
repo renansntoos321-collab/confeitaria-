@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://zppiskgkkjsrmsyopynq.supabase.co https://viacep.com.br;">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://zppiskgkkjsrmsyopynq.supabase.co https://viacep.com.br;">
 <title>DIG Confeitaria — doces artesanais</title>
 <meta name="description" content="Brownies, pudins, gelinhos e kits artesanais da DIG Confeitaria. Escolha online e peça pelo WhatsApp.">
 <meta name="theme-color" content="#2b1613">
@@ -135,6 +135,7 @@
           <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
           <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
         </div>
+        <div id="captcha" class="captcha"></div>
         <p class="aviso" id="erro" role="alert" style="color:#b3261e"></p>
         <button class="btn" id="btnEnviar" type="button" data-acao="enviar">Pedir no WhatsApp</button>
         <p class="garantia"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg>Valores conferidos com segurança antes do envio</p>
