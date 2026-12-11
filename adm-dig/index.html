@@ -16,8 +16,8 @@
 <link rel="icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css">
-<link rel="stylesheet" href="adm.css">
+<link rel="stylesheet" href="../css/site.css?v=20261211c">
+<link rel="stylesheet" href="adm.css?v=20261211c">
 </head>
 <body class="adm">
 
@@ -106,6 +106,8 @@
         <article class="tile anima"><p class="rot">Custo dos doces</p><p class="num" id="tCusto">—</p><p class="sub" id="tCustoSub"></p></article>
         <article class="tile anima"><p class="rot">Despesas do mês</p><p class="num" id="tDesp">—</p><p class="sub"><button type="button" class="link" data-ir="custos" data-sub="despesas">Lançar despesa</button></p></article>
         <article class="tile anima"><p class="rot">Pedidos</p><p class="num" id="tPed">—</p><p class="sub" id="tPedSub"></p></article>
+        <article class="tile anima"><p class="rot">Cancelados</p><p class="num" id="tCanc">—</p><p class="sub" id="tCancSub"></p></article>
+        <article class="tile anima"><p class="rot">Ticket médio</p><p class="num" id="tTicket">—</p><p class="sub" id="tTicketSub"></p></article>
       </div>
       <p class="dica" id="dicaReceita" hidden>💡 Os doces ainda estão sem receita cadastrada, então o custo aparece como R$ 0. Cadastre em <button type="button" class="link" data-ir="custos">Custos</button> e depois na receita de cada doce em <button type="button" class="link" data-ir="cardapio">Cardápio</button>.</p>
       <article class="caixa anima ano-card">
@@ -128,7 +130,8 @@
       <nav class="abas-adm" role="tablist">
         <button type="button" role="tab" data-aba="novos" class="on">Novos <b id="nNovos">0</b></button>
         <button type="button" role="tab" data-aba="andamento">Em andamento <b id="nAndamento">0</b></button>
-        <button type="button" role="tab" data-aba="finalizados">Finalizados</button>
+        <button type="button" role="tab" data-aba="entregues">Entregues <b class="neutro" id="nEntregues">0</b></button>
+        <button type="button" role="tab" data-aba="cancelados">Cancelados <b class="neutro" id="nCancelados">0</b></button>
       </nav>
       <div id="listaPedidos" class="lista-pedidos"></div>
     </section>
@@ -211,8 +214,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../js/vendor/supabase.js"></script>
-<script src="adm.js"></script>
-<script src="gestao.js"></script>
+<script src="../js/vendor/supabase.js?v=20261211c"></script>
+<script src="adm.js?v=20261211c"></script>
+<script src="gestao.js?v=20261211c"></script>
 </body>
 </html>

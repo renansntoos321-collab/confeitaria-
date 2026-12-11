@@ -110,6 +110,11 @@
     contar($("tDesp"),m.despesas,R);
     contar($("tPed"),m.pedidos,v=>N(Math.round(v)));
     $("tPedSub").textContent=ma.pedidos?`${ma.pedidos} em ${nomeAnt}`:"vendas aprovadas";
+    const nc=m.cancelados||0,tot=m.pedidos+nc;
+    contar($("tCanc"),nc,v=>N(Math.round(v)));$("tCanc").classList.toggle("neg",nc>0);
+    $("tCancSub").textContent=nc?`${R(m.valor_cancelado)} · ${N(nc/tot*100)}% dos pedidos`:"nenhum neste mês";
+    contar($("tTicket"),m.pedidos?m.faturamento/m.pedidos:0,R);
+    $("tTicketSub").textContent=ma.pedidos?`${R(ma.faturamento/ma.pedidos)} em ${nomeAnt}`:"por pedido aprovado";
 
     const ag=dash.aguardando||0,call=$("callAguardando");
     call.hidden=!ag;call.textContent=ag?`🔔 ${ag} ${ag===1?"pedido aguardando":"pedidos aguardando"} sua aprovação →`:"";

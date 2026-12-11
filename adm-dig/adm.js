@@ -14,7 +14,8 @@
   const GRUPOS={
     novos:["Recebido","Aguardando aprovação","Aguardando pagamento"],
     andamento:["Aprovado","Em preparo","Saiu para entrega"],
-    finalizados:["Entregue","Cancelado","Recusado"],
+    entregues:["Entregue"],
+    cancelados:["Cancelado","Recusado"],
   };
   const ACOES={
     "Recebido":[["Aprovado","Aprovar",""],["Recusado","Recusar","claro perigo"]],
@@ -188,6 +189,7 @@
     const nn=n("novos"),na=n("andamento");
     $("nNovos").textContent=nn;$("nNovos").dataset.zero=String(nn===0);
     $("nAndamento").textContent=na;$("nAndamento").dataset.zero=String(na===0);
+    $("nEntregues").textContent=n("entregues");$("nCancelados").textContent=n("cancelados");
     $("navNovos").textContent=nn;$("navNovos").hidden=nn===0;
     document.title=(nn?"("+nn+") ":"")+"DIG · Painel";
   }
@@ -225,7 +227,7 @@
   function desenhar(){
     contar();
     const lista=pedidos.filter(p=>GRUPOS[aba].includes(p.status));
-    const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",finalizados:"Nenhum pedido finalizado ainda."}[aba];
+    const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",entregues:"Nenhum pedido entregue ainda.",cancelados:"Nenhum pedido cancelado ou recusado."}[aba];
     $("listaPedidos").innerHTML=lista.length?lista.map(p=>cartao(p,recemChegados.has(p.numero))).join(""):`<p class="vazio">${vazio}</p>`;
     recemChegados.clear();
   }

@@ -54,8 +54,9 @@ textarea:focus{outline:none;border-color:var(--rosa);background:#fff;box-shadow:
 .pc-acoes .btn{flex:1 1 auto;padding:13px 16px;font-size:13px}
 .vazio{grid-column:1/-1;text-align:center;padding:40px 16px;color:var(--cinza);font-size:15px;background:#fff;border:1px dashed var(--borda);border-radius:var(--raio)}
 
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--choc);color:#fff;padding:12px 18px;border-radius:14px;font:600 14px var(--sans);box-shadow:var(--sombra);transition:transform .35s var(--mola);z-index:60;max-width:90vw}
-.toast.on{transform:translate(-50%,0)}
+.toast{visibility:hidden;opacity:0;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,150%);background:var(--choc);color:#fff;padding:12px 18px;border-radius:14px;font:600 14px var(--sans);box-shadow:var(--sombra);transition:transform .35s var(--mola);z-index:60;max-width:90vw}
+.toast.on{transform:translate(-50%,0);visibility:visible;opacity:1}
+.toast{transition:transform .35s var(--mola),opacity .25s,visibility 0s linear .35s}.toast.on{transition:transform .35s var(--mola),opacity .2s,visibility 0s}
 
 /* ===== Mostrar senha ===== */
 .campo-senha{position:relative}
@@ -99,7 +100,7 @@ body.folha-aberta .nav-adm{display:none}
 .hero-num .delta:empty{display:none}
 .hero-rodape{margin-top:12px;font-size:13.5px;color:#e9d9cf}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
-@media(min-width:760px){.tiles{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}}
 .tile{background:#fff;border:1px solid var(--borda);border-radius:20px;padding:14px 14px 12px;box-shadow:var(--sombra-s);min-width:0}
 .rot{font:700 11px var(--sans);letter-spacing:1px;text-transform:uppercase;color:var(--cinza)}
 .tile .num{font:600 clamp(20px,5.4vw,26px)/1.15 var(--serif);color:var(--choc);margin:8px 0 4px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
@@ -223,3 +224,5 @@ body.folha-aberta .nav-adm{display:none}
   .g-barra,.top-barra i,.anima.entrou,.folha[open]{animation:none!important}
 }
 body.com-nav .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
+
+.abas-adm b.neutro,.abas-adm b.neutro[data-zero]{background:var(--borda);color:var(--cinza)}
