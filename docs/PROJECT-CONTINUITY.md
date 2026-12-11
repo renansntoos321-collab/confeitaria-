@@ -131,3 +131,27 @@ Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o nú
   `criar_pedido_seguro` calcula a taxa, recusa fora do raio e grava `taxa_entrega` / `entrega_km`.
 - Ao ligar a taxa, o painel testa o cálculo na hora; se falhar, desliga de novo para não travar pedidos.
 - Migração: `supabase/migrations/20261212c_taxa_entrega.sql`.
+
+## Ponto de retomada — 11/12/2026 (fim da sessão)
+
+Tudo abaixo já está **commitado e publicado** (branch de trabalho + main + GitHub Pages no ar).
+
+**Feito nesta sessão:**
+- Taxa de entrega (frete por distância) — código pronto, mas **DESLIGADO/pendente** (ver seção acima). Não ligar até o dono ajustar com a dona + enviar endereço da loja e `ORS_API_KEY`.
+- Auditoria de segurança (ataque autorizado ao próprio site): **passou em tudo** — RLS bloqueia anônimo e logado-não-admin; auto-promoção a admin bloqueada; funções de pedido são só service_role (não dá pra pular o captcha); MFA obrigatório (senha roubada sozinha não lê nada); sem XSS (tudo escapado + CSP); nenhum segredo/e-mail no repositório público.
+- Design do topo: corrigido bug das fotos do Unsplash (faltava `photo-` em `--foto-hero`/`--foto-kit`); arco virou "palco" em degradê; selos de confiança em pílulas com check verde; pulso no botão principal.
+- **Brigadeiro 3D girando** no arco do topo (CSS puro, `preserve-3d`), com granulado colorido que some atrás da esfera, luz, sombra e flutuação; palavra **DIG** suave ao fundo. Respeita prefers-reduced-motion.
+
+**A retomar quando o dono voltar (perguntas em aberto):**
+1. Doce do topo: manter **brigadeiro** girando ou trocar por **cookie** (gira estilo "moeda")? Ajustar cor/tamanho se quiser.
+2. Logo do topo: hoje é o texto "DIG". Se o dono mandar um **arquivo de logo**, trocar o texto pela imagem atrás da esfera.
+3. Dono quer **melhorar o design/animações com base num site de referência** que ele vai reenviar (o link se perdeu na conversa). Aguardar o link/print.
+4. Fotos dos doces ainda vêm do Unsplash (genéricas). Ideal: dono tirar fotos próprias e subir pelo painel; avaliar deixar ele escolher a foto do topo pelo painel.
+
+**Pendências antigas que seguem abertas:**
+- Pix QR (opção A estática: precisa chave Pix + nome + cidade; ou opção B Mercado Pago).
+- Automação WhatsApp (Meta Business) — depois.
+- Trocar o segredo do Turnstile (ficou exposto num print antigo) — confirmar com o dono se já trocou.
+- No Supabase, ligar "proteção contra senha vazada" (um clique no painel deles).
+
+**Como publicar:** commit na branch `claude/supabase-github-security-review-gmzr5b`, depois merge em `main` (o Pages publica o site). Cache atual dos assets: `?v=20261211f`.
