@@ -155,3 +155,15 @@ Tudo abaixo já está **commitado e publicado** (branch de trabalho + main + Git
 - No Supabase, ligar "proteção contra senha vazada" (um clique no painel deles).
 
 **Como publicar:** commit na branch `claude/supabase-github-security-review-gmzr5b`, depois merge em `main` (o Pages publica o site). Cache atual dos assets: `?v=20261211f`.
+
+## Fotos dos produtos — modelo escolhido pelo dono (11/12/2026)
+
+O dono vai tirar e subir as PRÓPRIAS fotos pelo painel (Cardápio → produto → foto). Não usar fotos de
+Google/terceiros (direito autoral). Modelo/estilo que ele quer (referências que ele mandou):
+- **Brigadeiro** — close, chão branco, granulado bem visível.
+- **Brownie** (sanduíche de brownie com recheio) — close, luz quente.
+- **Pão caseiro** — pão dourado sobre tábua de madeira.
+- **Pudim** — a acrescentar.
+Dica de foto repassada: perto da janela (luz natural), fundo claro/liso, doce preenchendo a tela.
+A vitrine do topo e o cardápio já puxam a foto de cada produto automaticamente — é só subir.
+Faltam cadastrar no cardápio: **Brigadeiro** e **Pão caseiro** (o dono faz quando tiver as fotos/preços).
