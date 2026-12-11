@@ -45,11 +45,12 @@
     <p class="caixa-titulo">Ative a verificação em duas etapas</p>
     <ol class="passos">
       <li>Abra um app autenticador no seu celular (Senhas do iPhone, Google Authenticator ou Authy).</li>
-      <li>Escaneie o QR Code abaixo, ou digite o código manual.</li>
+      <li>Neste celular: toque em <b>Adicionar ao app de senhas</b>. Em outro aparelho: escaneie o QR Code.</li>
       <li>Digite o código de 6 dígitos que aparecer no app.</li>
     </ol>
     <div class="qr"><img id="qrImg" alt="QR Code da verificação em duas etapas"></div>
-    <p class="segredo">Código manual: <code id="qrSegredo"></code></p>
+    <a class="btn btn-otp" id="qrLink" href="#">Adicionar ao app de senhas deste celular</a>
+    <p class="segredo">Código manual: <code id="qrSegredo"></code> <button class="copiar" type="button" id="qrCopiar">Copiar</button></p>
     <form id="formMfaCadastro">
       <label for="codigoCadastro">Código de 6 dígitos</label>
       <input id="codigoCadastro" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>

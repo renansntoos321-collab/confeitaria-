@@ -19,7 +19,9 @@ body.adm{padding-bottom:calc(40px + env(safe-area-inset-bottom));background:var(
 .qr{display:grid;place-items:center;margin:16px 0 8px}
 .qr img{width:200px;height:200px;background:#fff;border-radius:16px;padding:10px;border:1px solid var(--borda)}
 .segredo{font-size:12px;color:var(--cinza);text-align:center;word-break:break-all}
-.segredo code{font-size:13px;color:var(--choc);user-select:all}
+.segredo code{font-size:13px;color:var(--choc);user-select:all;-webkit-user-select:all}
+.btn-otp{display:flex;justify-content:center;width:100%;margin:6px 0 12px;text-decoration:none}
+.copiar{margin-left:6px;padding:4px 10px;border-radius:999px;border:1px solid var(--borda);background:#fff;color:var(--choc);font:inherit;font-size:12px;cursor:pointer}
 textarea{display:block;width:100%;padding:12px 15px;border:1.5px solid var(--borda);border-radius:14px;font:16px/1.45 var(--sans);background:var(--creme);color:var(--txt);resize:vertical}
 textarea:focus{outline:none;border-color:var(--rosa);background:#fff;box-shadow:0 0 0 4px rgba(196,55,95,.14)}
 

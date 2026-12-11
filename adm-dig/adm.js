@@ -84,9 +84,18 @@
     const svg=qr.startsWith("<svg")||qr.startsWith("<?xml")?qr:qr.startsWith("data:image/svg+xml;utf-8,")?qr.slice(qr.indexOf(",")+1):null;
     $("qrImg").src=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):qr;
     $("qrSegredo").textContent=data.totp.secret;
+    // otpauth:// abre direto o app Senhas (iPhone) ou o autenticador instalado.
+    const uri=String(data.totp.uri||"");
+    $("qrLink").href=uri.startsWith("otpauth://")?uri:"#";
+    $("qrLink").hidden=!uri.startsWith("otpauth://");
     mostrar("telaMfaCadastro");
     $("codigoCadastro").focus();
   }
+
+  $("qrCopiar").addEventListener("click",async()=>{
+    try{await navigator.clipboard.writeText($("qrSegredo").textContent);toast("Código copiado.")}
+    catch(_){toast("Não consegui copiar. Toque e segure o código.")}
+  });
 
   async function pedirCodigo(){
     const {data,error}=await sb.auth.mfa.listFactors();
