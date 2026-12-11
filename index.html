@@ -312,7 +312,7 @@ const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fechaMenu=()=>$("menu").classList.remove("aberto");
-const rpc=(f,body)=>fetch(SB_URL+"/functions/v1/store-api",{method:"POST",headers:H,body:JSON.stringify({action:f,payload:body})});
+const rpc=(f,body)=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);return fetch(SB_URL+"/functions/v1/store-api",{method:"POST",headers:H,body:JSON.stringify({action:f,payload:body}),signal:ctrl.signal}).finally(()=>clearTimeout(timer));};
 const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 addEventListener("resize",medir);
 
@@ -588,10 +588,11 @@ async function desenharMeus(){
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
       ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${e}</div>`).join("")}</div>`}
       <div class="acoes"><button class="btn claro" onclick="desenharMeus()">Atualizar</button>
-      ${p.status=="Recebido"?`<button class="btn claro perigo" onclick="cancelar('${esc(p.numero)}')">Cancelar pedido</button>`:""}</div>
+      ${p.status=="Recebido"?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
       ${!canc&&p.status!="Recebido"&&!ent?`<p class="aviso">Seu pedido já está sendo preparado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
   }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
 }
+document.getElementById("meusPedidos").addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);});
 async function cancelar(n){
   if(!confirm("Quer mesmo cancelar o pedido "+n+"?"))return;
   const salvo=guardados().find(x=>x.numero===n);
@@ -613,7 +614,8 @@ async function buscarNumero(){
   if(!p)return alert("Pedido não encontrado ou chave de acesso incorreta.");
   guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
 }
-setInterval(()=>{if(document.visibilityState=="visible"&&guardados().length)desenharMeus()},20000);
+let atualizandoPedidos=false;
+setInterval(async()=>{if(document.visibilityState!=="visible"||!guardados().length||atualizandoPedidos)return;atualizandoPedidos=true;try{await desenharMeus()}finally{atualizandoPedidos=false}},45000);
 
 medir();carregar();desenharMeus();resumir();
 </script>
