@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Doces & Cia</title>
+<title>Confeitaria</title>
 <style>
 :root{--bg:#fdf8f6;--rosa:#b07a7e;--rosa2:#8e5a5f;--suave:#f8e9e6;--txt:#6e4a4e;--cinza:#8a7a7a;--borda:#f0e0dc;--hh:66px}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -116,7 +116,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
 
 <header id="topo">
   <button onclick="document.getElementById('menu').classList.toggle('aberto')" aria-label="Menu"><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg></button>
-  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>Doces & Cia</h1><small>DOCES MOMENTOS, SEMPRE</small></div>
+  <div class="logo"><div class="linha"><svg><use href="#cor"/></svg></div><h1>Confeitaria</h1><small>DOCES MOMENTOS, SEMPRE</small></div>
   <button onclick="location.hash='pedido'" aria-label="Meu pedido"><svg class="i" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg><span id="badge">0</span></button>
   <div id="menu"><a href="#cardapio" onclick="fechaMenu();abrirCardapio()">Cardápio</a><a href="#pedido" onclick="fechaMenu()">Meu pedido</a><a href="#meus" onclick="fechaMenu()">Meus pedidos</a></div>
 </header>
@@ -187,7 +187,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
     <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
 
     <p class="aviso" id="erro" style="color:#b3261e"></p>
-    <button class="btn" style="width:100%;margin-top:12px" onclick="enviar()">Pedir no WhatsApp</button>
+    <button class="btn" id="btnEnviar" style="width:100%;margin-top:12px" onclick="enviar()">Pedir no WhatsApp</button>
   </div>
 </section>
 
@@ -201,7 +201,7 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
   </div>
 </section>
 
-<footer>Doces & Cia · feito com carinho</footer>
+<footer>Confeitaria · feito com carinho</footer>
 
 <nav class="abas">
   <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
@@ -213,10 +213,10 @@ footer{text-align:center;padding:16px;font:12px Arial,sans-serif;color:var(--cin
 <script>
 const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
-const WHATS="5500000000000"; // <- número da loja, com 55 + DDD
+const WHATS=""; // Configure com DDI 55 + DDD + número, somente dígitos.
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
-let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval;
+let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -356,8 +356,39 @@ $("cep").addEventListener("input",async e=>{
     if(!d.erro){$("rua").value=d.logradouro||"";$("bairro").value=((d.bairro||"")+" - "+(d.localidade||"")).slice(0,80)}
   }catch(_){}}
 });
-$("data").min=new Date().toISOString().slice(0,10);
-for(let h=9;h<=19;h++)for(const m of ["00","30"]){if(h==19&&m=="30")continue;$("hora").add(new Option(String(h).padStart(2,"0")+":"+m))}
+function dataSaoPaulo(){
+  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const v=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  return v.year+"-"+v.month+"-"+v.day;
+}
+function minutosSaoPaulo(){
+  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const v=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  return Number(v.hour)*60+Number(v.minute);
+}
+function somarDia(data){
+  const d=new Date(data+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);
+  return d.toISOString().slice(0,10);
+}
+function atualizarAgenda(){
+  const hoje=dataSaoPaulo(),agora=minutosSaoPaulo();
+  const primeiroDia=(agora<12*60)?hoje:somarDia(hoje);
+  $("data").min=primeiroDia;
+  if(!$("data").value||$("data").value<primeiroDia)$("data").value=primeiroDia;
+  const escolhido=$("data").value;
+  const anterior=$("hora").value;
+  $("hora").innerHTML="";
+  for(let h=9;h<=19;h++)for(const m of ["00","30"]){
+    if(h===19&&m==="30")continue;
+    const valor=String(h).padStart(2,"0")+":"+m;
+    const minutos=h*60+Number(m);
+    if(escolhido===hoje&&minutos<=agora)continue;
+    $("hora").add(new Option(valor,valor));
+  }
+  if([...$("hora").options].some(o=>o.value===anterior))$("hora").value=anterior;
+}
+$("data").addEventListener("change",atualizarAgenda);
+atualizarAgenda();
 
 /* ---------- Pedido ---------- */
 function novoNumero(){
@@ -376,16 +407,22 @@ function guardar(numero,token){
 }
 function novoToken(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
-  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
-}
-
-async function enviar(){
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")async function enviar(){
   const erro=$("erro");erro.textContent="";
+  if(enviando)return;
   const {linhas}=calc();
   if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
+  if(!/^55\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
   if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
   if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
   if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
+  atualizarAgenda();
+  if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
+  if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
+  enviando=true;
+  const botao=$("btnEnviar");
+  botao.disabled=true;botao.textContent="Enviando...";
+  const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
   const numero=novoNumero();
   const token=novoToken();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
@@ -398,24 +435,26 @@ async function enviar(){
     });
     if(!r.ok)throw 0;
     res=(await r.json())[0];
-  }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();return}
+  }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();liberarEnvio();return}
   if(!res||res.r_mensagem!=="ok"){
     erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
-    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();return;
+    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();liberarEnvio();return;
   }
   guardar(numero,token);
   const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
-  const msg=`*Pedido ${numero} — Doces & Cia*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   $("meus").scrollIntoView();
+  liberarEnvio();
 }
 
 /* ---------- Meus pedidos ---------- */
+ ---------- */
 async function consultar(numero,token){
   if(!/^[0-9a-f]{64}$/.test(token||""))return null;
   try{
