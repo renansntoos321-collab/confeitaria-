@@ -103,10 +103,8 @@ header .icone:active{transform:scale(.92)}
 .hero-arte{position:relative;justify-self:center;width:min(100%,460px)}
 .hero-foto{position:relative;overflow:hidden;aspect-ratio:4/4.6;width:100%;display:grid;place-items:center;border-radius:999px 999px 34px 34px;background:radial-gradient(135% 100% at 30% 14%,#ffe7ee,#f7bccb 50%,#ea93ab 82%,#e07e99);box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}.hero-foto:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 64%);transform:translateX(-120%);animation:gloss 7s cubic-bezier(.4,0,.2,1) 1.4s infinite;pointer-events:none}
 /* ---------- Brigadeiro 3D no topo (gira como vitrine de produto) ---------- */
-.palco-logo{position:absolute;inset:0 0 6%;display:grid;place-items:center;z-index:0;
-  font:700 clamp(96px,15vw,210px)/1 var(--serif);letter-spacing:4px;color:rgba(255,255,255,.26);
-  text-shadow:0 2px 24px rgba(255,255,255,.25);user-select:none;pointer-events:none}
-.vitrine{position:relative;z-index:1;width:78%;max-width:300px;aspect-ratio:4/4.9;perspective:1100px;animation:heroBob 5.5s ease-in-out infinite}
+.palco-logo{position:absolute;inset:5% 7% 7%;z-index:0;background:url(../img/logo-dig.png) center/contain no-repeat;opacity:.45;pointer-events:none}
+.vitrine{position:relative;z-index:1;width:70%;max-width:272px;aspect-ratio:4/4.9;perspective:1100px;animation:heroBob 5.5s ease-in-out infinite}
 .vitrine .slide{position:absolute;inset:0;border-radius:28px;overflow:hidden;opacity:0;transform:rotateY(26deg) translateZ(-70px) scale(.92);transition:opacity .9s var(--suave),transform .9s var(--suave);box-shadow:0 34px 64px -24px rgba(80,20,30,.62),inset 0 0 0 5px rgba(255,255,255,.6);transform-style:preserve-3d;backface-visibility:hidden}
 .vitrine .slide.ativa{opacity:1;transform:none;z-index:2}
 .vitrine .slide.saindo{opacity:0;transform:rotateY(-26deg) translateZ(-70px) scale(.92);z-index:1}
