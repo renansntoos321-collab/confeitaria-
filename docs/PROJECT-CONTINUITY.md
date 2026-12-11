@@ -1,0 +1,73 @@
+# Confeitaria — continuidade do projeto
+Atualizado em: 2026-12-11
+
+## Objetivo
+Redesign completo da loja Confeitaria para desktop e mobile, com visual acolhedor, elegante, confiável e focado em conversão. Não é uma simples troca de CSS: a experiência deve ser planejada, implementada e testada.
+
+## Site e repositório
+- Site publicado: https://renansntoos321-collab.github.io/confeitaria-/
+- Repositório: https://github.com/renansntoos321-collab/confeitaria-
+- Arquivo principal identificado: index.html (HTML, CSS e JavaScript no mesmo arquivo).
+- Branch principal: main.
+- Snapshot de segurança: backup/pre-redesign-2026-12-11
+- Branch de trabalho: redesign/confeitaria-premium
+- Commit de referência no início do trabalho: a25862d4d0c2c09841c7fe54bbac5acb2189f77d
+
+## Preservar obrigatoriamente
+- Supabase e Edge Function store-api.
+- Consulta de produtos ativos e imagens vindas dos registros do catálogo.
+- Carrinho e cálculo de quantidades/descontos.
+- Validação segura de cupons.
+- Criação, acompanhamento e cancelamento seguro de pedidos.
+- Endereço/CEP, agenda de entrega/retirada e WhatsApp.
+- Persistência local dos pedidos para acompanhamento.
+- Acessibilidade, responsividade e suporte a prefers-reduced-motion.
+
+## Direção visual aprovada
+- Rosa suave, creme e tons quentes; estética artesanal premium.
+- Fotos nítidas e fiéis ao produto real. Não usar imagens genéricas que possam induzir o cliente a erro.
+- Layout com hierarquia clara, bastante respiro, tipografia editorial e botões com estados perceptíveis.
+- Animações delicadas, rápidas e úteis; sem efeitos que prejudiquem leitura, acessibilidade ou desempenho.
+- Mobile-first, com desktop também tratado como experiência própria.
+
+## Referências escolhidas pelo usuário
+1. Uiverse — https://uiverse.io — inspiração e componentes de UI (botões, cards, estados).
+2. React Bits — https://reactbits.dev — animações e interações; adaptar efeitos compatíveis sem migrar o projeto inteiro para React.
+3. Framer Community — https://www.framer.com/community — referência de layouts, templates e composição visual.
+4. GSAP — https://gsap.com/docs/v3/GSAP/ — motor de animação; avaliar uso pontual (timelines, ScrollTrigger, Flip), com fallback e reduced-motion.
+5. img2threejs — https://github.com/img2threejs/img2threejs — experimento opcional para elemento 3D; não é essencial, não substituir fotos reais e só usar se não pesar.
+
+## Ferramentas e limites
+- Figma file: https://www.figma.com/design/s4Ydn9J59WvJGNPCJx8xes
+- O arquivo Figma deve conter telas editáveis, não apenas uma captura achatada.
+- Uiverse, React Bits, Framer Community e GSAP são bibliotecas/referências de componentes e animação, não skills instaláveis diretamente dentro do ChatGPT.
+- Não fazer migração para React sem necessidade.
+- Não instalar dependências de terceiros no site sem avaliar impacto e compatibilidade.
+- Não afirmar que publicação, testes ou backup foram concluídos sem confirmação técnica.
+
+## Plano de execução
+1. Diagnóstico do repositório, código, Supabase/Edge Function (sem expor segredos) e fluxo atual.
+2. Backup antes de alterações; trabalhar na branch redesign, sem tocar em main até aprovação.
+3. Redesign Figma com versões desktop e mobile, componentes editáveis, estados e transições documentadas.
+4. Implementar no código existente, mantendo as integrações e usando bibliotecas apenas quando agregarem valor.
+5. Validar navegação, categorias, busca, fotos, carrinho, cupons, criação/acompanhamento/cancelamento de pedidos, WhatsApp, responsividade e acessibilidade.
+6. Revisar performance, console, erros e comportamento em telas pequenas.
+7. Só então preparar merge/publicação e comunicar exatamente o que foi testado.
+
+## Pendências
+- Confirmar imagens reais de cada produto no catálogo Supabase; conferir se URLs são válidas e correspondem ao produto.
+- Auditar o index.html atual e mapear todos os elementos, eventos e integrações antes de refatorar.
+- Verificar o estado atual da Edge Function store-api e políticas/RLS do Supabase antes de mexer em qualquer lógica.
+- Criar telas Figma editáveis para desktop e mobile.
+- Implementar e testar as alterações somente na branch de trabalho.
+- O backup do código é uma branch Git; isso não equivale a uma exportação integral do histórico de conversas do ChatGPT. Este documento guarda decisões e progresso técnico para continuidade.
+
+
+## Atualização — 2026-12-11 (animações)
+- Commit na branch `redesign/confeitaria-premium`: `c6a4634655e90385fc8f643ee08930283c2dc842`.
+- Hero agora tem ilustração SVG original de cupcake com flutuação e cobertura com oscilação sutil; pequenos brilhos orbitais.
+- Microinterações adicionadas a botões, categorias, cartões, controles de quantidade e destaque do carrinho.
+- GSAP 3.13.0 adicionado como aprimoramento progressivo; animações CSS continuam como fallback.
+- `prefers-reduced-motion` desativa animações para acessibilidade.
+- Checagens estáticas após commit: cupcakeSvg:true, cupcakeFloat:true, gsap:true, reducedMotion:true, categoryState:true, cartFeedback:true, supabaseCreate:true, coupon:true, whatsapp:true.
+- Essas alterações estão somente na branch de redesign, não publicadas na branch `main`/site público. Ainda falta teste real em navegador, celular e fluxo de compra; não fazer merge/publicação antes desses testes.
