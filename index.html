@@ -234,7 +234,8 @@ async function carregar(){
     $("chips").innerHTML=cats.map((c,i)=>{
       const e=produtos.find(p=>p.categoria==c).emoji;
       return `<button class="chip" id="ch${i}" onclick="selecionar(${i})">${esc(e)} ${esc(c)}</button>`}).join("");
-    selecionar(0);\n    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" style="width:100%;height:100%;object-fit:cover">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
+    selecionar(0);
+    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" style="width:100%;height:100%;object-fit:cover">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
   }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
 }
 function abrirCardapio(buscar){
