@@ -61,3 +61,13 @@ Redesign completo da loja Confeitaria para desktop e mobile, com visual acolhedo
 - Criar telas Figma editáveis para desktop e mobile.
 - Implementar e testar as alterações somente na branch de trabalho.
 - O backup do código é uma branch Git; isso não equivale a uma exportação integral do histórico de conversas do ChatGPT. Este documento guarda decisões e progresso técnico para continuidade.
+
+
+## Atualização — 2026-12-11 (animações)
+- Commit na branch `redesign/confeitaria-premium`: `c6a4634655e90385fc8f643ee08930283c2dc842`.
+- Hero agora tem ilustração SVG original de cupcake com flutuação e cobertura com oscilação sutil; pequenos brilhos orbitais.
+- Microinterações adicionadas a botões, categorias, cartões, controles de quantidade e destaque do carrinho.
+- GSAP 3.13.0 adicionado como aprimoramento progressivo; animações CSS continuam como fallback.
+- `prefers-reduced-motion` desativa animações para acessibilidade.
+- Checagens estáticas após commit: cupcakeSvg:true, cupcakeFloat:true, gsap:true, reducedMotion:true, categoryState:true, cartFeedback:true, supabaseCreate:true, coupon:true, whatsapp:true.
+- Essas alterações estão somente na branch de redesign, não publicadas na branch `main`/site público. Ainda falta teste real em navegador, celular e fluxo de compra; não fazer merge/publicação antes desses testes.
