@@ -32,6 +32,9 @@
   function mostrar(id){
     TELAS.forEach(t=>{$(t).hidden=t!==id});
     $("bSair").hidden=id==="telaLogin";
+    const painel=id==="telaPainel";
+    $("navAdm").hidden=!painel;$("bLoja").hidden=!painel;
+    document.body.classList.toggle("com-nav",painel);
   }
   function aviso(txt,ok){const a=$("aviso");a.textContent=txt||"";a.hidden=!txt;a.classList.toggle("ok",!!ok)}
   let tToast;
@@ -143,6 +146,7 @@
     await sb.auth.signOut();
     pedidos=[];conhecidos=null;$("listaPedidos").innerHTML="";
     $("aoVivo").hidden=true;
+    if(window.DIGADM.aoSair)window.DIGADM.aoSair();
     mostrar("telaLogin");
   });
   sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")mostrar("telaLogin")});
@@ -150,6 +154,7 @@
   /* ---------- painel ---------- */
   function abrirPainel(){
     mostrar("telaPainel");
+    if(window.DIGADM.aoAbrir)window.DIGADM.aoAbrir();
     carregarPedidos();
     carregarConfig();
     if(!canal){
@@ -175,6 +180,7 @@
     conhecidos=new Set(data.map(p=>p.numero));
     pedidos=data;
     desenhar();
+    if(window.DIGADM.aoMudarPedidos)window.DIGADM.aoMudarPedidos(pedidos);
   }
 
   function contar(){
@@ -182,6 +188,7 @@
     const nn=n("novos"),na=n("andamento");
     $("nNovos").textContent=nn;$("nNovos").dataset.zero=String(nn===0);
     $("nAndamento").textContent=na;$("nAndamento").dataset.zero=String(na===0);
+    $("navNovos").textContent=nn;$("navNovos").hidden=nn===0;
     document.title=(nn?"("+nn+") ":"")+"DIG · Painel";
   }
 
@@ -217,7 +224,6 @@
   let recemChegados=new Set();
   function desenhar(){
     contar();
-    if(aba==="config")return;
     const lista=pedidos.filter(p=>GRUPOS[aba].includes(p.status));
     const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",finalizados:"Nenhum pedido finalizado ainda."}[aba];
     $("listaPedidos").innerHTML=lista.length?lista.map(p=>cartao(p,recemChegados.has(p.numero))).join(""):`<p class="vazio">${vazio}</p>`;
@@ -228,8 +234,6 @@
     const b=e.target.closest("[data-aba]");if(!b)return;
     aba=b.dataset.aba;
     document.querySelectorAll(".abas-adm button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",String(x===b))});
-    $("abaConfig").hidden=aba!=="config";
-    $("listaPedidos").hidden=aba==="config";
     desenhar();
   });
 
@@ -290,6 +294,20 @@
   /* Atualiza ao voltar para o app e a cada minuto (reserva caso o tempo real caia). */
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!$("telaPainel").hidden)carregarPedidos()});
   setInterval(()=>{if(document.visibilityState==="visible"&&!$("telaPainel").hidden)carregarPedidos()},60000);
+
+  /* Mostrar/ocultar senha (o ADM confere o que digitou) */
+  document.addEventListener("click",e=>{
+    const b=e.target.closest("[data-olho]");if(!b)return;
+    const inp=$(b.dataset.olho);const ver=inp.type==="password";
+    inp.type=ver?"text":"password";
+    b.setAttribute("aria-pressed",String(ver));b.setAttribute("aria-label",ver?"Ocultar senha":"Mostrar senha");
+    inp.focus({preventScroll:true});
+  });
+  /* Ao enviar, a senha volta a ficar oculta */
+  document.addEventListener("submit",()=>{document.querySelectorAll("[data-olho]").forEach(b=>{$(b.dataset.olho).type="password";b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Mostrar senha")})},true);
+
+  /* Peças compartilhadas com gestao.js */
+  window.DIGADM=Object.assign(window.DIGADM||{},{sb,$,esc,R,toast,aviso,msgErro,ocupado,irPedidos:()=>{}});
 
   fluxo();
 })();

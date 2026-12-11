@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src https://zppiskgkkjsrmsyopynq.supabase.co wss://zppiskgkkjsrmsyopynq.supabase.co; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; frame-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src https://zppiskgkkjsrmsyopynq.supabase.co wss://zppiskgkkjsrmsyopynq.supabase.co; manifest-src 'self'">
 <title>DIG · Painel</title>
 <meta name="theme-color" content="#2b1613">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -24,6 +24,7 @@
 <header class="adm-topo">
   <div class="logo"><h1>DIG</h1><small>PAINEL DO ADM</small></div>
   <span class="ao-vivo" id="aoVivo" hidden><i></i>ao vivo</span>
+  <button class="icone" id="bLoja" type="button" aria-label="Configurações da loja" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <button class="icone" id="bSair" type="button" aria-label="Sair" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10"/></svg></button>
 </header>
 
@@ -35,7 +36,7 @@
     <p class="caixa-titulo">Entrar</p>
     <form id="formLogin" autocomplete="on">
       <label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required>
-      <label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required>
+      <label for="senha">Senha</label><div class="campo-senha"><input id="senha" type="password" autocomplete="current-password" required><button class="olho" type="button" data-olho="senha" aria-label="Mostrar senha" aria-pressed="false"></button></div>
       <button class="btn" type="submit">Entrar</button>
     </form>
   </section>
@@ -74,44 +75,144 @@
     <p class="caixa-titulo">Crie sua senha</p>
     <p class="aviso">Por segurança, troque a senha inicial. Use pelo menos 12 caracteres.</p>
     <form id="formSenha">
-      <label for="novaSenha">Nova senha</label><input id="novaSenha" type="password" autocomplete="new-password" minlength="12" required>
-      <label for="novaSenha2">Repita a nova senha</label><input id="novaSenha2" type="password" autocomplete="new-password" minlength="12" required>
+      <label for="novaSenha">Nova senha</label><div class="campo-senha"><input id="novaSenha" type="password" autocomplete="new-password" minlength="12" required><button class="olho" type="button" data-olho="novaSenha" aria-label="Mostrar senha" aria-pressed="false"></button></div>
+      <label for="novaSenha2">Repita a nova senha</label><div class="campo-senha"><input id="novaSenha2" type="password" autocomplete="new-password" minlength="12" required><button class="olho" type="button" data-olho="novaSenha2" aria-label="Mostrar senha" aria-pressed="false"></button></div>
       <button class="btn" type="submit">Salvar senha</button>
     </form>
   </section>
 
   <!-- 5) Painel -->
   <section class="tela" id="telaPainel" hidden>
-    <nav class="abas-adm" role="tablist">
-      <button type="button" role="tab" data-aba="novos" class="on">Novos <b id="nNovos">0</b></button>
-      <button type="button" role="tab" data-aba="andamento">Em andamento <b id="nAndamento">0</b></button>
-      <button type="button" role="tab" data-aba="finalizados">Finalizados</button>
-      <button type="button" role="tab" data-aba="config">Loja</button>
-    </nav>
-    <div id="listaPedidos" class="lista-pedidos"></div>
 
-    <div id="abaConfig" class="caixa" hidden>
-      <p class="caixa-titulo">Como a loja funciona</p>
-      <form id="formConfig">
-        <label for="cfgModo">Aprovação e pagamento</label>
-        <select id="cfgModo">
-          <option value="manual">Aprovo manualmente (cliente paga antes, ex.: Pix pelo WhatsApp)</option>
-          <option value="pagar_na_entrega">Aprovo e o cliente paga na entrega</option>
-          <option value="pix_automatico" disabled>Pix na hora + aprovação automática (em breve)</option>
-        </select>
-        <label for="cfgPrazo">Prazo de entrega mostrado ao cliente</label>
-        <textarea id="cfgPrazo" maxlength="200" rows="3" required></textarea>
-        <label class="opcao"><input type="checkbox" id="cfgData"><span>Permitir que o cliente escolha uma data específica</span></label>
-        <button class="btn" type="submit">Salvar</button>
-        <p class="aviso" id="cfgMsg" role="status"></p>
-      </form>
-    </div>
+    <!-- Resumo (dashboard) -->
+    <section class="vista" id="vResumo" data-vista="resumo">
+      <div class="vista-topo">
+        <h2>Resumo</h2>
+        <div class="mes-sel" role="group" aria-label="Mês">
+          <button type="button" class="icone-s" data-mes="-1" aria-label="Mês anterior">‹</button>
+          <b id="mesNome">—</b>
+          <button type="button" class="icone-s" data-mes="1" aria-label="Próximo mês">›</button>
+        </div>
+      </div>
+      <button type="button" class="aguardando-call" id="callAguardando" data-ir="pedidos" hidden></button>
+      <article class="hero-num anima">
+        <p class="rot-claro" id="hFatRot">Faturamento do mês</p>
+        <p class="numero-grande" id="hFat" data-valor="0">R$ 0,00</p>
+        <p class="delta" id="hFatDelta"></p>
+        <p class="hero-rodape" id="hFatInfo"></p>
+      </article>
+      <div class="tiles">
+        <article class="tile anima"><p class="rot">Lucro do mês</p><p class="num" id="tLucro">—</p><p class="sub" id="tLucroSub"></p></article>
+        <article class="tile anima"><p class="rot">Custo dos doces</p><p class="num" id="tCusto">—</p><p class="sub" id="tCustoSub"></p></article>
+        <article class="tile anima"><p class="rot">Despesas do mês</p><p class="num" id="tDesp">—</p><p class="sub"><button type="button" class="link" data-ir="custos" data-sub="despesas">Lançar despesa</button></p></article>
+        <article class="tile anima"><p class="rot">Pedidos</p><p class="num" id="tPed">—</p><p class="sub" id="tPedSub"></p></article>
+      </div>
+      <p class="dica" id="dicaReceita" hidden>💡 Os doces ainda estão sem receita cadastrada, então o custo aparece como R$ 0. Cadastre em <button type="button" class="link" data-ir="custos">Custos</button> e depois na receita de cada doce em <button type="button" class="link" data-ir="cardapio">Cardápio</button>.</p>
+      <article class="caixa anima ano-card">
+        <div class="ano-linha"><div><p class="rot">Faturamento no ano</p><p class="num-m" id="aFat">—</p><p class="delta" id="aFatDelta"></p></div>
+        <div><p class="rot">Lucro no ano</p><p class="num-m" id="aLucro">—</p><p class="sub" id="aLucroSub"></p></div></div>
+      </article>
+      <article class="caixa anima">
+        <div class="cab-graf"><p class="caixa-titulo">Faturamento por mês</p><button type="button" class="link" id="bTabela" aria-pressed="false">Ver tabela</button></div>
+        <div class="grafico" id="grafico" role="img" aria-label="Faturamento dos últimos 12 meses"></div>
+        <div id="tabelaGraf" hidden></div>
+      </article>
+      <article class="caixa anima">
+        <p class="caixa-titulo">Mais vendidos no mês</p>
+        <ol class="top-lista" id="topLista"></ol>
+      </article>
+    </section>
+
+    <!-- Pedidos -->
+    <section class="vista" id="vPedidos" data-vista="pedidos" hidden>
+      <nav class="abas-adm" role="tablist">
+        <button type="button" role="tab" data-aba="novos" class="on">Novos <b id="nNovos">0</b></button>
+        <button type="button" role="tab" data-aba="andamento">Em andamento <b id="nAndamento">0</b></button>
+        <button type="button" role="tab" data-aba="finalizados">Finalizados</button>
+      </nav>
+      <div id="listaPedidos" class="lista-pedidos"></div>
+    </section>
+
+    <!-- Cardápio -->
+    <section class="vista" id="vCardapio" data-vista="cardapio" hidden>
+      <div class="vista-topo"><h2>Cardápio</h2><button class="btn btn-p" type="button" id="bNovoProduto">+ Novo doce</button></div>
+      <div class="grade-adm" id="listaProdutos"></div>
+    </section>
+
+    <!-- Custos -->
+    <section class="vista" id="vCustos" data-vista="custos" hidden>
+      <div class="vista-topo"><h2>Custos</h2></div>
+      <nav class="abas-adm" role="tablist" id="abasCustos">
+        <button type="button" role="tab" data-sub="ingredientes" class="on">Ingredientes</button>
+        <button type="button" role="tab" data-sub="despesas">Despesas do mês</button>
+      </nav>
+      <div id="subIngredientes">
+        <p class="dica">Cadastre o que você compra e quanto pagou. Ex.: <b>Farinha</b>, paguei <b>R$ 7,00</b> em <b>1 kg</b>. Depois, na receita de cada doce, diga quanto usa (ex.: 200 g) e o painel calcula o custo sozinho: 200 g de farinha = R$ 1,40.</p>
+        <button class="btn btn-p" type="button" id="bNovoIngrediente">+ Ingrediente</button>
+        <div class="lista-simples" id="listaIngredientes"></div>
+      </div>
+      <div id="subDespesas" hidden>
+        <div class="vista-topo">
+          <div class="mes-sel" role="group" aria-label="Mês das despesas">
+            <button type="button" class="icone-s" data-mesd="-1" aria-label="Mês anterior">‹</button>
+            <b id="mesDespNome">—</b>
+            <button type="button" class="icone-s" data-mesd="1" aria-label="Próximo mês">›</button>
+          </div>
+          <button class="btn btn-p" type="button" id="bNovaDespesa">+ Despesa</button>
+        </div>
+        <p class="dica">Gastos que não entram na receita: gás, energia, embalagens, entrega, divulgação…</p>
+        <div class="total-desp" id="totalDesp"></div>
+        <div class="lista-simples" id="listaDespesas"></div>
+      </div>
+    </section>
+
+    <!-- Cupons -->
+    <section class="vista" id="vCupons" data-vista="cupons" hidden>
+      <div class="vista-topo"><h2>Cupons</h2><button class="btn btn-p" type="button" id="bNovoCupom">+ Novo cupom</button></div>
+      <div class="grade-adm" id="listaCupons"></div>
+    </section>
+
+    <!-- Loja -->
+    <section class="vista" id="vLoja" data-vista="loja" hidden>
+      <div class="vista-topo"><h2>Loja</h2></div>
+      <div id="abaConfig" class="caixa">
+        <p class="caixa-titulo">Como a loja funciona</p>
+        <form id="formConfig">
+          <label for="cfgModo">Aprovação e pagamento</label>
+          <select id="cfgModo">
+            <option value="manual">Aprovo manualmente (cliente paga antes, ex.: Pix pelo WhatsApp)</option>
+            <option value="pagar_na_entrega">Aprovo e o cliente paga na entrega</option>
+            <option value="pix_automatico" disabled>Pix na hora + aprovação automática (em breve)</option>
+          </select>
+          <label for="cfgPrazo">Prazo de entrega mostrado ao cliente</label>
+          <textarea id="cfgPrazo" maxlength="200" rows="3" required></textarea>
+          <label class="opcao"><input type="checkbox" id="cfgData"><span>Permitir que o cliente escolha uma data específica</span></label>
+          <button class="btn" type="submit">Salvar</button>
+          <p class="aviso" id="cfgMsg" role="status"></p>
+        </form>
+      </div>
+    </section>
   </section>
 </main>
+
+
+<nav class="nav-adm" id="navAdm" aria-label="Seções do painel" hidden>
+  <button type="button" data-ir="resumo" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumo</span></button>
+  <button type="button" data-ir="pedidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg><span>Pedidos</span><b id="navNovos" hidden>0</b></button>
+  <button type="button" data-ir="cardapio"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h14l-1.5 9h-11zM8 11a4 4 0 0 1 8 0M12 4v3"/></svg><span>Cardápio</span></button>
+  <button type="button" data-ir="custos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M17 7H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/></svg><span>Custos</span></button>
+  <button type="button" data-ir="cupons"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 0 0 4v0a2 2 0 0 1 0 4v3h18v-3a2 2 0 0 1 0-4 2 2 0 0 1 0-4V5H3zM9 9l6 6M9.5 15h0M14.5 9h0"/></svg><span>Cupons</span></button>
+</nav>
+
+<dialog class="folha" id="folha" aria-labelledby="folhaTitulo">
+  <form method="dialog" class="folha-topo"><h3 id="folhaTitulo"></h3><button class="icone-s" value="fechar" aria-label="Fechar">✕</button></form>
+  <div class="folha-corpo" id="folhaCorpo"></div>
+</dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/vendor/supabase.js"></script>
 <script src="adm.js"></script>
+<script src="gestao.js"></script>
 </body>
 </html>

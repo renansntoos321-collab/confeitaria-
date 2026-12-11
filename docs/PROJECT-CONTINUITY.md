@@ -106,3 +106,11 @@ Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o nú
 - `store-api` v5: aceita `p_cliente`, `p_para_quando` nulo; limite de criação 20/h por IP.
 - Migração versionada em `supabase/migrations/20261211_painel_adm.sql`.
 - Pendente: cadastro público do Supabase Auth ainda precisa ser desligado no painel do Supabase (Allow new users to sign up); Pix automático (Mercado Pago); WhatsApp Cloud API.
+
+## Painel de gestão (dez/2026)
+- Painel ADM (`adm-dig/`) ganhou menu inferior: Resumo (dashboard), Pedidos, Cardápio, Custos, Cupons; Loja na engrenagem do topo.
+- `gestao.js`: dashboard via RPC `admin_dashboard(ano, mes)` (faturamento/lucro do mês, mês anterior, ano vs mesmo período do ano anterior, 12 meses, mais vendidos); cardápio com receita e custo por unidade (`admin_custos_produtos`), fotos no Storage (bucket público `produtos`, upload só ADM); ingredientes (preço da embalagem), despesas do mês e cupons via RLS (`eh_admin`).
+- Custo do pedido é congelado na aprovação (gatilho `pedidos_congelar_custo`); `pedidos.itens_json` guarda `[{id,qtd}]`.
+- Faturamento conta pedidos Aprovado/Em preparo/Saiu para entrega/Entregue. Lucro = faturamento − custo dos doces − despesas.
+- Mostrar/ocultar senha no login. Site público: aviso de privacidade (sem cookies de rastreamento) + `privacidade.html`.
+- Migração: `supabase/migrations/20261212_painel_gestao.sql`. Lição: funções recriadas precisam de `grant execute ... to service_role` de novo; testar como `service_role`, não como `postgres`.
