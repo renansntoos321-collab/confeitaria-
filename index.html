@@ -266,6 +266,56 @@ footer{padding:30px 16px;font-size:11px}
  .acao .btn{font-size:8px}
 }
 
+
+
+/* Polimento visual: microinterações leves e acessíveis */
+:root{--sombra-card:0 12px 30px rgba(103,66,60,.08);--rosa-hover:#b8757d}
+.btn,button.btn,.categoria,.chip,.step button,nav.abas a,.destaque,.card,.foto,.mini-foto{
+  -webkit-tap-highlight-color:transparent;
+}
+.btn{
+  position:relative;isolation:isolate;overflow:hidden;
+  box-shadow:0 5px 13px rgba(157,98,107,.16);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,background-color .22s ease,filter .22s ease;
+}
+.btn:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.24) 48%,transparent 76%);
+  transform:translateX(-130%);transition:transform .65s ease;
+}
+.btn:hover{transform:translateY(-2px);background:var(--rosa-hover);box-shadow:0 9px 20px rgba(157,98,107,.24)}
+.btn:hover:before{transform:translateX(130%)}
+.btn:active{transform:translateY(1px) scale(.975);box-shadow:0 2px 6px rgba(157,98,107,.16)}
+.btn.claro:hover{background:#fff7f4;color:var(--rosa2);border-color:#d9b7b1}
+button:not(.btn),a{transition:color .2s ease,background-color .2s ease,transform .2s ease}
+.categoria:hover{color:var(--rosa2);transform:translateY(-2px)}
+.categoria:hover b{transform:scale(1.1);color:var(--rosa)}
+.categoria b{transition:transform .25s ease,color .25s ease}
+.destaque,.card{transition:transform .28s cubic-bezier(.2,.8,.2,1),box-shadow .28s ease,border-color .28s ease}
+.destaque:hover,.card:hover{transform:translateY(-4px);box-shadow:var(--sombra-card);border-color:#d8b6b0}
+.foto{position:relative;isolation:isolate}
+.foto img,.mini-foto img{transition:transform .55s cubic-bezier(.2,.8,.2,1),filter .35s ease}
+.card:hover .foto img,.destaque:hover .mini-foto img{transform:scale(1.055);filter:saturate(1.04)}
+.foto img{display:block}
+.step{transition:box-shadow .2s ease,background-color .2s ease}
+.step:focus-within{box-shadow:0 0 0 3px rgba(201,135,139,.2)}
+.step button{transition:transform .18s ease,background-color .18s ease}
+.step button:hover{background:#fff0ed;transform:scale(1.08)}
+.step button:active{transform:scale(.92)}
+.chip{transition:background-color .22s ease,color .22s ease,transform .22s ease,box-shadow .22s ease}
+input,select{transition:border-color .2s ease,box-shadow .2s ease}
+input:focus,select:focus{outline:none;border-color:var(--rosa);box-shadow:0 0 0 3px rgba(201,135,139,.14)}
+#badge{box-shadow:0 2px 8px rgba(157,98,107,.2)}
+#badge.pulo{animation:pulo .42s cubic-bezier(.2,.8,.2,1)}
+.card:nth-child(3n+1){animation-delay:.04s}
+.card:nth-child(3n+2){animation-delay:.09s}
+.card:nth-child(3n){animation-delay:.14s}
+@media(hover:none){.card:hover,.destaque:hover{transform:none;box-shadow:0 5px 16px rgba(80,50,40,.05)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+
 </style>
 </head>
 <body>
@@ -403,7 +453,7 @@ function fecharCardapio(){
   $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
 }
 function foto(p){
-  return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">`:esc(p.emoji);
+  return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<span class="foto-sem-imagem" role="img" aria-label="${esc(p.nome)}">${esc(p.emoji||"🍰")}</span>`;
 }
 function mostrar(lista){
   $("grade").innerHTML=lista.length?lista.map((p,i)=>
