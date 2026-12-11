@@ -70,6 +70,7 @@ async function carregar(tentativa=0){
       return `<button class="chip" id="ch${i}" type="button" aria-pressed="false" data-sel="${i}">${esc(c)}</button>`}).join("");
     if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
     selecionar(0);
+    montarVitrine();
     const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:'<span class="foto-sem-imagem" aria-hidden="true"></span>'}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
   }catch(e){console.error(e);grade.innerHTML='<p class="aviso">Erro ao exibir o cardápio. Recarregue a página.</p>';}
 }
@@ -83,6 +84,24 @@ function abrirCardapio(buscar){
 }
 function fecharCardapio(){
   $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
+}
+/* Vitrine do topo: mostra as fotos dos produtos do cardápio, trocando com giro 3D.
+   Usa as fotos que já existem; quando o dono subir as próprias, elas aparecem aqui. */
+let tVitrine;
+function montarVitrine(){
+  const v=$("heroVitrine");if(!v)return;
+  clearInterval(tVitrine);
+  const fotos=produtos.filter(p=>p.imagem&&p.imagem.startsWith("https://")).slice(0,6);
+  v.innerHTML=fotos.map((p,i)=>`<figure class="slide${i===0?" ativa":""}"><img src="${esc(p.imagem)}" alt="${esc(p.nome)}" decoding="async"><figcaption><b>${esc(p.nome)}</b><span>${R(p.preco)}</span></figcaption></figure>`).join("");
+  if(fotos.length<2)return;
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const slides=[...v.children];let at=0;
+  tVitrine=setInterval(()=>{
+    const atual=slides[at];atual.classList.remove("ativa");atual.classList.add("saindo");
+    at=(at+1)%slides.length;
+    slides[at].classList.remove("saindo");slides[at].classList.add("ativa");
+    setTimeout(()=>atual.classList.remove("saindo"),950);
+  },3600);
 }
 function foto(p){
   return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<span class="foto-sem-imagem" role="img" aria-label="${esc(p.nome)}"></span>`;
