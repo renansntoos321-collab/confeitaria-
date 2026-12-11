@@ -216,7 +216,7 @@ const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
 const WHATS=""; // Configure com DDI 55 + DDD + número, somente dígitos.
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
-let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval;
+let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -407,11 +407,9 @@ function guardar(numero,token){
 }
 function novoToken(){
   const bytes=crypto.getRandomValues(new Uint8Array(32));
-  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
-}
-
-async function enviar(){
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")async function enviar(){
   const erro=$("erro");erro.textContent="";
+  if(enviando)return;
   const {linhas}=calc();
   if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
   if(!/^55\\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
@@ -421,6 +419,10 @@ async function enviar(){
   atualizarAgenda();
   if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
   if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
+  enviando=true;
+  const botao=$("btnEnviar");
+  botao.disabled=true;botao.textContent="Enviando...";
+  const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
   const numero=novoNumero();
   const token=novoToken();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
@@ -433,10 +435,10 @@ async function enviar(){
     });
     if(!r.ok)throw 0;
     res=(await r.json())[0];
-  }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();return}
+  }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();liberarEnvio();return}
   if(!res||res.r_mensagem!=="ok"){
     erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
-    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();return;
+    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();liberarEnvio();return;
   }
   guardar(numero,token);
   const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
@@ -448,9 +450,11 @@ async function enviar(){
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   $("meus").scrollIntoView();
+  liberarEnvio();
 }
 
 /* ---------- Meus pedidos ---------- */
+ ---------- */
 async function consultar(numero,token){
   if(!/^[0-9a-f]{64}$/.test(token||""))return null;
   try{
