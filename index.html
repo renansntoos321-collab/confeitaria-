@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#2b1613">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=20261211c">
+<link rel="stylesheet" href="css/site.css?v=20261211d">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="currentColor"/></symbol></svg>
@@ -139,8 +139,10 @@
         <div class="totalbox">
           <div class="lin"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
           <div class="lin" id="linDesc" style="display:none"><span id="tCupomNome"></span><span id="tDesc"></span></div>
+          <div class="lin" id="linFrete" hidden><span id="tFreteRot">Entrega</span><span id="tFrete"></span></div>
           <div class="grande"><span>TOTAL</span><b id="tTotal">R$ 0,00</b></div>
         </div>
+        <p class="frete-dica" id="freteDica" role="status" hidden></p>
         <p class="modo-texto" id="modoTexto">A loja confirma seu pedido e combina o pagamento com você pelo WhatsApp.</p>
         <div id="captcha" class="captcha"></div>
         <p class="aviso" id="erro" role="alert" style="color:#b3261e"></p>
@@ -185,7 +187,7 @@
 
 <script src="js/vendor/gsap.min.js"></script>
 <script src="js/vendor/ScrollTrigger.min.js"></script>
-<script src="js/app.js?v=20261211c"></script>
-<script src="js/animacoes.js?v=20261211c"></script>
+<script src="js/app.js?v=20261211d"></script>
+<script src="js/animacoes.js?v=20261211d"></script>
 </body>
 </html>

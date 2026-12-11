@@ -25,7 +25,7 @@
     "Em preparo":[["Saiu para entrega","Saiu para entrega",""],["Cancelado","Cancelar","claro perigo"]],
     "Saiu para entrega":[["Entregue","Marcar como entregue",""]],
   };
-  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp";
+  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km";
 
   let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
 
@@ -218,7 +218,7 @@
         ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>
       ${end?`<div class="pc-bloco"><span class="rot">Entrega</span>${esc(end)}<br><a href="${mapa}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a></div>`:""}
       <div class="pc-itens">${esc(String(p.itens||"").split("; ").join("\n"))}</div>
-      <div class="pc-total"><span>${esc(p.pagamento||"")}${p.cupom?` · cupom ${esc(p.cupom)} (−${R(p.desconto)})`:""}</span><b>${R(p.total)}</b></div>
+      <div class="pc-total"><span>${esc(p.pagamento||"")}${p.cupom?` · cupom ${esc(p.cupom)} (−${R(p.desconto)})`:""}${p.entrega_km!==null&&p.entrega_km!==undefined?` · entrega ${Number(p.taxa_entrega)>0?R(p.taxa_entrega):"grátis"} (${Number(p.entrega_km).toLocaleString("pt-BR",{maximumFractionDigits:1})} km)`:""}</span><b>${R(p.total)}</b></div>
       ${botoes?`<div class="pc-acoes">${botoes}</div>`:""}
     </article>`;
   }
@@ -309,7 +309,7 @@
   document.addEventListener("submit",()=>{document.querySelectorAll("[data-olho]").forEach(b=>{$(b.dataset.olho).type="password";b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Mostrar senha")})},true);
 
   /* Peças compartilhadas com gestao.js */
-  window.DIGADM=Object.assign(window.DIGADM||{},{sb,$,esc,R,toast,aviso,msgErro,ocupado,irPedidos:()=>{}});
+  window.DIGADM=Object.assign(window.DIGADM||{},{SB_URL,SB_KEY,sb,$,esc,R,toast,aviso,msgErro,ocupado,irPedidos:()=>{}});
 
   fluxo();
 })();

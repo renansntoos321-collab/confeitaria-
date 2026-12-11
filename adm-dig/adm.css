@@ -226,3 +226,10 @@ body.folha-aberta .nav-adm{display:none}
 body.com-nav .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 
 .abas-adm b.neutro,.abas-adm b.neutro[data-zero]{background:var(--borda);color:var(--cinza)}
+
+/* Entrega e frete */
+#abaEntrega{margin-top:16px}
+.dupla{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dupla label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.simular{margin-top:22px;padding-top:18px;border-top:1px dashed var(--linha,#e6d6cc)}
+#feExemplo{min-height:1em}

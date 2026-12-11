@@ -369,3 +369,9 @@ nav.abas a.on svg{transform:translateY(-1px)}
 @media(min-width:900px){.aviso-cookies{bottom:24px}}
 @keyframes cookieSobe{from{opacity:0;transform:translate(-50%,24px)}}
 @media (prefers-reduced-motion: reduce){.aviso-cookies{animation:none}}
+
+/* Taxa de entrega */
+#tFrete.gratis{color:#a8e6ad;font-weight:700}
+.frete-dica{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:var(--ouro-claro);color:var(--choc2);font:600 13.5px/1.45 var(--sans);text-align:center}
+.frete-dica.bom{background:#e4f3e6;color:var(--ok)}
+.frete-dica.ruim{background:#fde7e5;color:var(--erro)}

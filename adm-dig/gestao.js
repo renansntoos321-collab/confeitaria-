@@ -34,6 +34,7 @@
     else if(v==="cardapio")carregarCardapio();
     else if(v==="custos"){carregarIngredientes();carregarDespesas()}
     else if(v==="cupons")carregarCupons();
+    else if(v==="loja")carregarEntrega();
   }
   document.addEventListener("click",e=>{
     const b=e.target.closest("[data-ir]");if(!b||!$("telaPainel")||$("telaPainel").hidden)return;
@@ -588,6 +589,83 @@
       });
     });
   }
+
+  /* ---------- Loja: entrega e frete ---------- */
+  const fmtNum=v=>v===null||v===undefined||v===""?"":String(v).replace(".",",");
+  const cepFmt=v=>{const d=String(v||"").replace(/\D/g,"").slice(0,8);return d.length>5?d.slice(0,5)+"-"+d.slice(5):d};
+  ["feCep","fsCep"].forEach(id=>$(id).addEventListener("input",e=>{e.target.value=cepFmt(e.target.value)}));
+  function msgEnt(el,txt,ok){el.textContent=txt;el.style.color=ok===undefined?"":ok?"var(--ok)":"var(--erro)"}
+  function exemploFrete(){
+    const km=qtdNum($("feKm").value),v=dinheiro($("feValor").value),raio=qtdNum($("feRaio").value),g=$("feGratis").value.trim()?dinheiro($("feGratis").value):null;
+    if(!(km>0&&v>=0&&raio>0)){$("feExemplo").textContent="";return}
+    const ex=[];
+    for(let d=km;d<=raio+1e-9&&ex.length<5;d+=km)ex.push(`até ${N(d,d%1?1:0)} km: ${R(Math.ceil(d/km-1e-9)*v)}`);
+    $("feExemplo").textContent=ex.join(" · ")+(raio%km>1e-9?` · até ${N(raio,raio%1?1:0)} km: ${R(Math.ceil(raio/km)*v)}`:"")+
+      (g!==null&&g>=0?` · pedidos a partir de ${R(g)}: grátis`:"");
+  }
+  ["feKm","feValor","feRaio","feGratis"].forEach(id=>$(id).addEventListener("input",exemploFrete));
+  async function carregarEntrega(){
+    const {data,error}=await sb.rpc("admin_ler_entrega");
+    if(error)return msgEnt($("feMsg"),msgErro(error),false);
+    const e=data||{};
+    $("feAtivo").checked=!!e.ativo;$("feEnd").value=e.endereco||"";$("feCep").value=cepFmt(e.cep);
+    $("feKm").value=fmtNum(e.km_faixa);$("feValor").value=fmtNum(e.valor_faixa);
+    $("feRaio").value=fmtNum(e.raio_km);$("feGratis").value=fmtNum(e.gratis_a_partir);
+    msgEnt($("feMsg"),e.ativo?"Taxa de entrega ligada no site.":"Taxa de entrega desligada: o site não cobra entrega.");
+    exemploFrete();
+  }
+  async function cotar(cep,numero,rua){
+    const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),20000);
+    try{
+      const r=await fetch(A.SB_URL+"/functions/v1/store-api",{method:"POST",signal:ctrl.signal,cache:"no-store",credentials:"omit",
+        headers:{apikey:A.SB_KEY,Authorization:"Bearer "+A.SB_KEY,"Content-Type":"application/json"},
+        body:JSON.stringify({action:"calcular_frete",payload:{p_cep:cep,p_numero:numero,...(rua?{p_rua:rua}:{})}})});
+      const j=await r.json().catch(()=>({}));
+      if(!r.ok)return {erro:j.error||"Não foi possível calcular agora."};
+      return j;
+    }catch(_){return {erro:"Sem resposta do cálculo. Tente de novo."}}
+    finally{clearTimeout(t)}
+  }
+  $("formEntrega").addEventListener("submit",async e=>{
+    e.preventDefault();const f=e.target,m=$("feMsg");
+    const d={p_ativo:$("feAtivo").checked,p_endereco:$("feEnd").value.trim(),p_cep:$("feCep").value.replace(/\D/g,""),
+      p_km_faixa:qtdNum($("feKm").value),p_valor_faixa:dinheiro($("feValor").value),p_raio_km:qtdNum($("feRaio").value),
+      p_gratis_a_partir:$("feGratis").value.trim()?dinheiro($("feGratis").value):null};
+    if(d.p_cep&&d.p_cep.length!==8)return msgEnt(m,"CEP da loja inválido.",false);
+    if(d.p_ativo&&(!d.p_endereco||!d.p_cep))return msgEnt(m,"Informe o endereço e o CEP da loja antes de ligar a taxa.",false);
+    if(!(d.p_km_faixa>0&&d.p_km_faixa<=50))return msgEnt(m,"\"A cada (km)\" deve ser entre 0,1 e 50.",false);
+    if(!(d.p_valor_faixa>=0&&d.p_valor_faixa<=500))return msgEnt(m,"Valor da faixa inválido.",false);
+    if(!(d.p_raio_km>0&&d.p_raio_km<=100))return msgEnt(m,"\"Entrega até\" deve ser entre 0,1 e 100 km.",false);
+    if(d.p_gratis_a_partir!==null&&!(d.p_gratis_a_partir>=0))return msgEnt(m,"Valor do frete grátis inválido.",false);
+    A.ocupado(f,true);msgEnt(m,"Salvando…");
+    const {error}=await sb.rpc("admin_salvar_entrega",d);
+    if(error){A.ocupado(f,false);return msgEnt(m,msgErro(error),false)}
+    if(d.p_ativo){
+      /* confere na hora se o cálculo funciona; se não, desliga para não travar os pedidos */
+      msgEnt(m,"Salvo. Testando o cálculo da rota…");
+      const t=await cotar(d.p_cep,"1","");
+      if(t.erro||!t.ativo){
+        await sb.rpc("admin_salvar_entrega",{...d,p_ativo:false});
+        $("feAtivo").checked=false;A.ocupado(f,false);
+        return msgEnt(m,"⚠️ O cálculo não funcionou ("+(t.erro||"desligado")+"). Deixei a taxa DESLIGADA para os pedidos continuarem entrando. Confira o endereço da loja e a chave do mapa (ORS_API_KEY).",false);
+      }
+    }
+    A.ocupado(f,false);
+    msgEnt(m,d.p_ativo?"✅ Taxa de entrega ligada. O site já calcula o frete.":"✅ Salvo. A taxa está desligada.",true);
+    toast("Entrega salva.");
+  });
+  $("formSimular").addEventListener("submit",async e=>{
+    e.preventDefault();const m=$("fsMsg");
+    const cep=$("fsCep").value.replace(/\D/g,""),numero=$("fsNum").value.trim(),rua=$("fsRua").value.trim();
+    if(cep.length!==8||!numero)return msgEnt(m,"Informe o CEP e o número.",false);
+    msgEnt(m,"Calculando…");A.ocupado(e.target,true);
+    const t=await cotar(cep,numero,rua);A.ocupado(e.target,false);
+    if(t.erro)return msgEnt(m,t.erro,false);
+    if(!t.ativo)return msgEnt(m,"A taxa está desligada. Ligue e salve acima para simular.",false);
+    const km=N(t.km,1)+" km";
+    if(t.fora)return msgEnt(m,`${km} — fora da área (até ${N(t.raio_km,1)} km).`,false);
+    msgEnt(m,`${km} de rota → ${R(t.taxa)}${t.gratis_a_partir!==null?` (grátis em pedidos a partir de ${R(t.gratis_a_partir)})`:""}.`,true);
+  });
 
   /* ---------- ganchos chamados pelo adm.js ---------- */
   let tPed;

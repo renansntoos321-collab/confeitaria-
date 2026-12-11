@@ -1,7 +1,7 @@
 const ORIGIN = "https://renansntoos321-collab.github.io";
 const HOSTNAME = "renansntoos321-collab.github.io";
 const MAX_BODY = 32 * 1024;
-const TIMEOUT_MS = 8_000;
+const TIMEOUT_MS = 15_000;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": ORIGIN,
@@ -16,6 +16,7 @@ const allowed = new Set([
   "consultar_pedido_seguro",
   "cancelar_pedido_seguro",
   "validar_cupom_seguro",
+  "calcular_frete",
 ]);
 
 const limits: Record<string, [number, number]> = {
@@ -23,6 +24,7 @@ const limits: Record<string, [number, number]> = {
   consultar_pedido_seguro: [30, 60],
   cancelar_pedido_seguro: [5, 3600],
   validar_cupom_seguro: [20, 60],
+  calcular_frete: [30, 600],
 };
 
 function reply(body: unknown, status = 200, extra: Record<string, string> = {}) {
@@ -98,6 +100,13 @@ function validPayload(action: string, payload: Record<string, unknown>): boolean
       && typeof payload.p_numero === "string" && /^P[A-HJ-NP-Z2-9]{10}$/.test(payload.p_numero)
       && typeof payload.p_token === "string" && /^[0-9a-f]{64}$/.test(payload.p_token);
   }
+  if (action === "calcular_frete") {
+    return keys.every(k => ["p_cep", "p_rua", "p_numero", "p_bairro"].includes(k))
+      && typeof payload.p_cep === "string" && /^[0-9]{8}$/.test(payload.p_cep)
+      && typeof payload.p_numero === "string" && payload.p_numero.trim().length >= 1 && payload.p_numero.length <= 8
+      && (payload.p_rua === undefined || (typeof payload.p_rua === "string" && payload.p_rua.length <= 60))
+      && (payload.p_bairro === undefined || (typeof payload.p_bairro === "string" && payload.p_bairro.length <= 80));
+  }
   if (action === "validar_cupom_seguro") {
     return keys.every(k => ["p_itens", "p_codigo"].includes(k))
       && typeof payload.p_codigo === "string" && payload.p_codigo.length >= 3 && payload.p_codigo.length <= 20
@@ -139,6 +148,125 @@ async function captchaValido(token: unknown, ip: string, signal: AbortSignal): P
     }));
   }
   return ok;
+}
+
+// ---------- Taxa de entrega ----------
+// Distância pela rota de carro (OpenRouteService). O endereço da loja fica no banco (private)
+// e a chave ORS_API_KEY nos segredos da função. Resultados ficam em cache por 30 dias.
+type FreteCtx = {
+  ativo: boolean; km_faixa: number; valor_faixa: number; raio_km: number; gratis_a_partir: number | null;
+  endereco: string | null; cep: string | null; lat: number | null; lon: number | null; km_cache: number | null;
+};
+class FreteErro extends Error {
+  constructor(msg: string, public status = 422) { super(msg); }
+}
+const CAMADAS_OK = new Set(["address", "street", "venue", "postalcode", "neighbourhood"]);
+
+async function sha256hex(t: string): Promise<string> {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function normalizar(t: string): string {
+  return t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+function haversineKm(a: [number, number], b: [number, number]): number {
+  const R = 6371, rad = Math.PI / 180;
+  const dLat = (b[1] - a[1]) * rad, dLon = (b[0] - a[0]) * rad;
+  const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[1] * rad) * Math.cos(b[1] * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+async function viaCep(cep: string, signal: AbortSignal): Promise<Record<string, string> | null> {
+  try {
+    const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`, { signal });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return d && !d.erro ? d : null;
+  } catch { return null; }
+}
+async function geocodificar(texto: string, chave: string, foco: [number, number] | null, signal: AbortSignal)
+  : Promise<[number, number] | null> {
+  const u = new URL("https://api.openrouteservice.org/geocode/search");
+  u.searchParams.set("text", texto);
+  u.searchParams.set("boundary.country", "BR");
+  u.searchParams.set("size", "1");
+  if (foco) {
+    u.searchParams.set("focus.point.lon", String(foco[0]));
+    u.searchParams.set("focus.point.lat", String(foco[1]));
+  }
+  const r = await fetch(u, { headers: { Authorization: chave, Accept: "application/json" }, signal });
+  if (!r.ok) {
+    console.warn("frete: geocode HTTP", r.status);
+    if (r.status === 401 || r.status === 403) throw new FreteErro("Cálculo de entrega indisponível no momento.", 503);
+    return null;
+  }
+  const d = await r.json();
+  const f = d?.features?.[0];
+  if (!f || !CAMADAS_OK.has(f.properties?.layer)) return null;
+  const c = f.geometry?.coordinates;
+  return Array.isArray(c) && c.length === 2 ? [Number(c[0]), Number(c[1])] : null;
+}
+async function rotaKm(de: [number, number], para: [number, number], chave: string, signal: AbortSignal)
+  : Promise<number | null> {
+  const r = await fetch("https://api.openrouteservice.org/v2/directions/driving-car", {
+    method: "POST",
+    headers: { Authorization: chave, "Content-Type": "application/json", Accept: "application/json" },
+    body: JSON.stringify({ coordinates: [de, para], radiuses: [1000, 1000] }),
+    signal,
+  });
+  if (!r.ok) { console.warn("frete: rota HTTP", r.status); return null; }
+  const d = await r.json();
+  const m = d?.routes?.[0]?.summary?.distance;
+  return typeof m === "number" ? m / 1000 : (m === undefined && d?.routes?.[0] ? 0 : null);
+}
+async function srv(supabaseUrl: string, headers: Record<string, string>, fn: string, body: unknown, signal: AbortSignal) {
+  const r = await fetch(`${supabaseUrl}/rest/v1/rpc/${fn}`, { method: "POST", headers, body: JSON.stringify(body), signal });
+  if (!r.ok) throw new FreteErro("Cálculo de entrega indisponível no momento.", 503);
+  const t = await r.text();
+  return t ? JSON.parse(t) : null;
+}
+/** Retorna o contexto do frete e a distância (km) até o endereço, ou ctx.ativo=false. */
+async function distanciaEntrega(
+  end: { cep: string; rua?: string; numero: string; bairro?: string },
+  supabaseUrl: string, headers: Record<string, string>, signal: AbortSignal,
+): Promise<{ ctx: FreteCtx; km: number | null }> {
+  const cep = end.cep.replace(/\D/g, "");
+  const chaveCache = await sha256hex([cep, normalizar(end.numero), normalizar(end.rua || "")].join("|"));
+  const ctx = await srv(supabaseUrl, headers, "srv_frete_contexto", { p_chave: chaveCache }, signal) as FreteCtx;
+  if (!ctx || !ctx.ativo) return { ctx: ctx || ({ ativo: false } as FreteCtx), km: null };
+  if (ctx.km_cache !== null && ctx.km_cache !== undefined) return { ctx, km: Number(ctx.km_cache) };
+  const chave = Deno.env.get("ORS_API_KEY");
+  if (!chave || !ctx.endereco || !ctx.cep) throw new FreteErro("Cálculo de entrega indisponível no momento.", 503);
+
+  let loja: [number, number] | null = ctx.lat !== null && ctx.lon !== null ? [Number(ctx.lon), Number(ctx.lat)] : null;
+  let lojaNova = false;
+  if (!loja) {
+    const vl = await viaCep(ctx.cep, signal);
+    const cidade = vl ? `${vl.localidade} - ${vl.uf}` : "";
+    loja = await geocodificar(`${ctx.endereco}, ${cidade}, ${ctx.cep}, Brasil`, chave, null, signal);
+    if (!loja) throw new FreteErro("Não encontrei o endereço da loja no mapa. Confira o endereço no painel.", 503);
+    lojaNova = true;
+  }
+
+  const v = await viaCep(cep, signal);
+  if (!v) throw new FreteErro("CEP não encontrado. Confira o CEP digitado.");
+  const rua = (end.rua || v.logradouro || "").trim();
+  const bairro = (v.bairro || (end.bairro || "").split(" - ")[0] || "").trim();
+  const texto = [rua && `${rua}, ${end.numero.trim()}`, bairro, `${v.localidade} - ${v.uf}`, cep, "Brasil"]
+    .filter(Boolean).join(", ");
+  let cliente = await geocodificar(texto, chave, loja, signal);
+  if (!cliente) cliente = await geocodificar(`${cep}, ${v.localidade} - ${v.uf}, Brasil`, chave, loja, signal);
+  if (!cliente) throw new FreteErro("Não consegui localizar esse endereço. Confira a rua, o número e o CEP.");
+
+  const reta = haversineKm(loja, cliente);
+  let km: number | null;
+  if (reta > Math.max(60, Number(ctx.raio_km) * 4)) km = reta; // muito longe: nem calcula rota
+  else km = await rotaKm(loja, cliente, chave, signal);
+  if (km === null) throw new FreteErro("Não consegui calcular a rota até esse endereço agora. Tente de novo.", 503);
+  km = Math.round(km * 100) / 100;
+  await srv(supabaseUrl, headers, "srv_frete_registrar", {
+    p_chave: chaveCache, p_km: km, p_lat: lojaNova ? loja[1] : null, p_lon: lojaNova ? loja[0] : null,
+  }, signal);
+  return { ctx, km };
 }
 
 Deno.serve(async (req: Request) => {
@@ -196,7 +324,8 @@ Deno.serve(async (req: Request) => {
         p_ip: ip,
         p_acao: action === "criar_pedido_seguro" ? "criar"
           : action === "consultar_pedido_seguro" ? "consultar"
-          : action === "cancelar_pedido_seguro" ? "cancelar" : "cupom",
+          : action === "cancelar_pedido_seguro" ? "cancelar"
+          : action === "calcular_frete" ? "frete" : "cupom",
         p_limite: limit,
         p_janela_seg: windowSeconds,
       }),
@@ -210,10 +339,49 @@ Deno.serve(async (req: Request) => {
       });
     }
 
+    if (action === "calcular_frete") {
+      const p = payload as Record<string, string>;
+      try {
+        const { ctx, km } = await distanciaEntrega(
+          { cep: p.p_cep, rua: p.p_rua, numero: p.p_numero, bairro: p.p_bairro }, supabaseUrl, headers, controller.signal);
+        if (!ctx.ativo) return reply({ ativo: false });
+        const raio = Number(ctx.raio_km);
+        const fora = km !== null && Math.round(km * 10) / 10 > raio;
+        const taxa = km === null || fora ? null
+          : Math.max(1, Math.ceil((Math.round(km * 10) / 10) / Number(ctx.km_faixa))) * Number(ctx.valor_faixa);
+        return reply({
+          ativo: true, km, fora, taxa, raio_km: raio,
+          km_faixa: Number(ctx.km_faixa), valor_faixa: Number(ctx.valor_faixa),
+          gratis_a_partir: ctx.gratis_a_partir === null ? null : Number(ctx.gratis_a_partir),
+        });
+      } catch (e) {
+        if (e instanceof FreteErro) return reply({ error: e.message }, e.status);
+        throw e;
+      }
+    }
+
     if (action === "criar_pedido_seguro") {
       const ok = await captchaValido((body as Record<string, unknown>).captcha, ip, controller.signal);
       if (ok === null) return reply({ error: "Serviço temporariamente indisponível." }, 503);
       if (!ok) return reply({ error: "Verificação anti-robô inválida." }, 403);
+      // A distância da entrega é calculada aqui, nunca aceita do navegador.
+      const cli = (payload as Record<string, unknown>).p_cliente as Record<string, string> | undefined;
+      if (cli) {
+        const cep = String(cli.cep || "").replace(/\D/g, "");
+        try {
+          if (!/^[0-9]{8}$/.test(cep) || !String(cli.numero || "").trim()) {
+            const ctx = await srv(supabaseUrl, headers, "srv_frete_contexto", { p_chave: "" }, controller.signal);
+            if (ctx && ctx.ativo) return reply({ error: "Informe o CEP e o número para calcular a entrega." }, 422);
+          } else {
+            const { ctx, km } = await distanciaEntrega(
+              { cep, rua: cli.rua, numero: String(cli.numero), bairro: cli.bairro }, supabaseUrl, headers, controller.signal);
+            if (ctx.ativo) (payload as Record<string, unknown>).p_frete_km = km;
+          }
+        } catch (e) {
+          if (e instanceof FreteErro) return reply({ error: e.message }, e.status);
+          throw e;
+        }
+      }
     }
 
     const result = await fetch(`${supabaseUrl}/rest/v1/rpc/${action}`, {

@@ -8,6 +8,8 @@ const ETAPAS=["Aguardando aprovação","Aprovado","Em preparo","Saiu para entreg
 const ETAPA_CURTA={"Aguardando aprovação":"Recebido","Aprovado":"Aprovado","Em preparo":"Em preparo","Saiu para entrega":"A caminho","Entregue":"Entregue"};
 const CANCELAVEIS=["Recebido","Aguardando aprovação","Aguardando pagamento"];
 let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
+/* Taxa de entrega: regras vêm da loja; a distância é calculada no servidor. */
+let freteCfg={ativo:false},frete={estado:"vazio"},tFrete,freteSeq=0;
 const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -16,7 +18,7 @@ const rpc=(f,body,extra)=>{
   const serialized=JSON.stringify({action:f,payload:body,...(extra||{})});
   if(serialized.length>32*1024) return Promise.reject(new Error("Requisição muito grande."));
   const ctrl=new AbortController();
-  const timer=setTimeout(()=>ctrl.abort(),12000);
+  const timer=setTimeout(()=>ctrl.abort(),f==="calcular_frete"||f==="criar_pedido_seguro"?20000:12000);
   return fetch(SB_URL+"/functions/v1/store-api",{
     method:"POST",headers:H,body:serialized,signal:ctrl.signal,
     cache:"no-store",credentials:"omit",redirect:"error"
@@ -27,12 +29,15 @@ addEventListener("resize",medir);
 
 async function carregarConfig(){
   try{
-    const r=await fetch(SB_URL+"/rest/v1/config_loja?select=modo,prazo_texto,aceita_data_especifica&id=eq.1",{headers:H});
+    const r=await fetch(SB_URL+"/rest/v1/config_loja?select=modo,prazo_texto,aceita_data_especifica,frete_ativo,frete_km_faixa,frete_valor_faixa,frete_raio_km,frete_gratis_a_partir&id=eq.1",{headers:H});
     if(!r.ok)return;
     const c=(await r.json())[0];if(!c)return;
     if(c.prazo_texto)$("prazoTexto").textContent=c.prazo_texto;
     if(c.modo==="pagar_na_entrega")$("modoTexto").textContent="A loja confirma seu pedido e você paga na entrega (Pix, cartão ou dinheiro).";
     if(!c.aceita_data_especifica){$("querData").checked=false;$("opcaoData").hidden=true;$("blocoData").hidden=true}
+    freteCfg={ativo:!!c.frete_ativo,kmFaixa:Number(c.frete_km_faixa),valorFaixa:Number(c.frete_valor_faixa),
+      raio:Number(c.frete_raio_km),gratis:c.frete_gratis_a_partir===null?null:Number(c.frete_gratis_a_partir)};
+    if(freteCfg.ativo){agendarFrete(0);resumir()}
   }catch(_){}
 }
 $("querData").addEventListener("change",e=>{$("blocoData").hidden=!e.target.checked;if(e.target.checked)atualizarAgenda()});
@@ -157,7 +162,9 @@ function calc(){
 }
 function resumir(){
   const {linhas,t}=calc();
-  const d=cupomAt?Math.min(cupomAt.desconto,t):0,total=Math.max(t-d,0);
+  const d=cupomAt?Math.min(cupomAt.desconto,t):0,liquido=Math.max(t-d,0);
+  const fr=calcFrete(liquido),total=liquido+(fr.valor||0);
+  mostrarFrete(fr,liquido,linhas.length>0);
   $("resumo").textContent=linhas.length?linhas.join("\n"):"Nenhum doce escolhido ainda.";
   $("tSub").textContent=R(t);
   $("linDesc").style.display=cupomAt?"flex":"none";
@@ -169,6 +176,62 @@ function resumir(){
   const barra=$("barraCarrinho");
   if(barra){$("barraQtd").textContent=n+(n===1?" item":" itens");$("barraTotal").textContent=R(total);barra.classList.toggle("tem",n>0)}
 }
+
+/* ---------- Taxa de entrega ---------- */
+function calcFrete(liquido){
+  if(!freteCfg.ativo)return {ativo:false};
+  if(frete.estado!=="ok")return {ativo:true,estado:frete.estado,msg:frete.msg};
+  if(frete.fora)return {ativo:true,estado:"fora",km:frete.km};
+  const base=Math.max(1,Math.ceil(Math.round(frete.km*10)/10/freteCfg.kmFaixa))*freteCfg.valorFaixa;
+  const gratis=freteCfg.gratis!==null&&liquido>=freteCfg.gratis;
+  return {ativo:true,estado:"ok",km:frete.km,base,gratis,valor:gratis?0:base};
+}
+const kmTxt=k=>(Math.round(k*10)/10).toLocaleString("pt-BR",{maximumFractionDigits:1})+" km";
+function mostrarFrete(fr,liquido,temItens){
+  const lin=$("linFrete"),dica=$("freteDica");
+  lin.hidden=!fr.ativo;
+  if(!fr.ativo){dica.hidden=true;return}
+  const txt={vazio:"informe CEP e nº",calculando:"calculando…",erro:"—",fora:"fora da área"}[fr.estado];
+  $("tFreteRot").textContent=fr.estado==="ok"?"Entrega ("+kmTxt(fr.km)+")":"Entrega";
+  $("tFrete").textContent=fr.estado==="ok"?(fr.gratis?"Grátis":R(fr.valor)):txt;
+  $("tFrete").classList.toggle("gratis",fr.estado==="ok"&&fr.gratis);
+  let msg="";
+  if(fr.estado==="erro")msg=fr.msg||"Não consegui calcular a entrega. Confira o CEP e o número.";
+  else if(fr.estado==="fora")msg=`Esse endereço fica a ${kmTxt(fr.km)}. Entregamos até ${kmTxt(freteCfg.raio)}.`;
+  else if(fr.estado==="ok"&&freteCfg.gratis!==null&&temItens){
+    msg=fr.gratis?"🎉 Você ganhou frete grátis!":`Faltam ${R(freteCfg.gratis-liquido)} para o frete grátis.`;
+  }else if(freteCfg.gratis!==null&&temItens&&fr.estado==="vazio")msg=`Frete grátis em pedidos a partir de ${R(freteCfg.gratis)}.`;
+  dica.textContent=msg;dica.hidden=!msg;
+  dica.classList.toggle("ruim",fr.estado==="erro"||fr.estado==="fora");
+  dica.classList.toggle("bom",fr.estado==="ok"&&!!fr.gratis);
+}
+function agendarFrete(ms=700){
+  if(!freteCfg.ativo)return;
+  clearTimeout(tFrete);
+  const cep=$("cep").value.replace(/\D/g,""),num=$("num").value.trim();
+  if(cep.length!==8||!num){frete={estado:"vazio"};resumir();return}
+  tFrete=setTimeout(calcularFrete,ms);
+}
+async function calcularFrete(){
+  const cep=$("cep").value.replace(/\D/g,""),num=$("num").value.trim(),rua=$("rua").value.trim(),bairro=$("bairro").value.trim();
+  if(cep.length!==8||!num)return;
+  const chave=cep+"|"+num.toLowerCase()+"|"+rua.toLowerCase();
+  if(frete.chave===chave&&(frete.estado==="ok"||frete.estado==="calculando"))return;
+  const seq=++freteSeq;
+  frete={estado:"calculando",chave};resumir();
+  try{
+    const r=await rpc("calcular_frete",{p_cep:cep,p_numero:num.slice(0,8),...(rua?{p_rua:rua.slice(0,60)}:{}),...(bairro?{p_bairro:bairro.slice(0,80)}:{})});
+    const j=await r.json().catch(()=>({}));
+    if(seq!==freteSeq)return;
+    if(r.status===429)frete={estado:"erro",chave:"",msg:"Muitas consultas de frete. Aguarde alguns minutos."};
+    else if(!r.ok)frete={estado:"erro",chave:"",msg:j.error};
+    else if(!j.ativo){freteCfg.ativo=false;frete={estado:"vazio"}}
+    else frete={estado:"ok",chave,km:Number(j.km),fora:!!j.fora};
+  }catch(_){if(seq===freteSeq)frete={estado:"erro",chave:"",msg:"Sem conexão para calcular a entrega. Tente de novo."}}
+  resumir();
+}
+["cep","num","rua"].forEach(id=>$(id).addEventListener("input",()=>agendarFrete()));
+$("num").addEventListener("blur",()=>agendarFrete(0));
 
 function msgCupom(txt,ok){const m=$("msgCupom");m.textContent=txt;m.style.color=ok?"#2e7d32":"#b3261e"}
 async function aplicarCupom(){
@@ -283,6 +346,11 @@ async function enviar(){
   if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
   if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
   }
+  if(freteCfg.ativo){
+    if(frete.estado==="calculando")return erro.textContent="Aguarde o cálculo da entrega terminar.";
+    if(frete.estado!=="ok"){agendarFrete(0);return erro.textContent=frete.msg||"Informe o CEP e o número para calcular a entrega.";}
+    if(frete.fora)return erro.textContent=`Esse endereço fica fora da nossa área de entrega (até ${kmTxt(freteCfg.raio)}).`;
+  }
   const captcha=tokenCaptcha();
   if(TURNSTILE_SITE_KEY&&!captcha)return erro.textContent="Aguarde a verificação anti-robô terminar (logo acima do botão) e tente de novo.";
   enviando=true;
@@ -321,7 +389,16 @@ async function enviar(){
       const msg=await r.clone().json().then(j=>String(j&&j.error||"")).catch(()=>"");
       erro.textContent=/rob/i.test(msg)?"A verificação anti-robô não foi aceita. Aguarde ela terminar e tente de novo.":"Não foi possível registrar o pedido agora. Tente novamente em instantes ou fale com a loja.";
       if(w)w.close();liberarEnvio();return}
-    if(!r.ok)throw new Error("HTTP "+r.status);
+    if(!r.ok){
+      /* Erros de regra (endereço, entrega, data…) vêm com uma mensagem pronta para o cliente. */
+      const j=await r.json().catch(()=>null);
+      const m=j&&(j.error||(j.code==="P0001"&&j.message));
+      if(m&&(r.status===400||r.status===422)){
+        try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
+        erro.textContent=String(m);if(w)w.close();liberarEnvio();return;
+      }
+      throw new Error("HTTP "+r.status);
+    }
     res=(await r.json())[0];
   }catch(_){erro.textContent="Não consegui confirmar o pedido. Sua tentativa foi preservada: tente novamente sem alterar os dados para evitar duplicidade.";if(w)w.close();liberarEnvio();return}
   if(!res||res.r_mensagem!=="ok"){
@@ -332,8 +409,10 @@ async function enviar(){
   try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
   guardar(numero,token);
   const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
+  const taxa=Number(res.r_frete||0),km=res.r_km===null||res.r_km===undefined?null:Number(res.r_km);
+  const linhaFrete=km===null?"":`\n*Entrega (${kmTxt(km)}):* ${taxa?R(taxa):"grátis"}`;
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
-  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");

@@ -114,3 +114,16 @@ Decisões pendentes do usuário: e-mail(s) do(s) ADM; usar número novo ou o nú
 - Faturamento conta pedidos Aprovado/Em preparo/Saiu para entrega/Entregue. Lucro = faturamento − custo dos doces − despesas.
 - Mostrar/ocultar senha no login. Site público: aviso de privacidade (sem cookies de rastreamento) + `privacidade.html`.
 - Migração: `supabase/migrations/20261212_painel_gestao.sql`. Lição: funções recriadas precisam de `grant execute ... to service_role` de novo; testar como `service_role`, não como `postgres`.
+
+## Taxa de entrega (frete por distância)
+
+- Regra (configurável no painel, Loja → Entrega e frete): a cada 3 km, R$ 5; entrega até 15 km;
+  frete grátis quando subtotal − desconto ≥ R$ 60. Começa DESLIGADA (`config_loja.frete_ativo=false`).
+- A distância é a rota de carro calculada no servidor (store-api, ação `calcular_frete`) com
+  OpenRouteService; a chave fica no segredo `ORS_API_KEY` da Edge Function. ViaCEP dá cidade/UF.
+  Resultados em cache em `private.frete_cache` (30 dias). Endereço da loja em `private.loja_local`
+  (só o ADM lê/grava por `admin_ler_entrega` / `admin_salvar_entrega`).
+- No pedido, a store-api calcula os km e injeta `p_frete_km`; o navegador nunca envia a distância.
+  `criar_pedido_seguro` calcula a taxa, recusa fora do raio e grava `taxa_entrega` / `entrega_km`.
+- Ao ligar a taxa, o painel testa o cálculo na hora; se falhar, desliga de novo para não travar pedidos.
+- Migração: `supabase/migrations/20261212c_taxa_entrega.sql`.

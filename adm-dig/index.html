@@ -16,8 +16,8 @@
 <link rel="icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261211c">
-<link rel="stylesheet" href="adm.css?v=20261211c">
+<link rel="stylesheet" href="../css/site.css?v=20261211d">
+<link rel="stylesheet" href="adm.css?v=20261211d">
 </head>
 <body class="adm">
 
@@ -194,6 +194,38 @@
           <p class="aviso" id="cfgMsg" role="status"></p>
         </form>
       </div>
+      <div id="abaEntrega" class="caixa">
+        <p class="caixa-titulo">Entrega e frete</p>
+        <p class="mini">A distância é calculada pela rota de carro, do endereço da loja até o do cliente. O endereço da loja fica guardado só aqui no painel; o site não mostra.</p>
+        <form id="formEntrega" novalidate>
+          <label class="opcao"><input type="checkbox" id="feAtivo"><span>Cobrar taxa de entrega</span></label>
+          <label for="feEnd">Endereço da loja (rua, número e bairro)</label>
+          <input id="feEnd" maxlength="200" autocomplete="off" placeholder="Rua Exemplo, 123 - Centro">
+          <label for="feCep">CEP da loja</label>
+          <input id="feCep" inputmode="numeric" maxlength="9" autocomplete="off" placeholder="00000-000">
+          <div class="dupla">
+            <div><label for="feKm">A cada (km)</label><input id="feKm" inputmode="decimal" maxlength="5"></div>
+            <div><label for="feValor">Cobrar (R$)</label><input id="feValor" inputmode="decimal" maxlength="7"></div>
+          </div>
+          <div class="dupla">
+            <div><label for="feRaio">Entrega até (km)</label><input id="feRaio" inputmode="decimal" maxlength="5"></div>
+            <div><label for="feGratis">Frete grátis a partir de (R$)</label><input id="feGratis" inputmode="decimal" maxlength="7" placeholder="vazio = nunca"></div>
+          </div>
+          <p class="mini" id="feExemplo"></p>
+          <button class="btn" type="submit">Salvar entrega</button>
+          <p class="aviso" id="feMsg" role="status"></p>
+        </form>
+        <form id="formSimular" class="simular" novalidate>
+          <p class="caixa-titulo">Simular frete</p>
+          <div class="dupla">
+            <div><label for="fsCep">CEP do cliente</label><input id="fsCep" inputmode="numeric" maxlength="9" placeholder="00000-000"></div>
+            <div><label for="fsNum">Número</label><input id="fsNum" maxlength="8"></div>
+          </div>
+          <label for="fsRua">Rua (opcional)</label><input id="fsRua" maxlength="60">
+          <button class="btn claro" type="submit">Calcular</button>
+          <p class="aviso" id="fsMsg" role="status"></p>
+        </form>
+      </div>
     </section>
   </section>
 </main>
@@ -214,8 +246,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../js/vendor/supabase.js?v=20261211c"></script>
-<script src="adm.js?v=20261211c"></script>
-<script src="gestao.js?v=20261211c"></script>
+<script src="../js/vendor/supabase.js?v=20261211d"></script>
+<script src="adm.js?v=20261211d"></script>
+<script src="gestao.js?v=20261211d"></script>
 </body>
 </html>
