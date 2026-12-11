@@ -1,0 +1,363 @@
+const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
+const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
+const WHATS="5511985777215";
+const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
+const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
+let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
+const $=id=>document.getElementById(id);
+const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fechaMenu=()=>$("menu").classList.remove("aberto");
+const rpc=(f,body)=>{
+  const serialized=JSON.stringify({action:f,payload:body});
+  if(serialized.length>32*1024) return Promise.reject(new Error("Requisição muito grande."));
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  return fetch(SB_URL+"/functions/v1/store-api",{
+    method:"POST",headers:H,body:serialized,signal:ctrl.signal,
+    cache:"no-store",credentials:"omit",redirect:"error"
+  }).finally(()=>clearTimeout(timer));
+};
+const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
+addEventListener("resize",medir);
+
+async function carregar(){
+  try{
+    const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=id,nome,descricao,preco,emoji,categoria,imagem,desconto_qtd_min,desconto_qtd_percentual&order=id",{headers:H});
+    if(!r.ok)throw 0;
+    produtos=await r.json();
+    cats=[...new Set(produtos.map(p=>p.categoria))];
+    $("chips").innerHTML=cats.map((c,i)=>{
+      const e=produtos.find(p=>p.categoria==c).emoji;
+      return `<button class="chip" id="ch${i}" type="button" aria-pressed="false" data-sel="${i}">${esc(c)}</button>`}).join("");
+    if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
+    selecionar(0);
+    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:esc(p.emoji)}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
+  }catch(e){$("grade").innerHTML='<p class="aviso">Não foi possível carregar o cardápio.</p>'}
+}
+function abrirCardapio(buscar){
+  $("fechado").style.display="none";$("aberto").classList.add("on");$("bFechar").style.display="block";
+  if(buscar)setTimeout(()=>$("q").focus(),500);
+}
+function fecharCardapio(){
+  $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
+}
+function foto(p){
+  return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<span class="foto-sem-imagem" role="img" aria-label="${esc(p.nome)}"></span>`;
+}
+function mostrar(lista){
+  $("grade").innerHTML=lista.length?lista.map(p=>
+    `<div class="card"><div class="foto">${foto(p)}</div>
+      <h4>${esc(p.nome)}</h4><div class="desc">${esc(p.descricao)}</div><div class="preco">${R(p.preco)}</div>
+      <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
+  lista.forEach(p=>acao(p.id));
+}
+function selecionarPorNome(termo){
+  const aliases={brigadeiro:["brigadeiro","brig"],cupcake:["cupcake","cup cake"],bolo:["bolo","torta"],kit:["kit","presente"]};
+  const termos=aliases[termo]||[termo];
+  let i=cats.findIndex(c=>termos.some(t=>String(c).toLowerCase().includes(t)));
+  if(i<0)i=cats.findIndex(c=>produtos.some(p=>p.categoria===c&&termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
+  if(i>=0){selecionar(i);$("cardapio").scrollIntoView({behavior:"smooth",block:"start"});}
+  else mostrar(produtos.filter(p=>termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
+}
+function selecionar(i){
+  if(!cats[i])return;
+  catAtual=i;$("q").value="";
+  cats.forEach((_,k)=>{const b=$("ch"+k);if(!b)return;const ativo=k===i;b.classList.toggle("on",ativo);b.setAttribute("aria-pressed",String(ativo));});
+  document.querySelectorAll(".categorias .categoria").forEach(b=>{
+    const termos={brownie:["brownie"],pudim:["sobremesa"],gelinho:["sobremesa"]}[b.dataset.cat]||[b.dataset.cat];
+    const ativo=termos.some(t=>String(cats[i]).toLowerCase().includes(t));
+    b.classList.toggle("ativa",ativo);b.setAttribute("aria-pressed",String(ativo));
+  });
+  const ch=$("ch"+i);if(ch)$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
+  const lista=produtos.filter(p=>p.categoria===cats[i]);
+  const status=$("categoriaStatus");if(status)status.innerHTML=`Exibindo <strong>${esc(cats[i])}</strong> · ${lista.length} ${lista.length===1?"produto disponível":"produtos disponíveis"}`;
+  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Nossos doces · "+cats[i];
+  const grade=$("grade");grade.classList.add("trocando");
+  setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
+}
+$("q").addEventListener("input",e=>{
+  const t=e.target.value.trim().toLowerCase();
+  if(!t)return selecionar(catAtual);
+  cats.forEach((_,k)=>{const b=$("ch"+k);b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  document.querySelectorAll(".categorias .categoria").forEach(b=>{b.classList.remove("ativa");b.setAttribute("aria-pressed","false");});
+  const lista=produtos.filter(p=>(p.nome+" "+p.descricao).toLowerCase().includes(t));
+  const status=$("categoriaStatus");if(status)status.textContent="Busca: "+t+" · "+lista.length+" resultado(s)";
+  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Resultados da busca";
+  const grade=$("grade");grade.classList.add("trocando");setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
+});
+function acao(id){
+  const el=$("a"+id);if(!el)return;
+  const q=carrinho[id]||0;
+  el.innerHTML=q?`<div class="step"><button type="button" data-mudar="${id}" data-delta="-1" aria-label="Diminuir quantidade">−</button><b>${q}</b><button type="button" data-mudar="${id}" data-delta="1" aria-label="Aumentar quantidade">+</button></div>`
+    :`<button class="btn" type="button" data-mudar="${id}" data-delta="1">Pedir</button>`;
+}
+function mudar(id,d){
+  carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
+  acao(id);resumir();
+  const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
+  clearTimeout(tReval);tReval=setTimeout(revalidar,400);
+}
+function itensCarrinho(){
+  return produtos.filter(p=>Number(carrinho[p.id])>0)
+    .map(p=>({id:String(p.id),quantidade:Number(carrinho[p.id])}));
+}
+function calc(){
+  let t=0;
+  const linhas=produtos.filter(p=>Number(carrinho[p.id])>0).map(p=>{
+    const q=Number(carrinho[p.id]);
+    let sub=Number(p.preco)*q;
+    const minimo=Number(p.desconto_qtd_min||0);
+    const percentual=Number(p.desconto_qtd_percentual||0);
+    if(minimo>0&&q>=minimo&&percentual>0)sub*=1-percentual/100;
+    sub=Math.round(sub*100)/100;
+    t+=sub;return `${q}x ${p.nome} — ${R(sub)}`});
+  return{linhas,t:Math.round(t*100)/100};
+}
+function resumir(){
+  const {linhas,t}=calc();
+  const d=cupomAt?Math.min(cupomAt.desconto,t):0,total=Math.max(t-d,0);
+  $("resumo").textContent=linhas.length?linhas.join("\n"):"Nenhum doce escolhido ainda.";
+  $("tSub").textContent=R(t);
+  $("linDesc").style.display=cupomAt?"flex":"none";
+  if(cupomAt){$("tCupomNome").textContent="Cupom "+cupomAt.codigo;$("tDesc").textContent="− "+R(d)}
+  const T=$("tTotal");
+  if(T.textContent!=R(total)){T.textContent=R(total);T.classList.remove("pop");void T.offsetWidth;T.classList.add("pop")}
+  $("badge").textContent=Object.values(carrinho).reduce((a,b)=>a+b,0);
+}
+
+function msgCupom(txt,ok){const m=$("msgCupom");m.textContent=txt;m.style.color=ok?"#2e7d32":"#b3261e"}
+async function aplicarCupom(){
+  if(cupomAt){cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");resumir();return}
+  const codigo=$("cupom").value.trim().toUpperCase(),t=calc().t;
+  if(!codigo)return;
+  if(!t)return msgCupom("Escolha um doce antes de usar o cupom.");
+  try{
+    const resposta=await rpc("validar_cupom_seguro",{p_itens:itensCarrinho(),p_codigo:codigo});
+    if(!resposta.ok)throw 0;
+    const r=(await resposta.json())[0];
+    if(r&&r.r_ok){cupomAt={codigo,desconto:Number(r.r_desconto)};$("cupom").disabled=true;$("bCupom").textContent="Remover";msgCupom("🎉 "+r.r_mensagem+" Você economizou "+R(r.r_desconto),true)}
+    else msgCupom(r?r.r_mensagem:"Cupom inválido.");
+  }catch(_){msgCupom("Não foi possível validar o cupom agora.")}
+  resumir();
+}
+async function revalidar(){
+  if(!cupomAt)return;
+  const t=calc().t,codigo=cupomAt.codigo;
+  try{
+    const resposta=t?await rpc("validar_cupom_seguro",{p_itens:itensCarrinho(),p_codigo:codigo}):null;
+    if(resposta&&!resposta.ok)throw 0;
+    const r=resposta?(await resposta.json())[0]:null;
+    if(r&&r.r_ok)cupomAt.desconto=Number(r.r_desconto);
+    else{cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom(r?r.r_mensagem:"")}
+  }catch(_){}
+  resumir();
+}
+
+const secs=["topo","cardapio","pedido","meus"];
+addEventListener("scroll",()=>{
+  let at="topo";secs.forEach(s=>{if($(s).getBoundingClientRect().top<=140)at=s});
+  document.querySelectorAll("nav.abas a").forEach(a=>a.classList.toggle("on",a.dataset.s==at));
+},{passive:true});
+
+$("tel").addEventListener("input",e=>{
+  let v=e.target.value.replace(/\D/g,"").slice(0,11);
+  e.target.value=v.length>6?`(${v.slice(0,2)}) ${v.slice(2,7)}-${v.slice(7)}`:v.length>2?`(${v.slice(0,2)}) ${v.slice(2)}`:v;
+});
+$("cep").addEventListener("input",async e=>{
+  let v=e.target.value.replace(/\D/g,"").slice(0,8);
+  e.target.value=v.length>5?v.slice(0,5)+"-"+v.slice(5):v;
+  if(v.length==8){try{
+    const d=await (await fetch("https://viacep.com.br/ws/"+v+"/json/")).json();
+    if(!d.erro){$("rua").value=d.logradouro||"";$("bairro").value=((d.bairro||"")+" - "+(d.localidade||"")).slice(0,80)}
+  }catch(_){}}
+});
+function dataSaoPaulo(){
+  const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  const v=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  return v.year+"-"+v.month+"-"+v.day;
+}
+function minutosSaoPaulo(){
+  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"America/Sao_Paulo",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const v=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,x.value]));
+  return Number(v.hour)*60+Number(v.minute);
+}
+function somarDia(data){
+  const d=new Date(data+"T12:00:00Z");d.setUTCDate(d.getUTCDate()+1);
+  return d.toISOString().slice(0,10);
+}
+function atualizarAgenda(){
+  const hoje=dataSaoPaulo(),agora=minutosSaoPaulo();
+  const primeiroDia=(agora<12*60)?hoje:somarDia(hoje);
+  $("data").min=primeiroDia;
+  if(!$("data").value||$("data").value<primeiroDia)$("data").value=primeiroDia;
+  const escolhido=$("data").value;
+  const anterior=$("hora").value;
+  $("hora").innerHTML="";
+  for(let h=9;h<=19;h++)for(const m of ["00","30"]){
+    if(h===19&&m==="30")continue;
+    const valor=String(h).padStart(2,"0")+":"+m;
+    const minutos=h*60+Number(m);
+    if(escolhido===hoje&&minutos<=agora)continue;
+    $("hora").add(new Option(valor,valor));
+  }
+  if([...$("hora").options].some(o=>o.value===anterior))$("hora").value=anterior;
+}
+$("data").addEventListener("change",atualizarAgenda);
+atualizarAgenda();
+
+function novoNumero(){
+  const a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",b=crypto.getRandomValues(new Uint8Array(10));
+  return "P"+[...b].map(x=>a[x%a.length]).join("");
+}
+function guardados(){
+  try{
+    const dados=JSON.parse(localStorage.getItem("pedidosDoces")||"[]");
+    return Array.isArray(dados)?dados.map(x=>typeof x==="string"?{numero:x,token:null}:x).filter(x=>x&&x.numero):[];
+  }catch(_){return[]}
+}
+function guardar(numero,token){
+  const lista=[{numero,token},...guardados().filter(x=>x.numero!==numero)].slice(0,5);
+  try{localStorage.setItem("pedidosDoces",JSON.stringify(lista))}catch(_){}
+}
+function novoToken(){
+  const bytes=crypto.getRandomValues(new Uint8Array(32));
+  return [...bytes].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function enviar(){
+  const erro=$("erro");erro.textContent="";
+  if(enviando)return;
+  const {linhas}=calc();
+  if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
+  if(!/^55\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
+  if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
+  if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
+  if(!$("data").value)return erro.textContent="Escolha para quando você quer o pedido.";
+  atualizarAgenda();
+  if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
+  if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
+  enviando=true;
+  const botao=$("btnEnviar");
+  botao.disabled=true;botao.textContent="Enviando...";
+  const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
+  const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
+  const itens=itensCarrinho();
+  const codigoCupom=cupomAt?cupomAt.codigo:null;
+  const fingerprint=JSON.stringify({
+    itens,codigoCupom,quando,nome:$("nome").value.trim(),
+    telefone:$("tel").value.replace(/\\D/g,""),rua:$("rua").value.trim(),
+    numeroEndereco:$("num").value.trim(),complemento:$("comp").value.trim(),
+    bairro:$("bairro").value.trim(),cep:$("cep").value.trim(),pagamento:$("pag").value
+  });
+  let tentativa=null;
+  try{tentativa=JSON.parse(sessionStorage.getItem("pedidoTentativaV1")||"null")}catch(_){}
+  if(!tentativa||tentativa.fingerprint!==fingerprint){
+    tentativa={fingerprint,numero:novoNumero(),token:novoToken()};
+    try{sessionStorage.setItem("pedidoTentativaV1",JSON.stringify(tentativa))}catch(_){}
+  }
+  const {numero,token}=tentativa;
+  const w=window.open("","_blank");
+  let res;
+  try{
+    const r=await rpc("criar_pedido_seguro",{
+      p_numero:numero,p_itens:itens,p_cupom:codigoCupom,
+      p_para_quando:quando,p_token:token
+    });
+    if(!r.ok)throw new Error("HTTP "+r.status);
+    res=(await r.json())[0];
+  }catch(_){erro.textContent="Não consegui confirmar o pedido. Sua tentativa foi preservada: tente novamente sem alterar os dados para evitar duplicidade.";if(w)w.close();liberarEnvio();return}
+  if(!res||res.r_mensagem!=="ok"){
+    try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
+    erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
+    cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();liberarEnvio();return;
+  }
+  try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
+  guardar(numero,token);
+  const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
+  const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando pagamento\n\n*Para quando:* ${quando}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+  if(w)w.location.href=url;else location.href=url;
+  carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
+  produtos.forEach(p=>acao(p.id));resumir();
+  await desenharMeus();
+  $("meus").scrollIntoView();
+  liberarEnvio();
+}
+
+async function consultar(numero,token){
+  if(!/^[0-9a-f]{64}$/.test(token||""))return null;
+  try{
+    const r=await rpc("consultar_pedido_seguro",{p_numero:numero,p_token:token});
+    if(!r.ok)return null;
+    const d=await r.json();return d[0]||null;
+  }catch(_){return cache[numero]||null}
+}
+async function desenharMeus(){
+  const pedidos=guardados();
+  if(!pedidos.length)return;
+  const ps=await Promise.all(pedidos.map(x=>consultar(x.numero,x.token)));
+  $("meusPedidos").innerHTML=ps.map(p=>{
+    if(!p)return "";
+    cache[p.numero]=p;
+    const canc=p.status=="Cancelado",ent=p.status=="Entregue";
+    const idx=ETAPAS.indexOf(p.status);
+    return `<div class="ped"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
+      <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
+      ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
+      <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
+      ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${e}</div>`).join("")}</div>`}
+      <div class="acoes"><button class="btn claro" type="button" data-acao="desenharMeus">Atualizar</button>
+      ${p.status=="Recebido"?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
+      ${!canc&&p.status!="Recebido"&&!ent?`<p class="aviso">Seu pedido já está sendo preparado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
+  }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
+}
+document.getElementById("meusPedidos").addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);});
+async function cancelar(n){
+  if(!confirm("Quer mesmo cancelar o pedido "+n+"?"))return;
+  const salvo=guardados().find(x=>x.numero===n);
+  if(!salvo||!salvo.token)return alert("Este pedido antigo não possui chave de acesso salva. Use a chave recebida na confirmação.");
+  try{
+    const r=await rpc("cancelar_pedido_seguro",{p_numero:n,p_token:salvo.token});
+    if(!r.ok)throw 0;
+    const s=await r.json();
+    if(s!=="Cancelado")alert("Esse pedido já está em preparo ou a chave não confere.");
+  }catch(_){alert("Não foi possível cancelar agora. Tente de novo.")}
+  desenharMeus();
+}
+async function buscarNumero(){
+  const n=$("buscaNum").value.trim().toUpperCase();
+  const token=$("buscaToken").value.trim().toLowerCase()||guardados().find(x=>x.numero===n)?.token;
+  if(n.length<6)return alert("Informe o número do pedido.");
+  if(!/^[0-9a-f]{64}$/.test(token||""))return alert("Informe a chave de acesso de 64 caracteres recebida na confirmação do pedido.");
+  const p=await consultar(n,token);
+  if(!p)return alert("Pedido não encontrado ou chave de acesso incorreta.");
+  guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
+}
+let atualizandoPedidos=false;
+setInterval(async()=>{if(document.visibilityState!=="visible"||!guardados().length||atualizandoPedidos)return;atualizandoPedidos=true;try{await desenharMeus()}finally{atualizandoPedidos=false}},45000);
+
+medir();carregar();desenharMeus();resumir();
+
+/* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
+const ACOES={
+  abrirCardapio:()=>abrirCardapio(),
+  abrirBusca:()=>abrirCardapio(true),
+  fecharCardapio:()=>fecharCardapio(),
+  atalhoCategoria:b=>{abrirCardapio();selecionarPorNome(b.dataset.cat)},
+  aplicarCupom:()=>aplicarCupom(),
+  buscarNumero:()=>buscarNumero(),
+  desenharMeus:()=>desenharMeus(),
+  enviar:()=>enviar(),
+  fechaMenu:()=>fechaMenu(),
+  fechaMenuAbrir:()=>{fechaMenu();abrirCardapio()},
+  alternarMenu:()=>$("menu").classList.toggle("aberto"),
+  irPedido:()=>{location.hash="pedido"},
+};
+document.addEventListener("click",e=>{
+  const alvo=e.target.closest("[data-acao],[data-mudar],[data-sel]");
+  if(!alvo)return;
+  if(alvo.dataset.mudar!==undefined)return window.mudar(Number(alvo.dataset.mudar),Number(alvo.dataset.delta));
+  if(alvo.dataset.sel!==undefined)return selecionar(Number(alvo.dataset.sel));
+  const f=ACOES[alvo.dataset.acao];if(f)f(alvo);
+});
