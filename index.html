@@ -255,7 +255,8 @@ function mostrar(lista){
       <div class="acao" id="a${p.id}"></div></div>`).join(""):'<p class="aviso">Nenhum doce encontrado.</p>';
   lista.forEach(p=>acao(p.id));
 }
-function selecionarPorNome(termo){const i=cats.findIndex(c=>String(c).toLowerCase().includes(termo));if(i>=0)selecionar(i);else mostrar(produtos.filter(p=>(p.nome+" "+p.categoria).toLowerCase().includes(termo)));}\nfunction selecionar(i){
+function selecionarPorNome(termo){const i=cats.findIndex(c=>String(c).toLowerCase().includes(termo));if(i>=0)selecionar(i);else mostrar(produtos.filter(p=>(p.nome+" "+p.categoria).toLowerCase().includes(termo)));}
+function selecionar(i){
   catAtual=i;$("q").value="";
   cats.forEach((_,k)=>$("ch"+k).classList.toggle("on",k==i));
   const ch=$("ch"+i);$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
