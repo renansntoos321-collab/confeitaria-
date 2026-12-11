@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src 'none'; form-action 'self'; upgrade-insecure-requests; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' https://zppiskgkkjsrmsyopynq.supabase.co https://viacep.com.br;">
 <title>DIG Confeitaria</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
@@ -299,8 +301,8 @@ footer{text-align:center;padding:26px 16px;font-size:10px;letter-spacing:1px;col
   <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
 </nav>
 
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js" integrity="sha384-XmJ9SoHtVOHoQUcKvFAzVXwdkKo1Ie3bhmSoIAkcdsHGaIrVJIkmozyq0FJeb/Ly" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js" integrity="sha384-wl5TeDVvOWt30Pbf8aSo2ZrzsOjddu3avOBvHe+p+OhJt9gP6w9YXmDkN5DK2/dF" crossorigin="anonymous"></script>
 <script>
 const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
@@ -312,13 +314,22 @@ const $=id=>document.getElementById(id);
 const R=v=>"R$ "+Number(v).toFixed(2).replace(".",",");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const fechaMenu=()=>$("menu").classList.remove("aberto");
-const rpc=(f,body)=>{const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),15000);return fetch(SB_URL+"/functions/v1/store-api",{method:"POST",headers:H,body:JSON.stringify({action:f,payload:body}),signal:ctrl.signal}).finally(()=>clearTimeout(timer));};
+const rpc=(f,body)=>{
+  const serialized=JSON.stringify({action:f,payload:body});
+  if(serialized.length>32*1024) return Promise.reject(new Error("Requisição muito grande."));
+  const ctrl=new AbortController();
+  const timer=setTimeout(()=>ctrl.abort(),12000);
+  return fetch(SB_URL+"/functions/v1/store-api",{
+    method:"POST",headers:H,body:serialized,signal:ctrl.signal,
+    cache:"no-store",credentials:"omit",redirect:"error"
+  }).finally(()=>clearTimeout(timer));
+};
 const medir=()=>document.documentElement.style.setProperty("--hh",document.querySelector("header").offsetHeight+"px");
 addEventListener("resize",medir);
 
 async function carregar(){
   try{
-    const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=*&order=id",{headers:H});
+    const r=await fetch(SB_URL+"/rest/v1/produtos?ativo=eq.true&select=id,nome,descricao,preco,emoji,categoria,imagem,desconto_qtd_min,desconto_qtd_percentual&order=id",{headers:H});
     if(!r.ok)throw 0;
     produtos=await r.json();
     cats=[...new Set(produtos.map(p=>p.categoria))];
@@ -535,23 +546,38 @@ async function enviar(){
   const botao=$("btnEnviar");
   botao.disabled=true;botao.textContent="Enviando...";
   const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
-  const numero=novoNumero();
-  const token=novoToken();
   const quando=$("data").value.split("-").reverse().join("/")+" às "+$("hora").value;
+  const itens=itensCarrinho();
+  const codigoCupom=cupomAt?cupomAt.codigo:null;
+  const fingerprint=JSON.stringify({
+    itens,codigoCupom,quando,nome:$("nome").value.trim(),
+    telefone:$("tel").value.replace(/\\D/g,""),rua:$("rua").value.trim(),
+    numeroEndereco:$("num").value.trim(),complemento:$("comp").value.trim(),
+    bairro:$("bairro").value.trim(),cep:$("cep").value.trim(),pagamento:$("pag").value
+  });
+  let tentativa=null;
+  try{tentativa=JSON.parse(sessionStorage.getItem("pedidoTentativaV1")||"null")}catch(_){}
+  if(!tentativa||tentativa.fingerprint!==fingerprint){
+    tentativa={fingerprint,numero:novoNumero(),token:novoToken()};
+    try{sessionStorage.setItem("pedidoTentativaV1",JSON.stringify(tentativa))}catch(_){}
+  }
+  const {numero,token}=tentativa;
   const w=window.open("","_blank");
   let res;
   try{
     const r=await rpc("criar_pedido_seguro",{
-      p_numero:numero,p_itens:itensCarrinho(),p_cupom:cupomAt?cupomAt.codigo:null,
+      p_numero:numero,p_itens:itens,p_cupom:codigoCupom,
       p_para_quando:quando,p_token:token
     });
-    if(!r.ok)throw 0;
+    if(!r.ok)throw new Error("HTTP "+r.status);
     res=(await r.json())[0];
-  }catch(_){erro.textContent="Não consegui registrar o pedido. Tente de novo.";if(w)w.close();liberarEnvio();return}
+  }catch(_){erro.textContent="Não consegui confirmar o pedido. Sua tentativa foi preservada: tente novamente sem alterar os dados para evitar duplicidade.";if(w)w.close();liberarEnvio();return}
   if(!res||res.r_mensagem!=="ok"){
+    try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
     erro.textContent=(res&&res.r_mensagem)||"Não consegui registrar o pedido.";
     cupomAt=null;$("cupom").disabled=false;$("bCupom").textContent="Aplicar";resumir();if(w)w.close();liberarEnvio();return;
   }
+  try{sessionStorage.removeItem("pedidoTentativaV1")}catch(_){}
   guardar(numero,token);
   const desc=Number(res.r_desconto),total=Number(res.r_total),subtotal=Number(res.r_subtotal);
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
