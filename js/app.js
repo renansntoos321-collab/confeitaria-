@@ -317,7 +317,10 @@ async function enviar(){
       p_para_quando:quando,p_token:token,p_cliente:cliente
     },{captcha});
     reiniciarCaptcha();
-    if(r.status===403){erro.textContent="A verificação anti-robô não foi aceita. Aguarde ela terminar e tente de novo.";if(w)w.close();liberarEnvio();return}
+    if(r.status===403){
+      const msg=await r.clone().json().then(j=>String(j&&j.error||"")).catch(()=>"");
+      erro.textContent=/rob/i.test(msg)?"A verificação anti-robô não foi aceita. Aguarde ela terminar e tente de novo.":"Não foi possível registrar o pedido agora. Tente novamente em instantes ou fale com a loja.";
+      if(w)w.close();liberarEnvio();return}
     if(!r.ok)throw new Error("HTTP "+r.status);
     res=(await r.json())[0];
   }catch(_){erro.textContent="Não consegui confirmar o pedido. Sua tentativa foi preservada: tente novamente sem alterar os dados para evitar duplicidade.";if(w)w.close();liberarEnvio();return}

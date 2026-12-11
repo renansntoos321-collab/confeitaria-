@@ -318,3 +318,4 @@ begin
 end;
 $$;
 revoke all on function public.criar_pedido_seguro(text, jsonb, text, text, text, jsonb) from public, anon, authenticated;
+grant execute on function public.criar_pedido_seguro(text, jsonb, text, text, text, jsonb) to service_role;
