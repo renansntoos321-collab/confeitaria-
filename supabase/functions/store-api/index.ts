@@ -121,9 +121,24 @@ async function captchaValido(token: unknown, ip: string, signal: AbortSignal): P
     body: form,
     signal,
   });
-  if (!r.ok) return false;
-  const out = await r.json() as { success?: boolean; hostname?: string; action?: string };
-  return out.success === true && out.hostname === HOSTNAME && out.action === "pedido";
+  if (!r.ok) {
+    console.warn("captcha: siteverify HTTP", r.status);
+    return false;
+  }
+  const out = await r.json() as {
+    success?: boolean; hostname?: string; action?: string; "error-codes"?: unknown;
+  };
+  const ok = out.success === true && out.hostname === HOSTNAME && out.action === "pedido";
+  // Registra só o motivo da recusa (nunca a chave nem o token) para diagnóstico.
+  if (!ok) {
+    console.warn("captcha recusado", JSON.stringify({
+      success: out.success === true,
+      erros: out["error-codes"],
+      hostname: out.hostname,
+      action: out.action,
+    }));
+  }
+  return ok;
 }
 
 Deno.serve(async (req: Request) => {
