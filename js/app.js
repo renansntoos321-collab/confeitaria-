@@ -2,7 +2,7 @@ const SB_URL="https://zppiskgkkjsrmsyopynq.supabase.co";
 const SB_KEY="sb_publishable_ZtCiDXq48AkdYUQwgnKZ1A_HJGyACaU";
 const WHATS="5511985777215";
 /* Cloudflare Turnstile (anti-robô). Chave pública do widget; vazia = captcha desligado. */
-const TURNSTILE_SITE_KEY="";
+const TURNSTILE_SITE_KEY="0x4AAAAAAGrJgeJNUDcb2GyC";
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Recebido","Em preparo","Saiu para entrega","Entregue"];
 let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
