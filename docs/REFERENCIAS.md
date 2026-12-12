@@ -62,3 +62,22 @@ DIG se comporta em cada um (auditoria feita em dez/2026).
 - O site **não usa rastreamento** nem cookies de marketing — por isso o banner
   de cookies foi removido.
 - Base legal do uso de dados: execução do pedido + obrigações legais.
+
+---
+
+## 4. Fontes de design, UI e animação
+
+Sites de referência para inspiração, componentes e animações (enviados pelo dono).
+
+| Site | O que é / para que serve |
+|------|--------------------------|
+| https://uiverse.io/ | Biblioteca aberta de componentes de UI (botões, cards, loaders) em CSS/Tailwind, prontos para copiar |
+| https://reactbits.dev/ | Componentes e efeitos animados prontos para React |
+| https://www.framer.com/ | Ferramenta de design/site + animações (Framer Motion) |
+| https://www.awwwards.com/ | Vitrine de sites premiados — inspiração de design de ponta |
+| https://gsap.com/docs/ | Documentação da **GSAP**, a biblioteca de animação **já usada no site** |
+| https://github.com/img… | *(link parcial no print — repositório do GitHub; mandar o link completo para registrar certo)* |
+
+> Os links do Framer, GSAP e GitHub apareceram cortados na imagem. Os dois
+> primeiros estão completos acima (páginas principais); o do GitHub precisa do
+> endereço completo para ser salvo corretamente.
