@@ -104,14 +104,8 @@ header .icone:active{transform:scale(.92)}
 .hero-foto{position:relative;aspect-ratio:4/4.2;width:100%;display:grid;place-items:center}
 /* ---------- Chuva de brownies flutuando ---------- */
 .chuva{position:absolute;inset:0;z-index:1}
-.brw{position:absolute;will-change:transform}
-.brw img{display:block;width:100%;height:auto;filter:drop-shadow(0 14px 12px rgba(74,28,18,.32));animation:bob var(--d,5s) ease-in-out var(--delay,0s) infinite}
-.b1{top:6%;left:3%;width:38%;transform:rotate(-10deg);--d:4.4s;--delay:0s}
-.b2{top:1%;left:55%;width:44%;transform:rotate(7deg) scaleX(-1);--d:5.3s;--delay:.5s}
-.b3{top:39%;left:33%;width:35%;transform:rotate(4deg);--d:4.8s;--delay:.3s}
-.b4{top:63%;left:2%;width:29%;transform:rotate(-16deg) scaleX(-1);--d:5.7s;--delay:.9s}
-.b5{top:60%;left:57%;width:41%;transform:rotate(17deg);--d:5s;--delay:.2s}
-@keyframes bob{0%,100%{transform:translateY(5px) rotate(-2deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+.chuva-img{position:absolute;left:50%;top:50%;width:86%;max-width:430px;max-height:98%;height:auto;object-fit:contain;filter:drop-shadow(0 16px 15px rgba(74,28,18,.26));animation:bob 6s ease-in-out infinite;will-change:transform}
+@keyframes bob{0%,100%{transform:translate(-50%,-50%) translateY(7px)}50%{transform:translate(-50%,-50%) translateY(-9px)}}
 
 .flutuante{position:absolute;display:flex;align-items:center;gap:10px;padding:10px 16px 10px 10px;border-radius:999px;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sombra);font:600 13px/1.2 var(--sans);color:var(--choc);animation:flutua 6s ease-in-out infinite}
 .flutuante i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--rosa-claro);color:var(--rosa);font-style:normal}
