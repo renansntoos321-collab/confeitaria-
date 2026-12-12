@@ -85,23 +85,20 @@ function abrirCardapio(buscar){
 function fecharCardapio(){
   $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
 }
-/* Vitrine do topo: mostra as fotos dos produtos do cardápio, trocando com giro 3D.
-   Usa as fotos que já existem; quando o dono subir as próprias, elas aparecem aqui. */
+/* Produto 3D do topo: alterna as peças (.peca) flutuando no arco rosa. */
 let tVitrine;
 function montarVitrine(){
-  const v=$("heroVitrine");if(!v)return;
+  const pecas=[...document.querySelectorAll(".palco3d .peca")];
+  if(pecas.length<2)return;
   clearInterval(tVitrine);
-  const fotos=produtos.filter(p=>p.imagem&&p.imagem.startsWith("https://")).slice(0,6);
-  v.innerHTML=fotos.map((p,i)=>`<figure class="slide${i===0?" ativa":""}"><img src="${esc(p.imagem)}" alt="${esc(p.nome)}" decoding="async"><figcaption><b>${esc(p.nome)}</b><span>${R(p.preco)}</span></figcaption></figure>`).join("");
-  if(fotos.length<2)return;
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-  const slides=[...v.children];let at=0;
+  let at=0;
   tVitrine=setInterval(()=>{
-    const atual=slides[at];atual.classList.remove("ativa");atual.classList.add("saindo");
-    at=(at+1)%slides.length;
-    slides[at].classList.remove("saindo");slides[at].classList.add("ativa");
-    setTimeout(()=>atual.classList.remove("saindo"),950);
-  },3600);
+    const atual=pecas[at];atual.classList.remove("ativa");atual.classList.add("saindo");
+    at=(at+1)%pecas.length;
+    pecas[at].classList.remove("saindo");pecas[at].classList.add("ativa");
+    setTimeout(()=>atual.classList.remove("saindo"),1050);
+  },4200);
 }
 function foto(p){
   return p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" decoding="async">`:`<span class="foto-sem-imagem" role="img" aria-label="${esc(p.nome)}"></span>`;
@@ -512,7 +509,7 @@ function reiniciarCaptcha(){
   try{if(captchaId!==null&&window.turnstile)window.turnstile.reset(captchaId)}catch(_){}
 }
 
-medir();carregarConfig();carregar();desenharMeus();resumir();iniciarCaptcha();
+medir();carregarConfig();carregar();desenharMeus();resumir();iniciarCaptcha();montarVitrine();
 
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={
