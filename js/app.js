@@ -535,14 +535,5 @@ document.addEventListener("click",e=>{
   const f=ACOES[alvo.dataset.acao];if(f)f(alvo);
 });
 
-/* Aviso de privacidade: o site não usa cookies de rastreamento; só guarda no aparelho
-   o que é essencial (seus pedidos). O aviso aparece uma vez. */
-(function(){
-  let visto=false;try{visto=localStorage.getItem("avisoPrivacidade")==="1"}catch(_){}
-  if(visto)return;
-  const d=document.createElement("div");
-  d.className="aviso-cookies";d.setAttribute("role","region");d.setAttribute("aria-label","Aviso de privacidade");
-  d.innerHTML='<p>🍪 Não usamos cookies de rastreamento nem de publicidade. Guardamos no seu aparelho só o necessário para você acompanhar seus pedidos. <a href="privacidade.html">Saiba mais</a></p><button class="btn" type="button">Entendi</button>';
-  d.querySelector("button").addEventListener("click",()=>{try{localStorage.setItem("avisoPrivacidade","1")}catch(_){}d.classList.add("saindo");setTimeout(()=>d.remove(),300)});
-  document.body.appendChild(d);
-})();
+/* Aviso de cookies removido: o site não usa cookies de rastreamento, então o banner
+   não é exigido pela LGPD. A transparência fica na página de Privacidade (link no rodapé). */
