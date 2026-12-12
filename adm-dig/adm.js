@@ -28,6 +28,8 @@
   const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km";
 
   let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
+  const INATIV_MS=30*60*1000; /* desconecta após 30 min sem uso */
+  let tInativ=null,ultAtiv=0,primeiraVez=true;
 
   /* ---------- utilidades de tela ---------- */
   function mostrar(id){
@@ -54,8 +56,17 @@
   /* ---------- fluxo de acesso ---------- */
   async function fluxo(){
     aviso("");
+    const checarInativ=primeiraVez;primeiraVez=false;
     const {data:{session}}=await sb.auth.getSession();
     if(!session)return mostrar("telaLogin");
+    if(checarInativ){
+      const ult=Number(localStorage.getItem("dig-adm-ativ")||0);
+      if(ult&&Date.now()-ult>INATIV_MS){
+        await sb.auth.signOut();
+        mostrar("telaLogin");
+        return aviso("Você foi desconectado por segurança após 30 minutos sem uso. Entre de novo.");
+      }
+    }
 
     const {data:aal,error}=await sb.auth.mfa.getAuthenticatorAssuranceLevel();
     if(error){aviso(msgErro(error));return mostrar("telaLogin")}
@@ -142,19 +153,42 @@
     setTimeout(fluxo,800);
   });
 
-  $("bSair").addEventListener("click",async()=>{
-    if(canal){sb.removeChannel(canal);canal=null}
-    await sb.auth.signOut();
-    pedidos=[];conhecidos=null;$("listaPedidos").innerHTML="";
-    $("aoVivo").hidden=true;
-    if(window.DIGADM.aoSair)window.DIGADM.aoSair();
-    mostrar("telaLogin");
+  /* ---------- logout automático por inatividade (30 min) ---------- */
+  function pararInativ(){clearTimeout(tInativ);tInativ=null}
+  function marcarAtividade(){
+    try{localStorage.setItem("dig-adm-ativ",String(Date.now()))}catch(_){}
+    clearTimeout(tInativ);
+    tInativ=setTimeout(()=>encerrarSessao("Você foi desconectado por segurança após 30 minutos sem uso. Entre de novo."),INATIV_MS);
+  }
+  function naAtividade(){
+    if($("telaPainel").hidden)return;
+    const a=Date.now();if(a-ultAtiv<5000)return;ultAtiv=a;marcarAtividade();
+  }
+  ["pointerdown","keydown","mousemove","wheel","touchstart","click","scroll"].forEach(ev=>document.addEventListener(ev,naAtividade,{passive:true}));
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible"||$("telaPainel").hidden)return;
+    const ult=Number(localStorage.getItem("dig-adm-ativ")||0);
+    if(ult&&Date.now()-ult>INATIV_MS)return encerrarSessao("Você foi desconectado por segurança após 30 minutos sem uso. Entre de novo.");
+    marcarAtividade();
   });
-  sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT")mostrar("telaLogin")});
+  async function encerrarSessao(msg){
+    pararInativ();
+    if(canal){sb.removeChannel(canal);canal=null}
+    try{await sb.auth.signOut()}catch(_){}
+    pedidos=[];conhecidos=null;
+    const lp=$("listaPedidos");if(lp)lp.innerHTML="";
+    const av=$("aoVivo");if(av)av.hidden=true;
+    if(window.DIGADM&&window.DIGADM.aoSair)window.DIGADM.aoSair();
+    mostrar("telaLogin");
+    if(msg)aviso(msg);
+  }
+  $("bSair").addEventListener("click",()=>encerrarSessao());
+  sb.auth.onAuthStateChange(ev=>{if(ev==="SIGNED_OUT"){pararInativ();mostrar("telaLogin")}});
 
   /* ---------- painel ---------- */
   function abrirPainel(){
     mostrar("telaPainel");
+    marcarAtividade();
     if(window.DIGADM.aoAbrir)window.DIGADM.aoAbrir();
     carregarPedidos();
     carregarConfig();
