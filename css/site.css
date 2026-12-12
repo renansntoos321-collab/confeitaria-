@@ -101,7 +101,7 @@ header .icone:active{transform:scale(.92)}
 /* Texto com brilho (ShinyText) */
 .brilho{background:linear-gradient(100deg,var(--rosa2) 35%,#f3a6bb 50%,var(--rosa2) 65%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 4s linear infinite}
 .hero-arte{position:relative;justify-self:center;width:min(100%,460px)}
-.hero-foto{position:relative;overflow:hidden;aspect-ratio:4/4.6;width:100%;display:grid;place-items:center;border-radius:999px 999px 34px 34px;background:radial-gradient(135% 100% at 30% 14%,#ffe7ee,#f7bccb 50%,#ea93ab 82%,#e07e99);box-shadow:0 40px 80px -30px rgba(122,46,60,.55),0 0 0 8px rgba(255,255,255,.7)}.hero-foto:after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(120deg,transparent 32%,rgba(255,255,255,.55) 48%,rgba(255,255,255,0) 64%);transform:translateX(-120%);animation:gloss 7s cubic-bezier(.4,0,.2,1) 1.4s infinite;pointer-events:none}
+.hero-foto{position:relative;aspect-ratio:4/4.2;width:100%;display:grid;place-items:center}
 /* ---------- Produto 3D flutuando no topo (estilo propaganda) ---------- */
 .palco3d{position:relative;z-index:1;width:88%;max-width:360px;aspect-ratio:1/1;display:grid;place-items:center;perspective:1250px}
 .piso-sombra{position:absolute;bottom:8%;left:50%;width:56%;height:9%;transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(84,20,36,.5),rgba(84,20,36,0) 72%);filter:blur(7px);animation:sombraPulse 4.8s ease-in-out infinite;pointer-events:none}
