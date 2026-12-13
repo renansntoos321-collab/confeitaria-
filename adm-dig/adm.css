@@ -296,3 +296,29 @@ body.adm:not(.entrada) .adm-topo .logo h1 .cor{margin-left:6px}
 }
 @media (min-width:601px){#vPedidos .so-curto{display:none}}
 @media (max-width:350px){#vPedidos .abas-adm button{font-size:10.5px}}
+/* ===== Animações extras do painel (html.anim só existe sem "reduzir movimento") ===== */
+/* pílula deslizante: barra de baixo e abas */
+/* .nav-adm (fixed) e .abas-adm (sticky) já são posicionadas: a pílula se ancora nelas */
+.pilula{position:absolute;left:0;top:0;border-radius:inherit;pointer-events:none;z-index:0;opacity:0;transition:transform .45s cubic-bezier(.34,1.4,.5,1),width .45s cubic-bezier(.34,1.4,.5,1),height .3s,opacity .2s}
+.com-pilula>button{position:relative;z-index:1}
+.nav-adm>.pilula{background:var(--rosa-claro);border-radius:18px}
+.abas-adm>.pilula{background:var(--rosa-claro);border-radius:14px}
+html.anim .nav-adm.com-pilula button.on,html.anim .abas-adm.com-pilula button.on{background:transparent}
+html.anim .nav-adm button.on svg{animation:iconePula .45s cubic-bezier(.34,1.6,.5,1)}
+@keyframes iconePula{0%{transform:scale(1)}40%{transform:translateY(-3px) scale(1.18)}100%{transform:translateY(-1px) scale(1.08)}}
+/* toque: tudo que é botão "afunda" um pouco */
+html.anim .adm button:not(:disabled):active,html.anim .adm .btn:not(:disabled):active{transform:scale(.96)}
+html.anim .adm button,html.anim .adm .btn{transition:transform .18s var(--suave),background .25s,color .25s,box-shadow .25s}
+/* troca de tela */
+html.anim .vista-entra{animation:vistaEntra .42s var(--suave) both}
+@keyframes vistaEntra{from{opacity:0;transform:translateX(var(--de,24px))}}
+/* números que mudam */
+html.anim .pula{animation:numPula .5s cubic-bezier(.34,1.8,.5,1)}
+@keyframes numPula{0%{transform:scale(1)}35%{transform:scale(1.45)}100%{transform:scale(1)}}
+/* cartões de pedido */
+html.anim .pc-entra{animation:sobe .5s var(--suave) both;animation-delay:var(--atraso,0ms)}
+html.anim .pc.sai{overflow:hidden;transition:transform .32s cubic-bezier(.5,0,.8,.4),opacity .3s,height .3s .12s,margin .3s .12s,padding .3s .12s;transform:translateX(110%) rotate(3deg);opacity:0;height:0!important;margin-top:0;margin-bottom:0;padding-top:0;padding-bottom:0}
+/* chave liga/desliga: a bolinha estica quando aperta */
+html.anim .chave:active span:after{width:28px}
+html.anim .chave:active input:checked+span:after{transform:translateX(12px)}
+html.anim .chave span:after{transition:transform .3s var(--mola),width .2s var(--suave)}
