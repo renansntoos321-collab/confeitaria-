@@ -244,3 +244,8 @@ body.entrada .adm-topo .logo{align-items:center}
 body.entrada .adm-main{width:100%;padding-top:20px;padding-bottom:0}
 body.entrada .tela.caixa{margin:0 auto}
 body.entrada .aviso-tela{max-width:440px;margin:0 auto 14px}
+/* Entrada: só o logo, sem a cápsula marrom */
+body.entrada .adm-topo{background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0 12px}
+body.entrada .adm-topo .logo h1{color:var(--choc);font-size:34px;letter-spacing:9px}
+body.entrada .adm-topo .logo small{font-size:9px;letter-spacing:2.6px;margin-top:8px}
+body.entrada .adm-topo .icone{color:var(--choc);background:rgba(43,22,19,.06)}
