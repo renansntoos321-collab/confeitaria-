@@ -435,13 +435,13 @@ async function enviar(){
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   liberarEnvio();
-  festa(numero,token);
+  festa(numero);
 }
 
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
 let festaFoco=null;
-function festa(numero,token){
-  $("festaNum").textContent=numero;$("festaChave").textContent=token;
+function festa(numero){
+  $("festaNum").textContent=numero;
   const cf=$("festaConfete");cf.textContent="";
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
     const cores=["#e2ac57","#c4375f","#d9952f","#a22a4c","#f0c27a"];
