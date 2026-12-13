@@ -233,3 +233,14 @@ body.com-nav .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 .dupla label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .simular{margin-top:22px;padding-top:18px;border-top:1px dashed var(--linha,#e6d6cc)}
 #feExemplo{min-height:1em}
+
+/* Topo respeita a área do relógio/bateria (modo app no iPhone) */
+body.adm:not(.entrada){padding-top:env(safe-area-inset-top)}
+body.adm .adm-topo{top:calc(10px + env(safe-area-inset-top))}
+/* Telas de entrada (login, 2FA, senha): marca + cartão centralizados na tela */
+body.adm.entrada{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:calc(24px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom))}
+body.entrada .adm-topo{position:static;width:fit-content;max-width:calc(100% - 24px);margin:0 auto;padding:12px 28px;gap:14px}
+body.entrada .adm-topo .logo{align-items:center}
+body.entrada .adm-main{width:100%;padding-top:20px;padding-bottom:0}
+body.entrada .tela.caixa{margin:0 auto}
+body.entrada .aviso-tela{max-width:440px;margin:0 auto 14px}

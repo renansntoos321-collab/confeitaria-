@@ -37,7 +37,7 @@
     $("bSair").hidden=id==="telaLogin";
     const painel=id==="telaPainel";
     $("navAdm").hidden=!painel;$("bLoja").hidden=!painel;
-    document.body.classList.toggle("com-nav",painel);
+    document.body.classList.toggle("com-nav",painel);document.body.classList.toggle("entrada",!painel);
   }
   function aviso(txt,ok){const a=$("aviso");a.textContent=txt||"";a.hidden=!txt;a.classList.toggle("ok",!!ok)}
   let tToast;
