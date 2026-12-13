@@ -249,3 +249,7 @@ body.entrada .adm-topo{background:none;box-shadow:none;-webkit-backdrop-filter:n
 body.entrada .adm-topo .logo h1{color:var(--choc);font-size:34px;letter-spacing:9px}
 body.entrada .adm-topo .logo small{font-size:9px;letter-spacing:2.6px;margin-top:8px}
 body.entrada .adm-topo .icone{color:var(--choc);background:rgba(43,22,19,.06)}
+/* Entrada: aviso/erro aparece embaixo do cartão */
+body.entrada .adm-main{display:flex;flex-direction:column}
+body.entrada .adm-main>*{width:100%}
+body.entrada .aviso-tela{order:2;margin:14px auto 0;text-align:center}
