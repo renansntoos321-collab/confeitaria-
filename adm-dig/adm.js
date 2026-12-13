@@ -293,7 +293,15 @@
     if(error){grupo.querySelectorAll("button").forEach(x=>x.disabled=false);return aviso(msgErro(error))}
     if(data==="transicao_invalida"){toast("Esse pedido já mudou de status. Atualizando…")}
     else if(data==="nao_encontrado"){toast("Pedido não encontrado.")}
-    else toast(`Pedido ${numero}: ${data}`);
+    else{
+      toast(`Pedido ${numero}: ${data}`);
+      /* o cartão sai deslizando antes de a lista atualizar */
+      const card=b.closest(".pc");
+      if(card&&document.documentElement.classList.contains("anim")){
+        card.style.height=card.offsetHeight+"px";void card.offsetHeight;card.classList.add("sai");
+        await new Promise(r=>setTimeout(r,420));
+      }
+    }
     carregarPedidos();
   });
 

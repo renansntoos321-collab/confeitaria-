@@ -434,8 +434,39 @@ async function enviar(){
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
-  $("meus").scrollIntoView();
   liberarEnvio();
+  festa(numero);
+}
+
+/* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
+let festaFoco=null;
+function festa(numero){
+  $("festaNum").textContent=numero;
+  const cf=$("festaConfete");cf.textContent="";
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const cores=["#e2ac57","#c4375f","#d9952f","#a22a4c","#f0c27a"];
+    for(let i=0;i<44;i++){const c=document.createElement("i");
+      c.style.setProperty("--x",(Math.random()*2-1)*170+"px");c.style.setProperty("--y",-(70+Math.random()*150)+"px");
+      c.style.setProperty("--r",(Math.random()*720-360)+"deg");c.style.setProperty("--d",(Math.random()*.25)+"s");
+      c.style.background=cores[i%cores.length];if(i%3===0)c.style.borderRadius="50%";cf.appendChild(c)}
+  }
+  festaFoco=document.activeElement;
+  $("festa").hidden=false;document.body.classList.add("sem-rolar");
+  requestAnimationFrame(()=>$("festa").classList.add("on"));
+  $("festa").querySelector(".festa-btn").focus({preventScroll:true});
+}
+function fecharFesta(){
+  const f=$("festa");if(f.hidden)return;
+  f.classList.remove("on");document.body.classList.remove("sem-rolar");
+  setTimeout(()=>{f.hidden=true;$("meus").scrollIntoView({behavior:"smooth"})},250);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharFesta()});
+async function copiar(b){
+  const t=$(b.dataset.alvo).textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){
+    const r=document.createRange();r.selectNodeContents($(b.dataset.alvo));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy")}catch(__){}s.removeAllRanges()}
+  b.classList.add("feito");b.textContent="✓ Copiado";
+  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("feito");b.textContent="Copiar"},1800);
 }
 
 async function consultar(numero,token){
@@ -526,6 +557,8 @@ const ACOES={
   fechaMenuAbrir:()=>{fechaMenu();abrirCardapio()},
   alternarMenu:()=>$("menu").classList.toggle("aberto"),
   irPedido:()=>{location.hash="pedido"},
+  fecharFesta:()=>fecharFesta(),
+  copiar:b=>copiar(b),
 };
 document.addEventListener("click",e=>{
   const alvo=e.target.closest("[data-acao],[data-mudar],[data-sel]");
