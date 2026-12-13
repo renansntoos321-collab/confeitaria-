@@ -289,10 +289,11 @@ body.adm:not(.entrada) .adm-topo .logo h1{gap:0}
 body.adm:not(.entrada) .adm-topo .logo h1 .cor{margin-left:6px}
 /* Abas dos pedidos: as 4 cabem na tela do celular (número em cima, nome embaixo) */
 @media (max-width:600px){
-  #vPedidos .abas-adm{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;overflow:visible}
+  #vPedidos .abas-adm{display:grid;grid-template-columns:.8fr 1.3fr 1fr 1.1fr;gap:4px;overflow:visible}
   #vPedidos .abas-adm button{display:flex;flex-direction:column-reverse;align-items:center;justify-content:center;gap:3px;min-width:0;padding:7px 2px;font-size:11.5px;line-height:1.1;white-space:normal;text-align:center}
   #vPedidos .abas-adm b{margin:0}
-  #vPedidos .so-largo{display:none}
+  #vPedidos .so-curto{display:none}
+  #vPedidos .abas-adm button{font-size:11px;letter-spacing:-.1px;padding:7px 0}
 }
 @media (min-width:601px){#vPedidos .so-curto{display:none}}
 @media (max-width:350px){#vPedidos .abas-adm button{font-size:10.5px}}
