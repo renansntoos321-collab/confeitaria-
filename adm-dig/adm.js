@@ -32,12 +32,23 @@
   let tInativ=null,ultAtiv=0,primeiraVez=true;
 
   /* ---------- utilidades de tela ---------- */
+  // Abertura "estilo iPhone": o logo fica no centro e depois sobe, revelando o login
+  const T0=performance.now();let abriu=false;
+  function abertura(painel){
+    if(abriu)return;abriu=true;
+    const b=document.body,topo=document.querySelector(".adm-topo");
+    if(painel||matchMedia("(prefers-reduced-motion: reduce)").matches){b.classList.remove("abrindo");return}
+    topo.style.transition="none";
+    b.style.setProperty("--sobe",Math.round(innerHeight/2-(topo.offsetTop+topo.offsetHeight/2))+"px");
+    void topo.offsetHeight;topo.style.transition="";
+    setTimeout(()=>b.classList.remove("abrindo"),Math.max(250,2300-(performance.now()-T0)));
+  }
   function mostrar(id){
     TELAS.forEach(t=>{$(t).hidden=t!==id});
     $("bSair").hidden=id==="telaLogin";
     const painel=id==="telaPainel";
     $("navAdm").hidden=!painel;$("bLoja").hidden=!painel;
-    document.body.classList.toggle("com-nav",painel);document.body.classList.toggle("entrada",!painel);
+    document.body.classList.toggle("com-nav",painel);document.body.classList.toggle("entrada",!painel);abertura(painel);
   }
   function aviso(txt,ok){const a=$("aviso");a.textContent=txt||"";a.hidden=!txt;a.classList.toggle("ok",!!ok)}
   let tToast;
