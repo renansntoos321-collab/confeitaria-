@@ -285,6 +285,7 @@
         ${sp!=="pago"?`<div class="pag-acoes"><button class="btn" type="button" data-pago="${esc(p.numero)}">Marcar como pago</button>${zap?`<a class="btn claro" href="${zap}?text=${encodeURIComponent(`Oi, ${p.cliente_nome||""}! Passando para lembrar do pagamento do pedido ${p.numero}, de ${R(p.total)}, combinado para ${dataBR(p.pag_vencimento)}. Obrigada! 🧁`)}" target="_blank" rel="noopener noreferrer">Lembrar no WhatsApp</a>`:""}</div>`:""}
       </div>`:""}
       ${botoes?`<div class="pc-acoes">${botoes}</div>`:""}
+      <details class="hist" data-hist="${esc(p.numero)}"><summary>Histórico</summary><ol class="hist-lista"><li class="hist-vazio">Carregando…</li></ol></details>
     </article>`;
   }
 
@@ -309,6 +310,15 @@
     desenhar();
   });
 
+  /* Histórico do pedido: carrega só quando a pessoa abre */
+  const AUTOR={adm:"ADM",cliente:"Cliente (site)",sistema:"Sistema"};
+  $("listaPedidos").addEventListener("toggle",async e=>{
+    const d=e.target;if(!d.matches||!d.matches("details[data-hist]")||!d.open)return;
+    const ol=d.querySelector(".hist-lista");
+    const {data,error}=await sb.rpc("admin_historico",{p_numero:d.dataset.hist});
+    if(error){ol.innerHTML=`<li class="hist-vazio">${esc(msgErro(error))}</li>`;return}
+    ol.innerHTML=data.length?data.map(h=>`<li><time>${esc(quando(h.quando))}</time><b>${esc(AUTOR[h.autor]||h.autor)}</b> · ${esc(h.acao)}${h.de||h.para?`: ${h.de?`${esc(h.de)} → `:""}${esc(h.para||"")}`:""}</li>`).join(""):`<li class="hist-vazio">Sem registros.</li>`;
+  },true);
   $("faixaReceber").addEventListener("click",()=>{
     aba=aba==="receber"?"novos":"receber";
     document.querySelectorAll("#vPedidos .abas-adm button").forEach(x=>{const on=x.dataset.aba===aba;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on))});
