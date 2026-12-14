@@ -25,7 +25,21 @@
     "Em preparo":[["Saiu para entrega","Saiu para entrega",""],["Cancelado","Cancelar","claro perigo"]],
     "Saiu para entrega":[["Entregue","Marcar como entregue",""]],
   };
-  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km";
+  /* pedido feito pelo painel: o cliente retira, então pode ir direto para "Entregue" */
+  const ACOES_PAINEL={
+    "Aprovado":[["Entregue","Marcar como entregue",""],["Cancelado","Cancelar","claro perigo"]],
+    "Em preparo":[["Entregue","Marcar como entregue",""],["Cancelado","Cancelar","claro perigo"]],
+  };
+  const hojeISO=()=>new Date().toLocaleDateString("en-CA",{timeZone:"America/Sao_Paulo"});
+  const dataBR=d=>d?d.split("-").reverse().join("/"):"";
+  /* situação do pagamento: null (pedido do site, sem controle), pago, pendente, atrasado */
+  function situacaoPag(p){
+    if(!p.pag_status)return null;
+    if(p.pag_status==="pago")return "pago";
+    return p.pag_vencimento&&p.pag_vencimento<hojeISO()?"atrasado":"pendente";
+  }
+  const aReceber=()=>pedidos.filter(p=>p.pag_status==="pendente"&&!["Cancelado","Recusado"].includes(p.status));
+  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km,origem,pag_status,pag_vencimento,pago_em,observacao";
 
   let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
   const INATIV_MS=30*60*1000; /* desconecta após 30 min sem uso */
@@ -255,15 +269,21 @@
     const end=[p.entrega_rua&&(p.entrega_rua+", "+(p.entrega_numero||"s/n")),p.entrega_complemento,p.entrega_bairro,p.entrega_cep&&("CEP "+p.entrega_cep.replace(/^(\d{5})(\d{3})$/,"$1-$2"))].filter(Boolean).join(" · ");
     const mapa=end?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(end):"";
     const zap=p.cliente_whatsapp?"https://wa.me/"+encodeURIComponent(p.cliente_whatsapp):"";
-    const botoes=(ACOES[p.status]||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
+    const sp=situacaoPag(p);
+    const botoes=(((p.origem==="painel"&&ACOES_PAINEL[p.status])||ACOES[p.status])||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
     return `<article class="pc${novo?" novo":""}">
-      <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
+      <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}${p.origem==="painel"?" · feito no painel":""}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
       ${p.data_especifica&&p.para_quando?`<p class="data-esp">📅 Data específica: ${esc(p.para_quando)}</p>`:""}
       <div class="pc-bloco"><span class="rot">Cliente</span>${esc(p.cliente_nome||"— (pedido antigo, sem dados)")}
-        ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>
+        ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp||p.origem==="painel"?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>
       ${end?`<div class="pc-bloco"><span class="rot">Entrega</span>${esc(end)}<br><a href="${mapa}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a></div>`:""}
       <div class="pc-itens">${esc(String(p.itens||"").split("; ").join("\n"))}</div>
       <div class="pc-total"><span>${esc(p.pagamento||"")}${p.cupom?` · cupom ${esc(p.cupom)} (−${R(p.desconto)})`:""}${p.entrega_km!==null&&p.entrega_km!==undefined?` · entrega ${Number(p.taxa_entrega)>0?R(p.taxa_entrega):"grátis"} (${Number(p.entrega_km).toLocaleString("pt-BR",{maximumFractionDigits:1})} km)`:""}</span><b>${R(p.total)}</b></div>
+      ${p.observacao?`<p class="pc-obs">📝 ${esc(p.observacao)}</p>`:""}
+      ${sp&&!canc?`<div class="pag pag-${sp}">
+        <span>${sp==="pago"?"✓ Pago":sp==="atrasado"?`⚠ Pagamento atrasado · era ${esc(dataBR(p.pag_vencimento))}`:`⏳ Pagamento pendente · combinado ${esc(dataBR(p.pag_vencimento))}`}</span>
+        ${sp!=="pago"?`<div class="pag-acoes"><button class="btn" type="button" data-pago="${esc(p.numero)}">Marcar como pago</button>${zap?`<a class="btn claro" href="${zap}?text=${encodeURIComponent(`Oi, ${p.cliente_nome||""}! Passando para lembrar do pagamento do pedido ${p.numero}, de ${R(p.total)}, combinado para ${dataBR(p.pag_vencimento)}. Obrigada! 🧁`)}" target="_blank" rel="noopener noreferrer">Lembrar no WhatsApp</a>`:""}</div>`:""}
+      </div>`:""}
       ${botoes?`<div class="pc-acoes">${botoes}</div>`:""}
     </article>`;
   }
@@ -271,8 +291,13 @@
   let recemChegados=new Set();
   function desenhar(){
     contar();
-    const lista=pedidos.filter(p=>GRUPOS[aba].includes(p.status));
-    const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",entregues:"Nenhum pedido entregue ainda.",cancelados:"Nenhum pedido cancelado ou recusado."}[aba];
+    const ar=aReceber(),atr=ar.filter(p=>situacaoPag(p)==="atrasado");
+    const faixa=$("faixaReceber");
+    if(faixa){faixa.hidden=!ar.length;faixa.classList.toggle("tem-atraso",!!atr.length);faixa.classList.toggle("on",aba==="receber");
+      $("faixaReceberTxt").innerHTML=ar.length?`<b>A receber: ${R(ar.reduce((s,p)=>s+Number(p.total),0))}</b><small>${ar.length} ${ar.length===1?"pedido":"pedidos"}${atr.length?` · <em>${atr.length} ${atr.length===1?"atrasado":"atrasados"}</em>`:""}</small>`:""}
+    if(aba==="receber"&&!ar.length)aba="novos";
+    const lista=aba==="receber"?ar.slice().sort((a,b)=>String(a.pag_vencimento).localeCompare(String(b.pag_vencimento))):pedidos.filter(p=>GRUPOS[aba].includes(p.status));
+    const vazio={novos:"Nenhum pedido novo. Os novos aparecem aqui na hora.",andamento:"Nenhum pedido em andamento.",entregues:"Nenhum pedido entregue ainda.",cancelados:"Nenhum pedido cancelado ou recusado.",receber:"Nenhum pagamento pendente."}[aba];
     $("listaPedidos").innerHTML=lista.length?lista.map(p=>cartao(p,recemChegados.has(p.numero))).join(""):`<p class="vazio">${vazio}</p>`;
     recemChegados.clear();
   }
@@ -280,11 +305,27 @@
   document.querySelector(".abas-adm").addEventListener("click",e=>{
     const b=e.target.closest("[data-aba]");if(!b)return;
     aba=b.dataset.aba;
-    document.querySelectorAll(".abas-adm button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",String(x===b))});
+    document.querySelectorAll("#vPedidos .abas-adm button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",String(x===b))});
     desenhar();
   });
 
+  $("faixaReceber").addEventListener("click",()=>{
+    aba=aba==="receber"?"novos":"receber";
+    document.querySelectorAll("#vPedidos .abas-adm button").forEach(x=>{const on=x.dataset.aba===aba;x.classList.toggle("on",on);x.setAttribute("aria-selected",String(on))});
+    desenhar();
+  });
+  $("bNovoPedido").addEventListener("click",()=>{if(window.DIGADM.novoPedido)window.DIGADM.novoPedido()});
   $("listaPedidos").addEventListener("click",async e=>{
+    const bp=e.target.closest("[data-pago]");
+    if(bp){
+      const p=pedidos.find(x=>x.numero===bp.dataset.pago);
+      if(!p||!confirm(`Confirmar que ${p.cliente_nome||"o cliente"} pagou ${R(p.total)} do pedido ${p.numero}?`))return;
+      bp.disabled=true;
+      const {data,error}=await sb.rpc("admin_marcar_pago",{p_numero:p.numero,p_pago:true});
+      if(error){bp.disabled=false;return aviso(msgErro(error))}
+      toast(data==="pago"?`💰 Pagamento do pedido ${p.numero} recebido!`:"Pedido não encontrado.");
+      return carregarPedidos();
+    }
     const b=e.target.closest("[data-status]");if(!b)return;
     const numero=b.dataset.numero,status=b.dataset.status;
     if((status==="Recusado"||status==="Cancelado")&&!confirm(`${status==="Recusado"?"Recusar":"Cancelar"} o pedido ${numero}? O cupom usado volta a ficar disponível.`))return;
@@ -362,7 +403,7 @@
   document.addEventListener("submit",()=>{document.querySelectorAll("[data-olho]").forEach(b=>{$(b.dataset.olho).type="password";b.setAttribute("aria-pressed","false");b.setAttribute("aria-label","Mostrar senha")})},true);
 
   /* Peças compartilhadas com gestao.js */
-  window.DIGADM=Object.assign(window.DIGADM||{},{SB_URL,SB_KEY,sb,$,esc,R,toast,aviso,msgErro,ocupado,irPedidos:()=>{}});
+  window.DIGADM=Object.assign(window.DIGADM||{},{SB_URL,SB_KEY,sb,$,esc,R,toast,aviso,msgErro,ocupado,irPedidos:()=>{},recarregarPedidos:()=>carregarPedidos()});
 
   fluxo();
 })();

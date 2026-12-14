@@ -669,7 +669,91 @@
 
   /* ---------- ganchos chamados pelo adm.js ---------- */
   let tPed;
+
+  /* ================= NOVO PEDIDO (cliente que não usa o site) ================= */
+  async function novoPedido(){
+    const {data:prods,error}=await sb.from("produtos").select("id,nome,preco,ativo").order("ativo",{ascending:false}).order("nome");
+    if(error)return toast(msgErro(error));
+    const qtd={};let avulsos=[];
+    const h=hojeSP();
+    abrirFolha("Novo pedido",`
+      <form id="fPed" class="form-adm" novalidate>
+        <label for="fpNome">Nome do cliente</label><input id="fpNome" maxlength="80" required autocomplete="off" placeholder="ex.: Dona Maria">
+        <label for="fpZap">WhatsApp <small>(opcional)</small></label><input id="fpZap" inputmode="tel" maxlength="20" autocomplete="off" placeholder="(11) 90000-0000">
+        <span class="rotulo-form">Itens do cardápio</span>
+        <div class="np-lista">${prods.length?prods.map(p=>`<div class="np-item${p.ativo?"":" inativo"}"><span><b>${esc(p.nome)}</b><small>${R(p.preco)}${p.ativo?"":" · fora do site"}</small></span>
+          <div class="np-step"><button type="button" data-menos="${p.id}" aria-label="Menos ${esc(p.nome)}">−</button><output id="npQ${p.id}">0</output><button type="button" data-mais="${p.id}" aria-label="Mais ${esc(p.nome)}">+</button></div></div>`).join(""):`<p class="vazio-mini">Nenhum doce cadastrado.</p>`}</div>
+        <span class="rotulo-form">Outro item <small>(fora do cardápio)</small></span>
+        <div id="npAvulsos"></div>
+        <button type="button" class="btn claro np-add" id="npAddAvulso">+ Adicionar outro item</button>
+        <div class="np-total"><span>Total</span><b id="npTotal">R$ 0,00</b></div>
+        <div class="linha2">
+          <div><label for="fpQuando">Para quando</label><input id="fpQuando" type="date" value="${h}"></div>
+          <div><label for="fpForma">Forma de pagamento</label><select id="fpForma"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Outro</option></select></div>
+        </div>
+        <span class="rotulo-form">Pagamento</span>
+        <div class="np-seg" role="radiogroup">
+          <label><input type="radio" name="fpPago" value="1"><span>✓ Já pagou</span></label>
+          <label><input type="radio" name="fpPago" value="0" checked><span>⏳ Vai pagar depois</span></label>
+        </div>
+        <div id="npVenc"><label for="fpVenc">Dia combinado para pagar</label><input id="fpVenc" type="date" value="${h}"></div>
+        <label for="fpObs">Observação <small>(opcional)</small></label><textarea id="fpObs" maxlength="300" rows="2" placeholder="ex.: retira às 15h, sem açúcar"></textarea>
+        <p class="erro-form" role="alert" hidden></p>
+        <div class="form-acoes"><button class="btn" type="submit">Salvar pedido</button></div>
+      </form>`,corpo=>{
+      const f=$("fPed");
+      const total=()=>prods.reduce((s,p)=>s+(qtd[p.id]||0)*Number(p.preco),0)+avulsos.reduce((s,a)=>s+(dinheiro(a.valor)||0)*(parseInt(a.qtd,10)||0),0);
+      const atualizar=()=>{$("npTotal").textContent=R(total())};
+      const desenharAvulsos=()=>{
+        $("npAvulsos").innerHTML=avulsos.map((a,i)=>`<div class="np-avulso"><input data-av="${i}" data-campo="desc" maxlength="60" placeholder="Descrição" value="${esc(a.desc)}" aria-label="Descrição do item">
+          <input data-av="${i}" data-campo="valor" inputmode="decimal" placeholder="Valor" value="${esc(a.valor)}" aria-label="Valor unitário">
+          <input data-av="${i}" data-campo="qtd" inputmode="numeric" maxlength="3" value="${esc(a.qtd)}" aria-label="Quantidade">
+          <button type="button" class="icone-s" data-tirar="${i}" aria-label="Remover item">✕</button></div>`).join("");
+        atualizar();
+      };
+      corpo.addEventListener("click",e=>{
+        const m=e.target.closest("[data-mais],[data-menos]");
+        if(m){const id=m.dataset.mais||m.dataset.menos;qtd[id]=Math.max(0,Math.min(999,(qtd[id]||0)+(m.dataset.mais?1:-1)));
+          const o=$("npQ"+id);o.textContent=qtd[id];o.closest(".np-item").classList.toggle("tem",qtd[id]>0);
+          o.classList.remove("pula");void o.offsetWidth;o.classList.add("pula");atualizar();return}
+        if(e.target.id==="npAddAvulso"){if(avulsos.length<10){avulsos.push({desc:"",valor:"",qtd:"1"});desenharAvulsos();corpo.querySelector(`[data-av="${avulsos.length-1}"]`).focus()}return}
+        const t=e.target.closest("[data-tirar]");if(t){avulsos.splice(+t.dataset.tirar,1);desenharAvulsos()}
+      });
+      corpo.addEventListener("input",e=>{
+        const a=e.target.dataset.av;if(a!==undefined){avulsos[+a][e.target.dataset.campo]=e.target.value;atualizar()}
+        if(e.target.name==="fpPago")$("npVenc").hidden=e.target.value==="1";
+      });
+      corpo.addEventListener("change",e=>{if(e.target.name==="fpPago")$("npVenc").hidden=e.target.value==="1"});
+      f.addEventListener("submit",async e=>{
+        e.preventDefault();erroForm(f,"");
+        const nome=$("fpNome").value.trim(),zap=$("fpZap").value.replace(/\D/g,"");
+        const pago=f.querySelector('[name="fpPago"]:checked').value==="1",venc=$("fpVenc").value;
+        if(nome.length<2)return erroForm(f,"Informe o nome do cliente.");
+        if(zap&&!/^(55)?\d{10,11}$/.test(zap))return erroForm(f,"WhatsApp inválido. Use DDD + número.");
+        const itens=Object.entries(qtd).filter(([,q])=>q>0).map(([id,q])=>({id:Number(id),quantidade:String(q)}));
+        const av=[];
+        for(const a of avulsos){
+          if(!a.desc.trim()&&!a.valor.trim())continue;
+          const v=dinheiro(a.valor),q=parseInt(a.qtd,10);
+          if(!a.desc.trim())return erroForm(f,"Descreva o outro item.");
+          if(!(v>0))return erroForm(f,`Valor inválido em “${a.desc.trim()}”. Ex.: 12,50`);
+          if(!(q>=1&&q<=999))return erroForm(f,`Quantidade inválida em “${a.desc.trim()}”.`);
+          av.push({descricao:a.desc.trim(),valor:v.toFixed(2),quantidade:String(q)});
+        }
+        if(!itens.length&&!av.length)return erroForm(f,"Adicione pelo menos um item.");
+        if(!pago&&!/^\d{4}-\d{2}-\d{2}$/.test(venc))return erroForm(f,"Escolha o dia combinado para pagar.");
+        A.ocupado(f,true);
+        const {data,error}=await sb.rpc("admin_criar_pedido",{p_cliente_nome:nome,p_whatsapp:zap||null,p_itens:itens,p_avulsos:av,
+          p_para_quando:$("fpQuando").value||null,p_pagamento:$("fpForma").value,p_pago:pago,p_vencimento:pago?null:venc,p_observacao:$("fpObs").value.trim()||null});
+        if(error){A.ocupado(f,false);return erroForm(f,msgErro(error))}
+        fecharFolha();toast(`✓ Pedido ${data} cadastrado!`);
+        if(A.recarregarPedidos)A.recarregarPedidos();
+      });
+    });
+  }
+
   Object.assign(A,{
+    novoPedido,
     aoAbrir(){ir(vista)},
     aoMudarPedidos(){if(vista==="resumo"){clearTimeout(tPed);tPed=setTimeout(carregarResumo,500)}},
     aoSair(){dash=null;produtos=[];ingredientes=[];receitas=[];cupons=[];despesas=[];custos={};ref=null;refDesp=null;vista="resumo"},
