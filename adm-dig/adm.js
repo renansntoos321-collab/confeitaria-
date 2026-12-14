@@ -272,8 +272,9 @@
     const sp=situacaoPag(p);
     const botoes=(((p.origem==="painel"&&ACOES_PAINEL[p.status])||ACOES[p.status])||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
     return `<article class="pc${novo?" novo":""}">
-      <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}${p.origem==="painel"?" · feito no painel":""}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
-      ${p.data_especifica&&p.para_quando?`<p class="data-esp">📅 Data específica: ${esc(p.para_quando)}</p>`:""}
+      <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
+      <p class="origem ${p.origem==="painel"?"origem-adm":"origem-site"}">${p.origem==="painel"?"👩‍🍳 Cadastrado pelo ADM":"🛒 Feito pelo cliente no site"}</p>
+      ${p.data_especifica&&p.para_quando?`<p class="data-esp">📅 ${p.origem==="painel"?"Retirada/entrega":"Data específica"}: ${esc(p.para_quando)}</p>`:""}
       <div class="pc-bloco"><span class="rot">Cliente</span>${esc(p.cliente_nome||"— (pedido antigo, sem dados)")}
         ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp||p.origem==="painel"?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>
       ${end?`<div class="pc-bloco"><span class="rot">Entrega</span>${esc(end)}<br><a href="${mapa}" target="_blank" rel="noopener noreferrer">Abrir no mapa</a></div>`:""}
