@@ -323,3 +323,6 @@ html.anim .pc.sai{overflow:hidden;transition:transform .32s cubic-bezier(.5,0,.8
 html.anim .chave:active span:after{width:28px}
 html.anim .chave:active input:checked+span:after{transform:translateX(12px)}
 html.anim .chave span:after{transition:transform .3s var(--mola),width .2s var(--suave)}
+/* iPhone (app na tela inicial): em telas curtas a barra de baixo subia.
+   Com a página sempre pelo menos da altura da tela, ela fica no mesmo lugar em todas as abas. */
+body.adm.com-nav{min-height:calc(100vh + 1px)}
