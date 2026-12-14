@@ -326,3 +326,47 @@ html.anim .chave span:after{transition:transform .3s var(--mola),width .2s var(-
 /* iPhone (app na tela inicial): em telas curtas a barra de baixo subia.
    Com a página sempre pelo menos da altura da tela, ela fica no mesmo lugar em todas as abas. */
 body.adm.com-nav{min-height:calc(100vh + 1px)}
+
+/* ===== Novo pedido pelo painel e pagamento pendente/atrasado ===== */
+.rotulo-form{display:block;margin:18px 0 8px;font:700 12px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
+.rotulo-form small,.form-adm label small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--cinza)}
+.np-lista{display:flex;flex-direction:column;gap:8px}
+.np-item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;border:1px solid var(--borda);border-radius:14px;padding:10px 10px 10px 14px;transition:border-color .2s,background .2s}
+.np-item.tem{border-color:var(--rosa);background:var(--rosa-bruma)}
+.np-item.inativo b{color:var(--cinza)}
+.np-item span{min-width:0}
+.np-item b{display:block;font:600 15px var(--sans);color:var(--choc)}
+.np-item small{font-size:12.5px;color:var(--cinza)}
+.np-step{display:flex;align-items:center;gap:4px;flex:none}
+.np-step button{width:40px;height:40px;border-radius:12px;border:1px solid var(--borda);background:#fff;color:var(--rosa2);font:700 20px/1 var(--sans);cursor:pointer}
+.np-step output{min-width:30px;text-align:center;font:700 16px var(--sans);color:var(--choc);display:inline-block}
+.np-avulso{display:grid;grid-template-columns:minmax(0,1fr) 84px 56px 40px;gap:6px;margin-bottom:8px;align-items:center}
+.np-avulso input{min-height:44px;font-size:15px;min-width:0}
+.np-add{width:100%}
+.np-total{display:flex;justify-content:space-between;align-items:center;margin:16px 0 4px;padding:14px 16px;border-radius:14px;background:var(--choc);color:#fff}
+.np-total span{font:700 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--ouro)}
+.np-total b{font:600 24px var(--serif)}
+.np-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.np-seg label{margin:0!important;cursor:pointer}
+.np-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.np-seg span{display:grid;place-items:center;min-height:48px;border-radius:14px;border:1px solid var(--borda);background:#fff;font:700 14px var(--sans);color:var(--cinza);transition:background .2s,color .2s,border-color .2s}
+.np-seg input:checked+span{background:var(--rosa-claro);border-color:var(--rosa);color:var(--rosa2)}
+.np-seg input:focus-visible+span{outline:2px solid var(--rosa);outline-offset:2px}
+.pc-obs{font-size:14px;color:var(--choc2);background:var(--rosa-bruma);border-radius:12px;padding:8px 12px}
+.pag{display:flex;flex-direction:column;gap:10px;border-radius:14px;padding:12px 14px;font:700 14px var(--sans)}
+.pag-pago{background:#e4f3e6;color:var(--ok)}
+.pag-pendente{background:#fff3d6;color:#8a5a00}
+.pag-atrasado{background:#fde7e5;color:var(--erro)}
+.pag-acoes{display:flex;flex-wrap:wrap;gap:8px}
+.pag-acoes .btn{flex:1 1 auto;padding:12px 14px;font-size:13px}
+.pag-pendente .btn:not(.claro),.pag-atrasado .btn:not(.claro){background:var(--ok);box-shadow:none}
+.faixa-receber{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:18px;border:1px solid #f1d9a6;background:#fff8e8;color:#8a5a00;text-align:left;cursor:pointer;font:500 13px var(--sans)}
+.faixa-receber[hidden]{display:none}
+.faixa-receber.tem-atraso{border-color:#f3c1bc;background:#fdf0ee;color:var(--erro)}
+.faixa-receber.on{outline:2px solid currentColor;outline-offset:1px}
+.faixa-receber .faixa-ic{font-size:22px}
+.faixa-receber #faixaReceberTxt{flex:1;min-width:0}
+.faixa-receber b{display:block;font:600 17px var(--serif);color:var(--choc)}
+.faixa-receber em{font-style:normal;font-weight:700}
+.faixa-seta{font-size:22px;transition:transform .25s var(--suave)}
+.faixa-receber.on .faixa-seta{transform:rotate(90deg)}

@@ -16,8 +16,8 @@
 <link rel="icon" href="icone-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../css/site.css?v=20261214a">
-<link rel="stylesheet" href="adm.css?v=20261214a">
+<link rel="stylesheet" href="../css/site.css?v=20261214b">
+<link rel="stylesheet" href="adm.css?v=20261214b">
 </head>
 <body class="adm entrada abrindo">
 
@@ -127,6 +127,8 @@
 
     <!-- Pedidos -->
     <section class="vista" id="vPedidos" data-vista="pedidos" hidden>
+      <div class="vista-topo"><h2>Pedidos</h2><button class="btn btn-p" type="button" id="bNovoPedido">+ Novo pedido</button></div>
+      <button type="button" class="faixa-receber" id="faixaReceber" hidden><span class="faixa-ic" aria-hidden="true">💰</span><span id="faixaReceberTxt"></span><span class="faixa-seta" aria-hidden="true">›</span></button>
       <nav class="abas-adm" role="tablist">
         <button type="button" role="tab" data-aba="novos" class="on">Novos <b id="nNovos">0</b></button>
         <button type="button" role="tab" data-aba="andamento"><span class="so-largo">Em andamento</span><span class="so-curto">Andamento</span> <b id="nAndamento">0</b></button>
@@ -246,9 +248,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="../js/vendor/supabase.js?v=20261214a"></script>
-<script src="adm.js?v=20261214a"></script>
-<script src="gestao.js?v=20261214a"></script>
-<script src="adm-anim.js?v=20261214a"></script>
+<script src="../js/vendor/supabase.js?v=20261214b"></script>
+<script src="adm.js?v=20261214b"></script>
+<script src="gestao.js?v=20261214b"></script>
+<script src="adm-anim.js?v=20261214b"></script>
 </body>
 </html>
