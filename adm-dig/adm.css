@@ -386,3 +386,10 @@ body.adm.com-nav{min-height:calc(100vh + 1px)}
 .origem{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;font:700 12.5px var(--sans);margin-top:-4px}
 .origem-adm{background:#efe6f7;color:#5b3a86}
 .origem-site{background:#e6f0fa;color:#235a8c}
+/* Mensagem pronta para o WhatsApp */
+.msg-pronta{margin:2px 0 10px}
+.msg-pronta .btn{display:flex;width:100%;justify-content:center;padding:12px 14px;font-size:13px;border-color:#bfe3c9;background:#effaf2;color:#1f6b3a}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 0}
+.selos .origem{margin-top:0}
+.tipo-ent{background:#fdf0e1;color:#8a5212}
+.tipo-ret{background:#e7f5ea;color:#22693a}

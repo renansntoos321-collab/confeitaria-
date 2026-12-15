@@ -5,7 +5,8 @@ const WHATS="5511985777215";
 const TURNSTILE_SITE_KEY="0x4AAAAAAGrJgeJNUDcb2GyC";
 const H={apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"};
 const ETAPAS=["Aguardando aprovação","Aprovado","Em preparo","Saiu para entrega","Entregue"];
-const ETAPA_CURTA={"Aguardando aprovação":"Recebido","Aprovado":"Aprovado","Em preparo":"Em preparo","Saiu para entrega":"A caminho","Entregue":"Entregue"};
+const ETAPAS_RETIRADA=["Aguardando aprovação","Aprovado","Em preparo","Pronto para retirar","Entregue"];
+const ETAPA_CURTA={"Aguardando aprovação":"Recebido","Aprovado":"Aprovado","Em preparo":"Em preparo","Saiu para entrega":"A caminho","Pronto para retirar":"Pronto","Entregue":"Entregue"};
 const CANCELAVEIS=["Recebido","Aguardando aprovação","Aguardando pagamento"];
 let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
 /* Taxa de entrega: regras vêm da loja; a distância é calculada no servidor. */
@@ -194,8 +195,9 @@ function resumir(){
 }
 
 /* ---------- Taxa de entrega ---------- */
+const retirada=()=>document.querySelector('input[name="tipoEntrega"]:checked')?.value==="retirada";
 function calcFrete(liquido){
-  if(!freteCfg.ativo)return {ativo:false};
+  if(!freteCfg.ativo||retirada())return {ativo:false};
   if(frete.estado!=="ok")return {ativo:true,estado:frete.estado,msg:frete.msg};
   if(frete.fora)return {ativo:true,estado:"fora",km:frete.km};
   const base=Math.max(1,Math.ceil(Math.round(frete.km*10)/10/freteCfg.kmFaixa))*freteCfg.valorFaixa;
@@ -222,7 +224,7 @@ function mostrarFrete(fr,liquido,temItens){
   dica.classList.toggle("bom",fr.estado==="ok"&&!!fr.gratis);
 }
 function agendarFrete(ms=700){
-  if(!freteCfg.ativo)return;
+  if(!freteCfg.ativo||retirada())return;
   clearTimeout(tFrete);
   const cep=$("cep").value.replace(/\D/g,""),num=$("num").value.trim();
   if(cep.length!==8||!num){frete={estado:"vazio"};resumir();return}
@@ -247,6 +249,17 @@ async function calcularFrete(){
   resumir();
 }
 ["cep","num","rua"].forEach(id=>$(id).addEventListener("input",()=>agendarFrete()));
+/* Entrega ou retirada: na retirada some o endereço e o frete. */
+function trocarTipo(){
+  const ret=retirada();
+  $("blocoEndereco").hidden=ret;$("avisoRetirada").hidden=!ret;
+  $("tituloPrazo").textContent=ret?"Quando fica pronto":"Entrega";
+  $("prazoTexto").textContent=ret?"Pedidos pagos até 12h ficam prontos no mesmo dia. Depois disso, em até 3 dias úteis.":"Pedidos pagos até 12h são entregues no mesmo dia. Depois disso, em até 3 dias úteis.";
+  if(!ret)agendarFrete(0);
+  resumir();
+}
+document.querySelectorAll('input[name="tipoEntrega"]').forEach(r=>r.addEventListener("change",trocarTipo));
+if(retirada())trocarTipo();
 $("num").addEventListener("blur",()=>agendarFrete(0));
 
 function msgCupom(txt,ok){const m=$("msgCupom");m.textContent=txt;m.style.color=ok?"#2e7d32":"#b3261e"}
@@ -354,7 +367,8 @@ async function enviar(){
   if(!linhas.length)return erro.textContent="Escolha pelo menos um doce.";
   if(!/^55\d{10,11}$/.test(WHATS))return erro.textContent="O WhatsApp da loja ainda não foi configurado. A loja precisa informar o número com DDI 55 + DDD antes de receber pedidos.";
   if(!$("nome").value.trim()||$("tel").value.replace(/\D/g,"").length<10)return erro.textContent="Informe seu nome e um WhatsApp válido.";
-  if(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim())return erro.textContent="Informe o endereço de entrega.";
+  const ret=retirada();
+  if(!ret&&(!$("rua").value.trim()||!$("num").value.trim()||!$("bairro").value.trim()))return erro.textContent="Informe o endereço de entrega.";
   const comData=$("querData").checked;
   if(comData){
   if(!$("data").value)return erro.textContent="Escolha a data específica da entrega.";
@@ -362,7 +376,7 @@ async function enviar(){
   if(!$("data").value||!$("hora").value)return erro.textContent="Não há horário disponível para a data escolhida.";
   if($("data").value===dataSaoPaulo()&&minutosSaoPaulo()>=12*60)return erro.textContent="Pedidos para o mesmo dia só podem ser feitos até 12h. Escolha outra data.";
   }
-  if(freteCfg.ativo){
+  if(freteCfg.ativo&&!ret){
     if(frete.estado==="calculando")return erro.textContent="Aguarde o cálculo da entrega terminar.";
     if(frete.estado!=="ok"){agendarFrete(0);return erro.textContent=frete.msg||"Informe o CEP e o número para calcular a entrega.";}
     if(frete.fora)return erro.textContent=`Esse endereço fica fora da nossa área de entrega (até ${kmTxt(freteCfg.raio)}).`;
@@ -374,7 +388,9 @@ async function enviar(){
   botao.disabled=true;botao.textContent="Enviando...";
   const liberarEnvio=()=>{enviando=false;botao.disabled=false;botao.textContent="Pedir no WhatsApp"};
   const quando=comData?$("data").value.split("-").reverse().join("/")+" às "+$("hora").value:null;
-  const cliente={nome:$("nome").value.trim(),whatsapp:$("tel").value.replace(/\D/g,""),cep:$("cep").value.trim(),
+  const cliente=ret
+    ?{nome:$("nome").value.trim(),whatsapp:$("tel").value.replace(/\D/g,""),tipo:"retirada",pagamento:$("pag").value,aceita_whatsapp:$("aceitaWhats").checked}
+    :{nome:$("nome").value.trim(),whatsapp:$("tel").value.replace(/\D/g,""),cep:$("cep").value.trim(),
     rua:$("rua").value.trim(),numero:$("num").value.trim(),complemento:$("comp").value.trim(),
     bairro:$("bairro").value.trim(),pagamento:$("pag").value,aceita_whatsapp:$("aceitaWhats").checked};
   const itens=itensCarrinho();
@@ -384,7 +400,7 @@ async function enviar(){
     telefone:$("tel").value.replace(/\\D/g,""),rua:$("rua").value.trim(),
     numeroEndereco:$("num").value.trim(),complemento:$("comp").value.trim(),
     bairro:$("bairro").value.trim(),cep:$("cep").value.trim(),pagamento:$("pag").value,
-    aceitaWhats:$("aceitaWhats").checked
+    aceitaWhats:$("aceitaWhats").checked,retirada:ret
   });
   let tentativa=null;
   try{tentativa=JSON.parse(sessionStorage.getItem("pedidoTentativaV1")||"null")}catch(_){}
@@ -428,8 +444,10 @@ async function enviar(){
   const taxa=Number(res.r_frete||0),km=res.r_km===null||res.r_km===undefined?null:Number(res.r_km);
   const linhaFrete=km===null?"":`\n*Entrega (${kmTxt(km)}):* ${taxa?R(taxa):"grátis"}`;
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
-  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:ret?"*Retirada:* no prazo padrão da loja":"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n${ret?"*🏠 Vou retirar no local*":`*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}`}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+  /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
+  try{sessionStorage.setItem("festaPendente",numero)}catch(_){}
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
@@ -441,6 +459,12 @@ async function enviar(){
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
 let festaFoco=null;
 function festa(numero){
+  /* O WhatsApp abre por cima do site: espera o cliente voltar para a animação não passar despercebida. */
+  if(document.visibilityState==="hidden"){
+    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(numero),350)};
+    document.addEventListener("visibilitychange",volta);return;
+  }
+  try{sessionStorage.removeItem("festaPendente")}catch(_){}
   $("festaNum").textContent=numero;
   const cf=$("festaConfete");cf.textContent="";
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -461,6 +485,9 @@ function fecharFesta(){
   setTimeout(()=>{f.hidden=true;$("meus").scrollIntoView({behavior:"smooth"})},250);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharFesta()});
+/* Volta do WhatsApp quando a página tinha sido trocada (pop-up bloqueado). */
+addEventListener("pageshow",()=>{let n=null;try{n=sessionStorage.getItem("festaPendente")}catch(_){}
+  if(n&&/^P[A-Z0-9]{6,12}$/.test(n)&&$("festa").hidden)setTimeout(()=>festa(n),400)});
 async function copiar(b){
   const t=$(b.dataset.alvo).textContent;
   try{await navigator.clipboard.writeText(t)}catch(_){
@@ -485,12 +512,13 @@ async function desenharMeus(){
     if(!p)return "";
     cache[p.numero]=p;
     const canc=p.status=="Cancelado"||p.status=="Recusado",ent=p.status=="Entregue";
-    const idx=ETAPAS.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
+    const ET=p.tipo_entrega==="retirada"?ETAPAS_RETIRADA:ETAPAS;
+    const idx=ET.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
     return `<div class="ped"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
       ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
-      <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}</p>
-      ${canc?"":`<div class="etapas">${ETAPAS.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${ETAPA_CURTA[e]}</div>`).join("")}</div>`}
+      <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}${p.tipo_entrega==="retirada"?" · 🏠 Retirada no local":""}</p>
+      ${canc?"":`<div class="etapas">${ET.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${ETAPA_CURTA[e]}</div>`).join("")}</div>`}
       <div class="acoes"><button class="btn claro" type="button" data-acao="desenharMeus">Atualizar</button>
       ${CANCELAVEIS.includes(p.status)?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
       ${!canc&&!CANCELAVEIS.includes(p.status)&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
