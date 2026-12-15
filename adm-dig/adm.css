@@ -389,3 +389,7 @@ body.adm.com-nav{min-height:calc(100vh + 1px)}
 /* Mensagem pronta para o WhatsApp */
 .msg-pronta{margin:2px 0 10px}
 .msg-pronta .btn{display:flex;width:100%;justify-content:center;padding:12px 14px;font-size:13px;border-color:#bfe3c9;background:#effaf2;color:#1f6b3a}
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 0}
+.selos .origem{margin-top:0}
+.tipo-ent{background:#fdf0e1;color:#8a5212}
+.tipo-ret{background:#e7f5ea;color:#22693a}

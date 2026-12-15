@@ -13,7 +13,7 @@
   const TELAS=["telaLogin","telaMfaCadastro","telaMfaCodigo","telaSenha","telaPainel"];
   const GRUPOS={
     novos:["Recebido","Aguardando aprovação","Aguardando pagamento"],
-    andamento:["Aprovado","Em preparo","Saiu para entrega"],
+    andamento:["Aprovado","Em preparo","Saiu para entrega","Pronto para retirar"],
     entregues:["Entregue"],
     cancelados:["Cancelado","Recusado"],
   };
@@ -24,6 +24,11 @@
     "Aprovado":[["Em preparo","Começar preparo",""],["Cancelado","Cancelar","claro perigo"]],
     "Em preparo":[["Saiu para entrega","Saiu para entrega",""],["Cancelado","Cancelar","claro perigo"]],
     "Saiu para entrega":[["Entregue","Marcar como entregue",""]],
+  };
+  /* pedido do site com retirada no local: em vez de "Saiu para entrega", fica "Pronto para retirar" */
+  const ACOES_RETIRADA={
+    "Em preparo":[["Pronto para retirar","Pronto para retirar",""],["Cancelado","Cancelar","claro perigo"]],
+    "Pronto para retirar":[["Entregue","Cliente retirou",""],["Cancelado","Cancelar","claro perigo"]],
   };
   /* pedido feito pelo painel: o cliente retira, então pode ir direto para "Entregue" */
   const ACOES_PAINEL={
@@ -39,7 +44,7 @@
     return p.pag_vencimento&&p.pag_vencimento<hojeISO()?"atrasado":"pendente";
   }
   const aReceber=()=>pedidos.filter(p=>p.pag_status==="pendente"&&!["Cancelado","Recusado"].includes(p.status));
-  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km,origem,pag_status,pag_vencimento,pago_em,observacao";
+  const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km,origem,tipo_entrega,pag_status,pag_vencimento,pago_em,observacao";
 
   let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
   const INATIV_MS=30*60*1000; /* desconecta após 30 min sem uso */
@@ -268,12 +273,13 @@
     const nome=(p.cliente_nome||"").trim().split(/\s+/)[0]||"";
     const oi=`Oi${nome?", "+nome:""}!`;
     const balcao=p.origem==="painel";
+    const pronto=["Avisar que está pronto",`${oi} Seu pedido ${p.numero} está pronto pra retirar 🎉 Te esperamos!`];
     const M={
       "Aguardando aprovação":["Confirmar recebimento",`${oi} Recebemos seu pedido ${p.numero} 🧁 Já já confirmamos tudo por aqui.`],
-      "Aprovado":balcao?["Avisar que está pronto",`${oi} Seu pedido ${p.numero} está pronto pra retirar 🎉 Te esperamos!`]
+      "Aprovado":balcao?pronto
                        :["Avisar aprovação",`${oi} Seu pedido ${p.numero} foi aprovado ✅ Total: ${R(p.total)}. Vamos começar a preparar com carinho!`],
-      "Em preparo":balcao?["Avisar que está pronto",`${oi} Seu pedido ${p.numero} está pronto pra retirar 🎉 Te esperamos!`]
-                         :["Avisar preparo",`${oi} Seu pedido ${p.numero} já está sendo preparado 🧁`],
+      "Em preparo":balcao?pronto:["Avisar preparo",`${oi} Seu pedido ${p.numero} já está sendo preparado 🧁`],
+      "Pronto para retirar":pronto,
       "Saiu para entrega":["Avisar saída",`${oi} Seu pedido ${p.numero} saiu para entrega 🛵 Logo chega aí!`],
       "Entregue":["Agradecer",`${oi} Obrigada pela preferência 💛 Esperamos que goste muito do pedido ${p.numero}! Qualquer coisa é só chamar.`]
     }[p.status];
@@ -288,10 +294,10 @@
     const mapa=end?"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(end):"";
     const zap=p.cliente_whatsapp?"https://wa.me/"+encodeURIComponent(p.cliente_whatsapp):"";
     const sp=situacaoPag(p);
-    const botoes=(((p.origem==="painel"&&ACOES_PAINEL[p.status])||ACOES[p.status])||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
+    const botoes=(((p.origem==="painel"&&ACOES_PAINEL[p.status])||(p.tipo_entrega==="retirada"&&ACOES_RETIRADA[p.status])||ACOES[p.status])||[]).map(([st,txt,cls])=>`<button class="btn ${cls}" type="button" data-numero="${esc(p.numero)}" data-status="${esc(st)}">${esc(txt)}</button>`).join("");
     return `<article class="pc${novo?" novo":""}">
       <div class="pc-topo"><div><b>${esc(p.numero)}</b><small>${esc(quando(p.criado_em))}</small></div><span class="badge ${classeBadge}">${esc(p.status)}</span></div>
-      <p class="origem ${p.origem==="painel"?"origem-adm":"origem-site"}">${p.origem==="painel"?"👩‍🍳 Cadastrado pelo ADM":"🛒 Feito pelo cliente no site"}</p>
+      <p class="selos"><span class="origem ${p.origem==="painel"?"origem-adm":"origem-site"}">${p.origem==="painel"?"👩‍🍳 Cadastrado pelo ADM":"🛒 Feito pelo cliente no site"}</span>${p.origem!=="painel"?`<span class="origem ${p.tipo_entrega==="retirada"?"tipo-ret":"tipo-ent"}">${p.tipo_entrega==="retirada"?"🏠 Retirar no local":"🛵 Entrega"}</span>`:""}</p>
       ${p.data_especifica&&p.para_quando?`<p class="data-esp">📅 ${p.origem==="painel"?"Retirada/entrega":"Data específica"}: ${esc(p.para_quando)}</p>`:""}
       <div class="pc-bloco"><span class="rot">Cliente</span>${esc(p.cliente_nome||"— (pedido antigo, sem dados)")}
         ${zap?`<br><a href="${zap}" target="_blank" rel="noopener noreferrer">WhatsApp ${esc(telefone(p.cliente_whatsapp))}</a>${p.aceita_whatsapp||p.origem==="painel"?"":" <small>(não quer mensagens automáticas)</small>"}`:""}</div>

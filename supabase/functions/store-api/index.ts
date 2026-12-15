@@ -74,11 +74,12 @@ async function readLimited(req: Request): Promise<string | null> {
 }
 
 const CAMPOS_CLIENTE: Record<string, number> = {
-  nome: 40, whatsapp: 20, cep: 9, rua: 60, numero: 8, complemento: 40, bairro: 80, pagamento: 10,
+  nome: 40, whatsapp: 20, cep: 9, rua: 60, numero: 8, complemento: 40, bairro: 80, pagamento: 10, tipo: 8,
 };
 function validCliente(c: unknown): boolean {
   if (!c || typeof c !== "object" || Array.isArray(c)) return false;
   const o = c as Record<string, unknown>;
+  if (o.tipo !== undefined && o.tipo !== "entrega" && o.tipo !== "retirada") return false;
   return Object.keys(o).every(k => k === "aceita_whatsapp" ? typeof o[k] === "boolean"
     : Object.hasOwn(CAMPOS_CLIENTE, k) && typeof o[k] === "string" && (o[k] as string).length <= CAMPOS_CLIENTE[k]);
 }
@@ -366,7 +367,8 @@ Deno.serve(async (req: Request) => {
       if (!ok) return reply({ error: "Verificação anti-robô inválida." }, 403);
       // A distância da entrega é calculada aqui, nunca aceita do navegador.
       const cli = (payload as Record<string, unknown>).p_cliente as Record<string, string> | undefined;
-      if (cli) {
+      // Retirada no local: sem endereço e sem frete.
+      if (cli && cli.tipo !== "retirada") {
         const cep = String(cli.cep || "").replace(/\D/g, "");
         try {
           if (!/^[0-9]{8}$/.test(cep) || !String(cli.numero || "").trim()) {

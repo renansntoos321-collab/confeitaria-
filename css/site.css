@@ -434,3 +434,15 @@ body.sem-rolar{overflow:hidden}
 .festa.on .festa-confete i{animation:confete 1.6s cubic-bezier(.2,.7,.3,1) var(--d) forwards}
 @keyframes confete{0%{opacity:1;transform:translate(0,0) rotate(0)}35%{opacity:1;transform:translate(calc(var(--x) * .7),var(--y)) rotate(calc(var(--r) * .4))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 300px)) rotate(var(--r))}}
 @media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
+
+/* Entrega ou retirada */
+.tipo-entrega{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.tipo-entrega label{position:relative;display:block;margin:0;cursor:pointer}
+.tipo-entrega input{position:absolute;top:0;left:0;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
+.tipo-entrega span{display:flex;flex-direction:column;gap:3px;height:100%;padding:14px;border:1.5px solid var(--borda);border-radius:16px;background:#fff;transition:border-color .2s,background .2s,box-shadow .2s,transform .2s var(--mola)}
+.tipo-entrega b{font:700 14px/1.2 var(--sans);color:var(--txt)}
+.tipo-entrega small{font-size:12px;color:var(--cinza)}
+.tipo-entrega input:checked+span{border-color:var(--rosa);background:var(--rosa-bruma);box-shadow:0 0 0 3px rgba(196,55,95,.12)}
+.tipo-entrega input:focus-visible+span{outline:2px solid var(--rosa);outline-offset:2px}
+.tipo-entrega label:active span{transform:scale(.97)}
+.aviso-retirada{margin:10px 0 4px;padding:12px 14px;border-radius:14px;background:var(--rosa-bruma);font-size:13px;color:var(--cinza)}
