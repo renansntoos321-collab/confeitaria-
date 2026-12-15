@@ -42,7 +42,11 @@
     /* colar: aceita "123 456", "123-456" etc. — fica só com os números */
     const colar=t=>{const d=String(t||"").replace(/\D/g,"").slice(0,N);if(!d)return false;input.value=d;caixa.classList.remove("erro");desenhar();input.focus();return true};
     input.addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text");if(t){e.preventDefault();colar(t)}});
-    if(navigator.clipboard&&navigator.clipboard.readText){
+    /* No iPhone/iPad o sistema sempre pede uma segunda confirmação ("Colar") ao ler a
+       área de transferência, então lá o botão não aparece: basta tocar nas casinhas e
+       escolher "Colar", ou tocar no código sugerido em cima do teclado. */
+    const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(!ios&&navigator.clipboard&&navigator.clipboard.readText){
       const b=document.createElement("button");b.type="button";b.className="slots-colar";b.textContent="📋 Colar código";
       b.addEventListener("click",async e=>{e.stopPropagation();try{if(!colar(await navigator.clipboard.readText()))b.textContent="Nada copiado ainda";}catch(_){b.textContent="Toque no campo e cole"}setTimeout(()=>{b.textContent="📋 Colar código"},2200)});
       caixa.after(b);
