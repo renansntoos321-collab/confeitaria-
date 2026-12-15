@@ -6,11 +6,16 @@
   const N=6;
   const reduz=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
   const caixas=new Map();
+  /* Celular: o iPhone só abre o teclado quando a pessoa toca no campo. Um foco
+     feito pelo código deixa o campo "ativo" mas sem teclado, e o toque seguinte
+     às vezes não abre nada. Por isso, no celular, quem dá o foco é o dedo. */
+  const toque=matchMedia("(pointer:coarse)").matches;
+  const focar=input=>{if(!toque)input.focus()};
 
   function montar(input){
     const caixa=document.createElement("div");
     caixa.className="slots";
-    caixa.innerHTML=`<div class="slots-linha" aria-hidden="true">${Array.from({length:N},()=>'<span class="slot"><b></b></span>').join("")}<i class="slots-cursor"></i></div><span class="slots-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>`;
+    caixa.innerHTML=`<div class="slots-linha" aria-hidden="true">${Array.from({length:N},()=>'<span class="slot"><b></b></span>').join("")}<i class="slots-cursor"></i></div><span class="slots-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><span class="slots-dica" aria-hidden="true">Toque aqui para digitar o código</span>`;
     input.parentNode.insertBefore(caixa,input);
     caixa.appendChild(input);
     input.classList.add("slots-campo");
@@ -40,7 +45,7 @@
     }
     input.addEventListener("input",()=>{caixa.classList.remove("erro");desenhar()});
     /* colar: aceita "123 456", "123-456" etc. — fica só com os números */
-    const colar=t=>{const d=String(t||"").replace(/\D/g,"").slice(0,N);if(!d)return false;input.value=d;caixa.classList.remove("erro");desenhar();input.focus();return true};
+    const colar=t=>{const d=String(t||"").replace(/\D/g,"").slice(0,N);if(!d)return false;input.value=d;caixa.classList.remove("erro");desenhar();focar(input);return true};
     input.addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text");if(t){e.preventDefault();colar(t)}});
     /* No iPhone/iPad o sistema sempre pede uma segunda confirmação ("Colar") ao ler a
        área de transferência, então lá o botão não aparece: basta tocar nas casinhas e
@@ -65,7 +70,7 @@
     caixa.classList.remove("erro","ok");void caixa.offsetWidth;
     if(qual==="erro"){
       caixa.classList.add("erro");
-      return new Promise(r=>setTimeout(()=>{input.value="";caixa.classList.remove("erro");desenhar();input.focus();r()},reduz()?0:650));
+      return new Promise(r=>setTimeout(()=>{input.value="";caixa.classList.remove("erro");desenhar();focar(input);r()},reduz()?0:650));
     }
     if(qual==="ok"){caixa.classList.add("ok");return new Promise(r=>setTimeout(r,reduz()?0:900))}
     desenhar();return Promise.resolve();
@@ -73,5 +78,5 @@
   function limpar(input){const c=caixas.get(input);if(!c)return;c.caixa.classList.remove("erro","ok");input.value="";c.desenhar()}
 
   document.querySelectorAll('input[autocomplete="one-time-code"]').forEach(montar);
-  window.DIGSlots={estado,limpar};
+  window.DIGSlots={estado,limpar,focar};
 })();
