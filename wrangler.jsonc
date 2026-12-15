@@ -1,0 +1,9 @@
+// Publicação na Cloudflare (Workers com arquivos estáticos).
+// O site é só HTML/CSS/JS: não há código de servidor aqui (o servidor da loja é o Supabase).
+{
+  "name": "confeitaria",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  }
+}
