@@ -134,7 +134,7 @@
     $("qrLink").href=uri.startsWith("otpauth://")?uri:"#";
     $("qrLink").hidden=!uri.startsWith("otpauth://");
     mostrar("telaMfaCadastro");
-    $("codigoCadastro").focus();
+    (window.DIGSlots?DIGSlots.focar($("codigoCadastro")):$("codigoCadastro").focus());
   }
 
   $("qrCopiar").addEventListener("click",async()=>{
@@ -148,7 +148,7 @@
     if(error||!f){aviso(msgErro(error));return cadastrarSegundoFator()}
     factorPendente=f.id;
     mostrar("telaMfaCodigo");
-    $("codigo").value="";$("codigo").focus();
+    $("codigo").value="";(window.DIGSlots?DIGSlots.focar($("codigo")):$("codigo").focus());
   }
 
   $("formLogin").addEventListener("submit",async e=>{
