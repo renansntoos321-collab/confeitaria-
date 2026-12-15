@@ -1,10 +1,13 @@
-const ORIGIN = "https://renansntoos321-collab.github.io";
-const HOSTNAME = "renansntoos321-collab.github.io";
+// Endereços onde a loja está publicada (GitHub Pages e Cloudflare).
+const ORIGINS = new Set([
+  "https://renansntoos321-collab.github.io",
+  "https://confeitaria.renansntoos321.workers.dev",
+]);
+const HOSTNAMES = new Set([...ORIGINS].map(o => new URL(o).hostname));
 const MAX_BODY = 32 * 1024;
 const TIMEOUT_MS = 15_000;
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": ORIGIN,
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Max-Age": "600",
@@ -138,7 +141,7 @@ async function captchaValido(token: unknown, ip: string, signal: AbortSignal): P
   const out = await r.json() as {
     success?: boolean; hostname?: string; action?: string; "error-codes"?: unknown;
   };
-  const ok = out.success === true && out.hostname === HOSTNAME && out.action === "pedido";
+  const ok = out.success === true && typeof out.hostname === "string" && HOSTNAMES.has(out.hostname) && out.action === "pedido";
   // Registra só o motivo da recusa (nunca a chave nem o token) para diagnóstico.
   if (!ok) {
     console.warn("captcha recusado", JSON.stringify({
@@ -272,7 +275,13 @@ async function distanciaEntrega(
 
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin") || "";
-  if (origin !== ORIGIN) return reply({ error: "Origem não autorizada." }, 403);
+  if (!ORIGINS.has(origin)) return reply({ error: "Origem não autorizada." }, 403);
+  const res = await atender(req);
+  res.headers.set("Access-Control-Allow-Origin", origin);
+  return res;
+});
+
+async function atender(req: Request): Promise<Response> {
   if (req.method === "OPTIONS") return reply("ok", 200);
   if (req.method !== "POST") return reply({ error: "Método não permitido." }, 405);
 
@@ -399,4 +408,4 @@ Deno.serve(async (req: Request) => {
   } finally {
     clearTimeout(timer);
   }
-});
+}
