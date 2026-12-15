@@ -3,6 +3,9 @@
 {
   "name": "confeitaria",
   "compatibility_date": "2026-12-01",
+  // endereço grátis confeitaria.<conta>.workers.dev ligado; prévias por branch desligadas
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     "directory": "./"
   }
