@@ -425,3 +425,5 @@ body.adm.com-nav{min-height:calc(100vh + 1px)}
 @keyframes slotTraco{to{stroke-dashoffset:0}}
 @media (max-width:380px){.slots{--slot:40px;--vao:6px}}
 @media (prefers-reduced-motion:reduce){.slot.entra b,.slots.erro .slots-linha,.slots.ok .slot,.slots.ok .slots-ok,.slots-cursor{animation:none!important;transition:none}.slots.ok .slots-ok{opacity:1}.slots.ok .slots-ok path{stroke-dashoffset:0}}
+.slots-colar{display:block;margin:-6px auto 14px;padding:8px 14px;border:1px solid var(--borda,#ecdcd3);border-radius:999px;background:#fff;font:600 13px var(--sans);color:var(--rosa2,#a22a4c);cursor:pointer}
+.slots-colar:active{transform:scale(.96)}
