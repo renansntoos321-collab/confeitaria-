@@ -1,0 +1,20 @@
+# Cabeçalhos de segurança e cache (Cloudflare)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Strict-Transport-Security: max-age=31536000
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  X-Frame-Options: DENY
+  Content-Security-Policy: frame-ancestors 'none'
+
+# Páginas: sempre conferir se há versão nova (atualiza na hora)
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/privacidade.html
+  Cache-Control: no-cache
+/adm-dig/
+  Cache-Control: no-cache
+/adm-dig/index.html
+  Cache-Control: no-cache

@@ -1,0 +1,8 @@
+# Não publicar no site (fica só no repositório)
+.git
+.github
+supabase
+docs
+wrangler.jsonc
+.assetsignore
+*.md
