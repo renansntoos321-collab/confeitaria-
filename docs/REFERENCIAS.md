@@ -81,3 +81,25 @@ Sites de referência para inspiração, componentes e animações (enviados pelo
 > Os links do Framer, GSAP e GitHub apareceram cortados na imagem. Os dois
 > primeiros estão completos acima (páginas principais); o do GitHub precisa do
 > endereço completo para ser salvo corretamente.
+
+---
+
+## 5. React Bits — componentes avaliados (dez/2026)
+
+Site de referência salvo a pedido do dono: **https://reactbits.dev/**
+(código aberto em https://github.com/DavidHDev/react-bits — licença MIT + Commons Clause).
+
+O site da DIG **não usa React**. Por isso, os efeitos são **recriados do zero** em
+JavaScript/CSS puro, só com a ideia do componente (fica leve, sem dependências novas
+e dentro da CSP do site).
+
+| Componente | Link | Decisão |
+|------------|------|---------|
+| Depth Carousel | https://reactbits.dev/components/depth-carousel | ✅ **Usado** nos Favoritos ("Mais pedidos"): cartões com foto em profundidade, arrastar com o dedo, botão Adicionar |
+| Code Slots | https://reactbits.dev/micro/code-slots | ✅ **Usado** no painel do ADM, no código de verificação em duas etapas (casinhas animadas, ✓ no acerto, balança no erro) |
+| Model Viewer | https://reactbits.dev/components/model-viewer | ❌ **Descartado por enquanto**: precisa de um arquivo 3D do doce. O pudim desenhado em código ficou artificial. Só vale com o doce **real escaneado** (apps Polycam, Luma ou KIRI → arquivo .glb) e num destaque pontual, pois adiciona ~700 KB |
+
+Regras que valem para qualquer componente novo daqui:
+- Fotos sempre dos doces **reais** da loja (nada de banco de imagens ou IA para mostrar produto).
+- Respeitar `prefers-reduced-motion` (sem animação para quem pede).
+- Testar no celular (iPhone) antes de publicar.
