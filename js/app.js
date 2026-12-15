@@ -72,9 +72,85 @@ async function carregar(tentativa=0){
     if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
     selecionar(0);
     montarVitrine();
-    const destaques=$("destaques");if(destaques){const itens=produtos.slice(0,3);if(itens.length)destaques.innerHTML=itens.map(p=>`<div class="destaque"><div class="mini-foto">${p.imagem&&p.imagem.startsWith("https://")?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}">`:'<span class="foto-sem-imagem" aria-hidden="true"></span>'}</div><b>${esc(p.nome)}</b><small>${R(p.preco)}</small></div>`).join("");}
+    montarCarrossel(produtos.filter(p=>p.imagem&&p.imagem.startsWith("https://")).slice(0,8));
   }catch(e){console.error(e);grade.innerHTML='<p class="aviso">Erro ao exibir o cardápio. Recarregue a página.</p>';}
 }
+/* ---------- Favoritos: carrossel em profundidade ---------- */
+const prof={itens:[],foco:0,timer:null,ocupado:false};
+const semMov=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function montarCarrossel(itens){
+  const palco=$("profPalco");if(!palco||!itens.length)return;
+  prof.itens=itens;prof.foco=0;
+  palco.innerHTML=itens.map((p,i)=>`<article class="prof-cartao" data-i="${i}" aria-hidden="${i?"true":"false"}">
+    <img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy" draggable="false">
+    <div class="prof-info"><b>${esc(p.nome)}</b><small>${R(p.preco)}</small>
+    <button class="btn prof-add" type="button" data-mudar="${p.id}" data-delta="1" tabindex="${i?-1:0}"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Adicionar</button></div>
+  </article>`).join("");
+  $("profPontos").innerHTML=itens.length>1?itens.map((p,i)=>`<button type="button" data-acao="profIr" data-i="${i}" aria-label="Ver ${esc(p.nome)}"></button>`).join(""):"";
+  $("destaques").classList.toggle("so-um",itens.length<2);
+  posicionar();
+  autoCarrossel();
+}
+/* k = distância do cartão até o da frente (0 = frente, 1, 2… = atrás, à direita). */
+function pose(k){
+  if(k===0)return {t:"translate3d(0,0,0) rotateY(0deg) scale(1)",o:1,f:"none",z:30};
+  const v=Math.min(k,3);
+  return {t:`translate3d(${v*20}%,${-v*3}%,${-v*110}px) rotateY(${-v*8}deg) scale(${1-v*.07})`,o:k>3?0:1-v*.22,f:`blur(${v}px) saturate(${1-v*.15})`,z:30-k};
+}
+function posicionar(){
+  const n=prof.itens.length;
+  document.querySelectorAll(".prof-cartao").forEach(c=>{
+    const k=((Number(c.dataset.i)-prof.foco)%n+n)%n,p=pose(k);
+    c.style.transform=p.t;c.style.opacity=p.o;c.style.filter=p.f;c.style.zIndex=p.z;
+    c.classList.toggle("frente",k===0);c.setAttribute("aria-hidden",String(k!==0));
+    const b=c.querySelector(".prof-add");if(b)b.tabIndex=k===0?0:-1;
+  });
+  document.querySelectorAll("#profPontos button").forEach((b,i)=>{b.classList.toggle("on",i===prof.foco);b.setAttribute("aria-current",i===prof.foco?"true":"false")});
+}
+function profIr(alvo,dir){
+  const n=prof.itens.length;if(n<2||prof.ocupado)return;
+  alvo=((alvo%n)+n)%n;if(alvo===prof.foco)return;
+  if(!dir)dir=((alvo-prof.foco+n)%n)<=n/2?1:-1;
+  const cards=[...document.querySelectorAll(".prof-cartao")],saiu=cards[prof.foco],entra=cards[alvo];
+  const fora="translate3d(-115%,4%,0) rotateY(18deg) scale(.92)";
+  if(semMov()){prof.foco=alvo;posicionar();return}
+  prof.ocupado=true;
+  if(dir>0){
+    /* o da frente sai pela esquerda e volta para o fim da pilha */
+    saiu.style.zIndex=40;saiu.style.transform=fora;saiu.style.opacity=0;
+    const resto=cards.filter(c=>c!==saiu);prof.foco=alvo;
+    const n2=n;resto.forEach(c=>{const k=((Number(c.dataset.i)-prof.foco)%n2+n2)%n2,p=pose(k);c.style.transform=p.t;c.style.opacity=p.o;c.style.filter=p.f;c.style.zIndex=p.z;c.classList.toggle("frente",k===0)});
+    setTimeout(()=>{saiu.style.transition="none";posicionar();saiu.style.opacity=0;void saiu.offsetWidth;saiu.style.transition="";posicionar();prof.ocupado=false},420);
+  }else{
+    /* o anterior entra pela esquerda */
+    entra.style.transition="none";entra.style.transform=fora;entra.style.opacity=0;entra.style.zIndex=40;entra.style.filter="none";void entra.offsetWidth;entra.style.transition="";
+    prof.foco=alvo;posicionar();entra.style.zIndex=40;
+    setTimeout(()=>{posicionar();prof.ocupado=false},420);
+  }
+}
+function autoCarrossel(){
+  clearInterval(prof.timer);
+  if(semMov()||prof.itens.length<2)return;
+  prof.timer=setInterval(()=>{if(document.visibilityState==="visible"&&!prof.pausa)profIr(prof.foco+1,1)},4200);
+}
+(()=>{
+  const palco=$("profPalco");if(!palco)return;
+  let x0=null,y0=0,t0=0;
+  palco.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;t0=Date.now();prof.pausa=true});
+  addEventListener("pointerup",e=>{
+    if(x0===null)return;const dx=e.clientX-x0,dy=e.clientY-y0;x0=null;
+    setTimeout(()=>{prof.pausa=false},3000);
+    if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)){prof.arrastou=Date.now();profIr(prof.foco+(dx<0?1:-1),dx<0?1:-1);autoCarrossel()}
+  });
+  addEventListener("pointercancel",()=>{x0=null;prof.pausa=false});
+  /* tocar num cartão de trás traz ele para a frente */
+  palco.addEventListener("click",e=>{
+    if(prof.arrastou&&Date.now()-prof.arrastou<400){e.stopPropagation();e.preventDefault();return}
+    const c=e.target.closest(".prof-cartao");if(c&&!c.classList.contains("frente")){profIr(Number(c.dataset.i),1);autoCarrossel()}
+  },true);
+  $("destaques").addEventListener("keydown",e=>{if(e.key==="ArrowRight"){profIr(prof.foco+1,1);autoCarrossel()}if(e.key==="ArrowLeft"){profIr(prof.foco-1,-1);autoCarrossel()}});
+})();
+
 const tentarCardapio=()=>{if(!produtos.length&&!carregando&&document.visibilityState!=="hidden")carregar();};
 addEventListener("pageshow",tentarCardapio);
 addEventListener("online",tentarCardapio);
@@ -587,6 +663,9 @@ const ACOES={
   irPedido:()=>{location.hash="pedido"},
   fecharFesta:()=>fecharFesta(),
   copiar:b=>copiar(b),
+  profProx:()=>{profIr(prof.foco+1,1);autoCarrossel()},
+  profAnt:()=>{profIr(prof.foco-1,-1);autoCarrossel()},
+  profIr:b=>{profIr(Number(b.dataset.i));autoCarrossel()},
 };
 document.addEventListener("click",e=>{
   const alvo=e.target.closest("[data-acao],[data-mudar],[data-sel]");

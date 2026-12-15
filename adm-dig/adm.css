@@ -393,3 +393,35 @@ body.adm.com-nav{min-height:calc(100vh + 1px)}
 .selos .origem{margin-top:0}
 .tipo-ent{background:#fdf0e1;color:#8a5212}
 .tipo-ret{background:#e7f5ea;color:#22693a}
+
+/* ---------- Código de 6 dígitos em casinhas ---------- */
+.slots{--slot:44px;--vao:8px;position:relative;width:max-content;max-width:100%;margin:6px auto 16px;cursor:text}
+.slots-linha{position:relative;display:flex;gap:var(--vao)}
+.slot{position:relative;display:grid;place-items:center;width:var(--slot);height:calc(var(--slot) * 1.2);border-radius:14px;background:#fff;border:1.5px solid var(--borda,#ecdcd3);box-shadow:0 1px 2px rgba(43,22,19,.05);transition:border-color .2s,background .2s,transform .2s}
+.slot b{font:700 24px/1 var(--sans);color:var(--choc,#2b1c19);font-variant-numeric:tabular-nums}
+.slot.cheio{border-color:#e2c7bd;background:#fffaf5}
+.slot.entra b{animation:slotEntra .32s cubic-bezier(.34,1.56,.64,1)}
+@keyframes slotEntra{from{opacity:0;transform:translateY(10px) scale(.7)}to{opacity:1;transform:none}}
+.slots.foco .slot.ativo{border-color:var(--rosa,#c4375f);box-shadow:0 0 0 4px rgba(196,55,95,.14)}
+.slots-cursor{position:absolute;left:calc(var(--slot) / 2 - 1px);top:28%;width:2px;height:44%;border-radius:2px;background:var(--rosa,#c4375f);opacity:0;transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+.slots.foco:not(.completo) .slots-cursor{opacity:1;animation:slotPisca 1s steps(1) infinite}
+@keyframes slotPisca{50%{opacity:0}}
+.slots-campo{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;opacity:0;border:0!important;padding:0!important;margin:0!important;font-size:16px;caret-color:transparent;color:transparent;background:transparent!important;letter-spacing:-1em}
+/* erro: balança e fica vermelho */
+.slots.erro .slots-linha{animation:slotBalanca .42s cubic-bezier(.36,.07,.19,.97)}
+.slots.erro .slot{border-color:#d93a3a;background:#fdeeee}
+.slots.erro .slot b{color:#b3261e}
+@keyframes slotBalanca{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-7px)}40%,60%{transform:translateX(7px)}}
+/* ok: casinhas afundam uma a uma e aparece o ✓ */
+.slots.ok .slot{animation:slotAfunda .45s cubic-bezier(.2,.8,.2,1) both;border-color:#9bd3ac;background:#eaf7ee}
+.slots.ok .slot:nth-child(2){animation-delay:.04s}.slots.ok .slot:nth-child(3){animation-delay:.08s}.slots.ok .slot:nth-child(4){animation-delay:.12s}.slots.ok .slot:nth-child(5){animation-delay:.16s}.slots.ok .slot:nth-child(6){animation-delay:.2s}
+@keyframes slotAfunda{to{transform:translateY(4px) scale(.92);opacity:.25}}
+.slots-ok{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;opacity:0}
+.slots-ok svg{width:54px;height:54px;padding:10px;border-radius:50%;background:#2e7d32;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;box-shadow:0 10px 24px -8px rgba(46,125,50,.6)}
+.slots-ok path{stroke-dasharray:24;stroke-dashoffset:24}
+.slots.ok .slots-ok{animation:slotOk .4s .22s cubic-bezier(.34,1.56,.64,1) both}
+.slots.ok .slots-ok path{animation:slotTraco .35s .4s ease forwards}
+@keyframes slotOk{from{opacity:0;transform:translateY(8px) scale(.7)}to{opacity:1;transform:none}}
+@keyframes slotTraco{to{stroke-dashoffset:0}}
+@media (max-width:380px){.slots{--slot:40px;--vao:6px}}
+@media (prefers-reduced-motion:reduce){.slot.entra b,.slots.erro .slots-linha,.slots.ok .slot,.slots.ok .slots-ok,.slots-cursor{animation:none!important;transition:none}.slots.ok .slots-ok{opacity:1}.slots.ok .slots-ok path{stroke-dashoffset:0}}
