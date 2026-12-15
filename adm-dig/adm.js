@@ -263,6 +263,24 @@
     return new Date(iso).toLocaleString("pt-BR",{timeZone:"America/Sao_Paulo",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
   }
 
+  /* Mensagem pronta para o WhatsApp de acordo com a etapa do pedido (um toque, a loja só confere e envia). */
+  function mensagemPronta(p,zap){
+    const nome=(p.cliente_nome||"").trim().split(/\s+/)[0]||"";
+    const oi=`Oi${nome?", "+nome:""}!`;
+    const balcao=p.origem==="painel";
+    const M={
+      "Aguardando aprovação":["Confirmar recebimento",`${oi} Recebemos seu pedido ${p.numero} 🧁 Já já confirmamos tudo por aqui.`],
+      "Aprovado":balcao?["Avisar que está pronto",`${oi} Seu pedido ${p.numero} está pronto pra retirar 🎉 Te esperamos!`]
+                       :["Avisar aprovação",`${oi} Seu pedido ${p.numero} foi aprovado ✅ Total: ${R(p.total)}. Vamos começar a preparar com carinho!`],
+      "Em preparo":balcao?["Avisar que está pronto",`${oi} Seu pedido ${p.numero} está pronto pra retirar 🎉 Te esperamos!`]
+                         :["Avisar preparo",`${oi} Seu pedido ${p.numero} já está sendo preparado 🧁`],
+      "Saiu para entrega":["Avisar saída",`${oi} Seu pedido ${p.numero} saiu para entrega 🛵 Logo chega aí!`],
+      "Entregue":["Agradecer",`${oi} Obrigada pela preferência 💛 Esperamos que goste muito do pedido ${p.numero}! Qualquer coisa é só chamar.`]
+    }[p.status];
+    if(!M)return "";
+    return `<div class="msg-pronta"><a class="btn claro" href="${zap}?text=${encodeURIComponent(M[1])}" target="_blank" rel="noopener noreferrer">💬 ${esc(M[0])}</a></div>`;
+  }
+
   function cartao(p,novo){
     const canc=p.status==="Cancelado"||p.status==="Recusado";
     const classeBadge=canc?"cancel":p.status==="Entregue"?"ok":GRUPOS.novos.includes(p.status)?"aguardando":"";
@@ -285,6 +303,7 @@
         <span>${sp==="pago"?"✓ Pago":sp==="atrasado"?`⚠ Pagamento atrasado · era ${esc(dataBR(p.pag_vencimento))}`:`⏳ Pagamento pendente · combinado ${esc(dataBR(p.pag_vencimento))}`}</span>
         ${sp!=="pago"?`<div class="pag-acoes"><button class="btn" type="button" data-pago="${esc(p.numero)}">Marcar como pago</button>${zap?`<a class="btn claro" href="${zap}?text=${encodeURIComponent(`Oi, ${p.cliente_nome||""}! Passando para lembrar do pagamento do pedido ${p.numero}, de ${R(p.total)}, combinado para ${dataBR(p.pag_vencimento)}. Obrigada! 🧁`)}" target="_blank" rel="noopener noreferrer">Lembrar no WhatsApp</a>`:""}</div>`:""}
       </div>`:""}
+      ${zap&&!canc?mensagemPronta(p,zap):""}
       ${botoes?`<div class="pc-acoes">${botoes}</div>`:""}
       <details class="hist" data-hist="${esc(p.numero)}"><summary>Histórico</summary><ol class="hist-lista"><li class="hist-vazio">Carregando…</li></ol></details>
     </article>`;

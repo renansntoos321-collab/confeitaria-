@@ -430,6 +430,8 @@ async function enviar(){
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
   const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+  /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
+  try{sessionStorage.setItem("festaPendente",numero)}catch(_){}
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
@@ -441,6 +443,12 @@ async function enviar(){
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
 let festaFoco=null;
 function festa(numero){
+  /* O WhatsApp abre por cima do site: espera o cliente voltar para a animação não passar despercebida. */
+  if(document.visibilityState==="hidden"){
+    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(numero),350)};
+    document.addEventListener("visibilitychange",volta);return;
+  }
+  try{sessionStorage.removeItem("festaPendente")}catch(_){}
   $("festaNum").textContent=numero;
   const cf=$("festaConfete");cf.textContent="";
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -461,6 +469,9 @@ function fecharFesta(){
   setTimeout(()=>{f.hidden=true;$("meus").scrollIntoView({behavior:"smooth"})},250);
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharFesta()});
+/* Volta do WhatsApp quando a página tinha sido trocada (pop-up bloqueado). */
+addEventListener("pageshow",()=>{let n=null;try{n=sessionStorage.getItem("festaPendente")}catch(_){}
+  if(n&&/^P[A-Z0-9]{6,12}$/.test(n)&&$("festa").hidden)setTimeout(()=>festa(n),400)});
 async function copiar(b){
   const t=$(b.dataset.alvo).textContent;
   try{await navigator.clipboard.writeText(t)}catch(_){
