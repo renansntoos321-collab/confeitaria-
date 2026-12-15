@@ -92,7 +92,7 @@
   }
 
   /* ---------- 4) Entradas ao rolar ---------- */
-  const revela="[data-revela],.categoria,.cabeca,.titulo,.destaques,#fechado,#pedido .caixa,#meus .caixa,.rodape>*";
+  const revela="[data-revela],.categoria,.cabeca,.titulo,.prof,#fechado,#pedido .caixa,#meus .caixa,.rodape>*";
   gsap.set(revela,{opacity:0,y:40});
   ScrollTrigger.batch(revela,{start:"top 90%",once:true,
     onEnter:lote=>gsap.to(lote,{opacity:1,y:0,duration:.8,stagger:.08,ease:"power3.out",clearProps:"transform,opacity"})});
