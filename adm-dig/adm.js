@@ -163,8 +163,11 @@
   async function verificar(form,input){
     ocupado(form,true);aviso("");
     const {error}=await sb.auth.mfa.challengeAndVerify({factorId:factorPendente,code:input.value.trim()});
-    ocupado(form,false);input.value="";
-    if(error)return aviso(msgErro(error));
+    ocupado(form,false);
+    const S=window.DIGSlots;
+    if(error){aviso(msgErro(error));if(S)await S.estado(input,"erro");else input.value="";return}
+    if(S)await S.estado(input,"ok");
+    if(S)S.limpar(input);else input.value="";
     fluxo();
   }
   $("formMfaCadastro").addEventListener("submit",e=>{e.preventDefault();verificar(e.target,$("codigoCadastro"))});
