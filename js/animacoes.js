@@ -42,10 +42,6 @@
     addEventListener("resize",posicionar);
   }
 
-  // Faixa: duplica o conteúdo para o loop ficar contínuo
-  const mq=$("marquee");
-  if(mq)mq.innerHTML+=mq.innerHTML;
-
   if(reduz||!window.gsap)return;
   gsap.registerPlugin(ScrollTrigger);
 
@@ -68,7 +64,7 @@
   if(h)dividir(h);
   gsap.timeline({defaults:{ease:"power3.out"}})
     .from("#heroTitulo .w i",{yPercent:115,duration:.95,stagger:.07,ease:"power4.out"},.1)
-    .from(".hero .eyebrow,.hero-sub,.hero-ctas,.hero-info",{y:22,opacity:0,duration:.75,stagger:.1},.45)
+    .from(".hero-sub,.hero-ctas,.hero-info",{y:22,opacity:0,duration:.75,stagger:.1},.45)
     .from(".hero-foto",{scale:.9,opacity:0,duration:1.2,ease:"expo.out"},.15)
     .from(".flutuante,.selo",{opacity:0,filter:"blur(10px)",duration:.8,stagger:.15,clearProps:"filter,opacity"},.85);
   // Foto do hero desce mais devagar que a página (parallax)
@@ -81,14 +77,6 @@
       b.addEventListener("pointermove",e=>{const r=b.getBoundingClientRect();xTo((e.clientX-r.left-r.width/2)*.22);yTo((e.clientY-r.top-r.height/2)*.3)});
       b.addEventListener("pointerleave",()=>{xTo(0);yTo(0)});
     });
-  }
-
-  /* ---------- 3) ScrollVelocity: a faixa acelera conforme a rolagem ---------- */
-  const animFaixa=mq&&mq.getAnimations?mq.getAnimations()[0]:null;
-  if(animFaixa){
-    let alvo=1;
-    ScrollTrigger.create({onUpdate:s=>{alvo=1+Math.min(Math.abs(s.getVelocity())/350,5)}});
-    gsap.ticker.add(()=>{animFaixa.playbackRate+=(alvo-animFaixa.playbackRate)*.1;alvo+=(1-alvo)*.06});
   }
 
   /* ---------- 4) Entradas ao rolar ---------- */
