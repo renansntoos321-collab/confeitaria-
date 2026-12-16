@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" href="img/favicon.png?v=1">
 <link rel="apple-touch-icon" href="img/favicon.png?v=1">
-<link rel="stylesheet" href="css/site.css?v=20261215b">
+<link rel="stylesheet" href="css/site.css?v=20261216a">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="currentColor"/></symbol></svg>
@@ -105,18 +105,18 @@
   <div class="titulo"><div><p class="eyebrow">Quase lá</p><h3 id="tPedido">Meu pedido</h3></div></div>
   <div class="pedido-grid">
     <div class="caixa bloco-form">
-      <h5>Seus dados</h5>
+      <h4>Seus dados</h4>
       <div class="linha">
         <div><label for="nome">Seu nome</label><input id="nome" maxlength="40" placeholder="Nome" autocomplete="name"></div>
         <div><label for="tel">WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="tel-national"></div>
       </div>
-      <h5>Como você quer receber?</h5>
+      <h4>Como você quer receber?</h4>
       <div class="tipo-entrega" role="radiogroup" aria-label="Como você quer receber">
         <label><input type="radio" name="tipoEntrega" value="entrega" checked><span><b>🛵 Entrega</b><small>Levamos até você</small></span></label>
         <label><input type="radio" name="tipoEntrega" value="retirada"><span><b>🏠 Retirar no local</b><small>Você busca com a gente</small></span></label>
       </div>
       <div id="blocoEndereco">
-      <h5>Endereço</h5>
+      <h4>Endereço</h4>
       <div class="linha l73">
         <div><label for="cep">CEP</label><input id="cep" maxlength="9" inputmode="numeric" placeholder="00000-000" autocomplete="postal-code"></div>
         <div><label for="num">Número</label><input id="num" maxlength="8" placeholder="Nº"></div>
@@ -126,7 +126,7 @@
       <label for="comp">Complemento (opcional)</label><input id="comp" maxlength="40" autocomplete="address-line2">
       </div>
       <p class="aviso-retirada" id="avisoRetirada" hidden>📍 O endereço para retirada é combinado com a loja pelo WhatsApp, junto com a confirmação do pedido.</p>
-      <h5 id="tituloPrazo">Entrega</h5>
+      <h4 id="tituloPrazo">Entrega</h4>
       <p class="prazo" id="prazoTexto">Pedidos pagos até 12h são entregues no mesmo dia. Depois disso, em até 3 dias úteis.</p>
       <label class="opcao" id="opcaoData"><input type="checkbox" id="querData"><span>Preciso de uma data específica <small>(ex.: presente, aniversário)</small></span></label>
       <div id="blocoData" hidden>
@@ -136,7 +136,7 @@
         </div>
         <p class="aviso">⏰ Para o mesmo dia, só pedidos feitos até as 12h.</p>
       </div>
-      <h5>Pagamento</h5>
+      <h4>Pagamento</h4>
       <label for="pag" class="sr">Forma de pagamento</label>
       <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
       <label class="opcao"><input type="checkbox" id="aceitaWhats" checked><span>Quero receber as atualizações do pedido no meu WhatsApp</span></label>
