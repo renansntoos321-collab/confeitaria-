@@ -127,7 +127,7 @@
     factorPendente=data.id;
     const qr=String(data.totp.qr_code||"");
     const svg=qr.startsWith("<svg")||qr.startsWith("<?xml")?qr:qr.startsWith("data:image/svg+xml;utf-8,")?qr.slice(qr.indexOf(",")+1):null;
-    $("qrImg").src=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):qr;
+    $("qrImg").src=svg?"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg):qr;$("qrImg").hidden=false;
     $("qrSegredo").textContent=data.totp.secret;
     // otpauth:// abre direto o app Senhas (iPhone) ou o autenticador instalado.
     const uri=String(data.totp.uri||"");
