@@ -265,7 +265,7 @@ function resumir(){
   const T=$("tTotal");
   if(T.textContent!=R(total)){T.textContent=R(total);T.classList.remove("pop");void T.offsetWidth;T.classList.add("pop")}
   const n=Object.values(carrinho).reduce((a,b)=>a+b,0);
-  $("badge").textContent=n;$("badge").dataset.vazio=String(n===0);
+  $("badge").textContent=n;$("badge").dataset.vazio=String(n===0);$("badge").closest("button").setAttribute("aria-label","Ver meu pedido, "+n+(n===1?" item":" itens"));
   const barra=$("barraCarrinho");
   if(barra){$("barraQtd").textContent=n+(n===1?" item":" itens");$("barraTotal").textContent=R(total);barra.classList.toggle("tem",n>0)}
 }

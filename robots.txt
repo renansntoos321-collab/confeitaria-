@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://confeitaria.renansntoos321.workers.dev/sitemap.xml
