@@ -1,9 +1,10 @@
 // Avisa a dona da loja por e-mail quando entra um pedido (site ou painel).
-// Chamada pelo banco (gatilho em public.pedidos) só com o número do pedido.
-// Segurança: o pedido é "reivindicado" uma única vez e só nos primeiros 15 minutos,
-// então chamar de fora não revela nada nem gera e-mail repetido.
+// Chamada pelo banco (gatilho em public.pedidos) com o número do pedido e a chave interna
+// (cabeçalho x-aviso-chave, guardada em private.config_interna — nunca no código).
+// Segurança: sem a chave certa o banco não entrega nada; com ela, o pedido é "reivindicado"
+// uma única vez e só nos primeiros 15 minutos, então não há e-mail repetido.
 // Segredos (Supabase > Edge Functions > Secrets): RESEND_API_KEY e AVISO_EMAIL.
-const PAINEL = "https://renansntoos321-collab.github.io/confeitaria-/adm-dig/";
+const PAINEL = "https://confeitaria.renansntoos321.workers.dev/adm-dig/";
 
 const esc = (v: unknown) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
 const brl = (v: unknown) => "R$ " + Number(v || 0).toFixed(2).replace(".", ",");
@@ -23,6 +24,8 @@ async function rpc(url: string, key: string, fn: string, body: unknown) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ ok: false }, 405);
+  const chave = req.headers.get("x-aviso-chave") ?? "";
+  if (!/^[0-9a-f]{64}$/.test(chave)) return json({ ok: false }, 401);
   const texto = await req.text();
   if (texto.length > 200) return json({ ok: false }, 400);
   let numero = "";
@@ -33,7 +36,7 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL"), key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
   if (!resend || !para || !url || !key) return json({ ok: false, motivo: "e-mail não configurado" });
 
-  const linhas = await rpc(url, key, "srv_reivindicar_aviso", { p_numero: numero });
+  const linhas = await rpc(url, key, "srv_reivindicar_aviso", { p_numero: numero, p_chave: chave });
   const p = Array.isArray(linhas) ? linhas[0] : null;
   if (!p) return json({ ok: true, enviado: false });
 
@@ -67,7 +70,7 @@ Deno.serve(async (req) => {
   });
   if (!r.ok) {
     console.warn("aviso: resend HTTP", r.status, (await r.text()).slice(0, 300));
-    await rpc(url, key, "srv_liberar_aviso", { p_numero: numero }).catch(() => {});
+    await rpc(url, key, "srv_liberar_aviso", { p_numero: numero, p_chave: chave }).catch(() => {});
     return json({ ok: false, motivo: "falha no envio" }, 502);
   }
   return json({ ok: true, enviado: true });
