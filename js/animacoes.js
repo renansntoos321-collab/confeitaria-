@@ -65,8 +65,7 @@
   gsap.timeline({defaults:{ease:"power3.out"}})
     .from("#heroTitulo .w i",{yPercent:115,duration:.95,stagger:.07,ease:"power4.out"},.1)
     .from(".hero-sub,.hero-ctas,.hero-info",{y:22,opacity:0,duration:.75,stagger:.1},.45)
-    .from(".hero-foto",{scale:.9,opacity:0,duration:1.2,ease:"expo.out"},.15)
-    .from(".flutuante,.selo",{opacity:0,filter:"blur(10px)",duration:.8,stagger:.15,clearProps:"filter,opacity"},.85);
+    .from(".hero-foto",{scale:.9,opacity:0,duration:1.2,ease:"expo.out"},.15);
   // Foto do hero desce mais devagar que a página (parallax)
   gsap.to(".hero-foto",{yPercent:7,ease:"none",scrollTrigger:{trigger:".hero",start:"top top",end:"bottom top",scrub:true}});
 
