@@ -14,6 +14,12 @@
   const aoRolar=()=>header.classList.toggle("rolado",scrollY>12);
   addEventListener("scroll",aoRolar,{passive:true});aoRolar();
 
+  // Animações que repetem sem parar ficam pausadas enquanto a parte está fora da tela (alivia o celular)
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("fora",!e.isIntersecting)));
+    document.querySelectorAll(".hero,#fechado,#meus").forEach(el=>io.observe(el));
+  }
+
   // Menu fecha ao tocar fora
   document.addEventListener("click",e=>{if(!e.target.closest("#menu,header button"))fechaMenu();});
 

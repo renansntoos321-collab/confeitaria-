@@ -95,7 +95,7 @@ function montarCarrossel(itens){
 function pose(k){
   if(k===0)return {t:"translate3d(0,0,0) rotateY(0deg) scale(1)",o:1,f:"none",z:30};
   const v=Math.min(k,3);
-  return {t:`translate3d(${v*20}%,${-v*3}%,${-v*110}px) rotateY(${-v*8}deg) scale(${1-v*.07})`,o:k>3?0:1-v*.22,f:`blur(${v}px) saturate(${1-v*.15})`,z:30-k};
+  return {t:`translate3d(${v*20}%,${-v*3}%,${-v*110}px) rotateY(${-v*8}deg) scale(${1-v*.07})`,o:k>3?0:1-v*.22,f:"none",z:30-k};
 }
 function posicionar(){
   const n=prof.itens.length;
@@ -131,10 +131,12 @@ function profIr(alvo,dir){
 function autoCarrossel(){
   clearInterval(prof.timer);
   if(semMov()||prof.itens.length<2)return;
-  prof.timer=setInterval(()=>{if(document.visibilityState==="visible"&&!prof.pausa)profIr(prof.foco+1,1)},4200);
+  prof.timer=setInterval(()=>{if(document.visibilityState==="visible"&&!prof.pausa&&!prof.fora)profIr(prof.foco+1,1)},4200);
 }
 (()=>{
   const palco=$("profPalco");if(!palco)return;
+  // Carrossel só gira sozinho quando está na tela
+  if("IntersectionObserver" in window)new IntersectionObserver(es=>{prof.fora=!es[0].isIntersecting}).observe(palco);
   let x0=null,y0=0,t0=0;
   palco.addEventListener("pointerdown",e=>{x0=e.clientX;y0=e.clientY;t0=Date.now();prof.pausa=true});
   addEventListener("pointerup",e=>{
@@ -367,9 +369,16 @@ async function revalidar(){
 }
 
 const secs=["topo","cardapio","pedido","meus"];
+// Marca a aba do menu de baixo: no máximo 1 cálculo por quadro e só mexe na tela se a aba mudou
+let abaAtual="",abaPendente=false;
 addEventListener("scroll",()=>{
-  let at="topo";secs.forEach(s=>{if($(s).getBoundingClientRect().top<=140)at=s});
-  document.querySelectorAll("nav.abas a").forEach(a=>a.classList.toggle("on",a.dataset.s==at));
+  if(abaPendente)return;abaPendente=true;
+  requestAnimationFrame(()=>{
+    abaPendente=false;
+    let at="topo";secs.forEach(s=>{if($(s).getBoundingClientRect().top<=140)at=s});
+    if(at===abaAtual)return;abaAtual=at;
+    document.querySelectorAll("nav.abas a").forEach(a=>a.classList.toggle("on",a.dataset.s==at));
+  });
 },{passive:true});
 
 $("tel").addEventListener("input",e=>{
