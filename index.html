@@ -25,7 +25,7 @@
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/site.css?v=20261218a">
+<link rel="stylesheet" href="css/site.css?v=20261218b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"DIG Confeitaria","description":"Confeitaria e panificação artesanal: brownies, pudins, gelinhos e kits. Pedidos pelo site e WhatsApp.","url":"https://confeitaria.renansntoos321.workers.dev/","image":"https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg","logo":"https://confeitaria.renansntoos321.workers.dev/img/apple-touch-icon.png","servesCuisine":"Doces artesanais","currenciesAccepted":"BRL","paymentAccepted":"Pix, Dinheiro, Cartão"}</script>
 </head>
 <body>
@@ -66,9 +66,9 @@
 <section class="secao" aria-labelledby="tCategorias">
   <div class="cabeca" style="justify-content:center;text-align:center"><div><h3 id="tCategorias">Do que você tem <em>vontade?</em></h3></div></div>
   <div class="categorias" aria-label="Categorias">
-    <button class="categoria" type="button" aria-pressed="false" data-cat="brownie" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1504205758521-892897f3a28e?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>BROWNIES</button>
-    <button class="categoria" type="button" aria-pressed="false" data-cat="pudim" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>PUDINS</button>
-    <button class="categoria" type="button" aria-pressed="false" data-cat="gelinho" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>GELINHOS</button>
+    <button class="categoria" type="button" aria-pressed="false" data-cat="brownie" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1504205758521-892897f3a28e?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>Brownies</button>
+    <button class="categoria" type="button" aria-pressed="false" data-cat="pudim" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>Pudins</button>
+    <button class="categoria" type="button" aria-pressed="false" data-cat="gelinho" data-acao="atalhoCategoria"><b><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=240" alt="" loading="lazy"></b>Gelinhos</button>
   </div>
 </section>
 
@@ -123,8 +123,8 @@
       </div>
       <h4>Como você quer receber?</h4>
       <div class="tipo-entrega" role="radiogroup" aria-label="Como você quer receber">
-        <label><input type="radio" name="tipoEntrega" value="entrega" checked><span><b>🛵 Entrega</b><small>Levamos até você</small></span></label>
-        <label><input type="radio" name="tipoEntrega" value="retirada"><span><b>🏠 Retirar no local</b><small>Você busca com a gente</small></span></label>
+        <label><input type="radio" name="tipoEntrega" value="entrega" checked><span><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg>Entrega</b><small>Levamos até você</small></span></label>
+        <label><input type="radio" name="tipoEntrega" value="retirada"><span><b><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10l8-6 8 6v10H4zM10 20v-6h4v6"/></svg>Retirar no local</b><small>Você busca com a gente</small></span></label>
       </div>
       <div id="blocoEndereco">
       <h4>Endereço</h4>
@@ -136,7 +136,7 @@
       <label for="bairro">Bairro - Cidade</label><input id="bairro" maxlength="80">
       <label for="comp">Complemento (opcional)</label><input id="comp" maxlength="40" autocomplete="address-line2">
       </div>
-      <p class="aviso-retirada" id="avisoRetirada" hidden>📍 O endereço para retirada é combinado com a loja pelo WhatsApp, junto com a confirmação do pedido.</p>
+      <p class="aviso-retirada" id="avisoRetirada" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6-5.5-6-11a6 6 0 0112 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>O endereço para retirada é combinado com a loja pelo WhatsApp, junto com a confirmação do pedido.</span></p>
       <h4 id="tituloPrazo">Entrega</h4>
       <p class="prazo" id="prazoTexto">Pedidos pagos até 12h são entregues no mesmo dia. Depois disso, em até 3 dias úteis.</p>
       <label class="opcao" id="opcaoData"><input type="checkbox" id="querData"><span>Preciso de uma data específica <small>(ex.: presente, aniversário)</small></span></label>
@@ -145,13 +145,13 @@
           <div><label for="data">Data</label><input id="data" type="date"></div>
           <div><label for="hora">Horário</label><select id="hora"></select></div>
         </div>
-        <p class="aviso">⏰ Para o mesmo dia, só pedidos feitos até as 12h.</p>
+        <p class="aviso"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Para o mesmo dia, só pedidos feitos até as 12h.</span></p>
       </div>
       <h4>Pagamento</h4>
       <label for="pag" class="sr">Forma de pagamento</label>
       <select id="pag"><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select>
       <label class="opcao"><input type="checkbox" id="aceitaWhats" checked><span>Quero receber as atualizações do pedido no meu WhatsApp</span></label>
-      <p class="privacidade">🔒 Usamos seu nome, WhatsApp e endereço só para preparar, entregar e avisar sobre este pedido. Seus dados não são compartilhados.</p>
+      <p class="privacidade"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Usamos seu nome, WhatsApp e endereço só para preparar, entregar e avisar sobre este pedido. Seus dados não são compartilhados.</span></p>
     </div>
     <aside class="pedido-lado" aria-label="Resumo do pedido">
       <div class="caixa bloco-itens">
@@ -230,7 +230,7 @@
     <button type="button" class="btn festa-btn" data-acao="fecharFesta">Acompanhar meu pedido</button>
   </div>
 </div>
-<script src="js/app.js?v=20261218a"></script>
-<script src="js/animacoes.js?v=20261218a"></script>
+<script src="js/app.js?v=20261218b"></script>
+<script src="js/animacoes.js?v=20261218b"></script>
 </body>
 </html>
