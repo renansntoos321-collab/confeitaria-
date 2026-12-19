@@ -44,7 +44,7 @@ header .icone:hover{background:rgba(255,255,255,.16)}
 header .icone:active{transform:scale(.92)}
 .logo{display:flex;flex-direction:column;align-items:center;text-decoration:none;line-height:1}
 .logo h1{display:flex;align-items:center;gap:8px;font:600 24px/1 var(--serif);letter-spacing:6px;color:#fff}
-.logo h1 svg{width:14px;height:14px;color:var(--ouro);animation:bate 1.8s infinite}
+.logo h1 svg{width:14px;height:14px;color:var(--ouro);animation:bate 1.8s infinite;will-change:transform}
 .logo small{font-size:7.5px;letter-spacing:1.8px;margin-top:5px;color:var(--ouro)}
 .nav-desk{display:none}
 #badge{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;border-radius:10px;background:var(--rosa);color:#fff;font:700 11px/20px var(--sans);text-align:center;padding:0 5px;box-shadow:0 0 0 2px var(--choc);transition:transform var(--t-medio) var(--mola)}
@@ -79,7 +79,7 @@ header .icone:active{transform:scale(.92)}
 /* ---------- Hero (composição Framer + Aurora/SplitText do React Bits) ---------- */
 .hero{position:relative;overflow:hidden;margin-top:-74px;padding:calc(74px + clamp(28px,5vw,64px)) clamp(18px,5vw,64px) clamp(36px,5vw,72px);display:grid;gap:clamp(28px,4vw,56px);align-items:center;background:linear-gradient(180deg,#fdf2ee 0%,var(--bg) 100%)}
 .aurora{position:absolute;inset:0;pointer-events:none;z-index:0}
-.aurora span{position:absolute;border-radius:50%;opacity:.7;animation:aurora 18s ease-in-out infinite alternate}
+.aurora span{position:absolute;border-radius:50%;opacity:.7;will-change:transform;animation:aurora 18s ease-in-out infinite alternate}
 .aurora span:nth-child(1){width:60vw;height:60vw;max-width:720px;max-height:720px;left:-15%;top:-20%;background:radial-gradient(circle,rgba(244,170,190,.55),transparent 65%)}
 .aurora span:nth-child(2){width:50vw;height:50vw;max-width:620px;max-height:620px;right:-10%;top:10%;background:radial-gradient(circle,rgba(246,215,160,.6),transparent 65%);animation-duration:22s;animation-delay:-6s}
 .aurora span:nth-child(3){width:40vw;height:40vw;max-width:480px;max-height:480px;left:30%;bottom:-25%;background:radial-gradient(circle,rgba(250,200,210,.5),transparent 65%);animation-duration:26s;animation-delay:-12s}
@@ -424,12 +424,11 @@ body.sem-rolar{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
 
 /* Entrega ou retirada */
-.tipo-entrega{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.tipo-entrega{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
 .tipo-entrega label{position:relative;display:block;margin:0;cursor:pointer}
 .tipo-entrega input{position:absolute;top:0;left:0;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
-.tipo-entrega span{display:flex;flex-direction:column;gap:3px;height:100%;padding:14px;border:1.5px solid var(--borda);border-radius:16px;background:#fff;transition:border-color var(--t-rapido),background var(--t-rapido),box-shadow var(--t-rapido),transform var(--t-rapido) var(--mola)}
-.tipo-entrega b{font:700 14px/1.2 var(--sans);color:var(--txt)}
-.tipo-entrega small{font-size:12px;color:var(--cinza)}
+.tipo-entrega span{display:flex;align-items:center;justify-content:center;min-height:54px;height:100%;padding:12px 8px;text-align:center;border:1.5px solid var(--borda);border-radius:16px;background:#fff;transition:border-color var(--t-rapido),background var(--t-rapido),box-shadow var(--t-rapido),transform var(--t-rapido) var(--mola)}
+.tipo-entrega b{font:700 14px/1.2 var(--sans);color:var(--txt);white-space:nowrap}
 .tipo-entrega input:checked+span{border-color:var(--rosa);background:var(--rosa-bruma);box-shadow:0 0 0 3px rgba(196,55,95,.12)}
 .tipo-entrega input:focus-visible+span{outline:2px solid var(--rosa);outline-offset:2px}
 .tipo-entrega label:active span{transform:scale(.97)}
@@ -456,7 +455,7 @@ body.sem-rolar{overflow:hidden}
 .prof-palco{position:relative;height:clamp(340px,92vw,440px);perspective:1200px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .prof-palco:empty{background:var(--rosa-bruma);border-radius:var(--raio)}
 .prof-cartao{position:absolute;top:6%;left:50%;width:min(270px,64vw);margin-left:calc(min(270px,64vw) / -2 - 9%);aspect-ratio:4/5;border-radius:24px;overflow:hidden;background:var(--rosa-claro);box-shadow:0 26px 40px -22px rgba(43,22,19,.55);transform-style:preserve-3d;will-change:transform;cursor:pointer;
-  transition:transform var(--t-lento) var(--suave),opacity var(--t-medio) ease,filter var(--t-medio) ease}
+  transition:transform var(--t-lento) var(--suave),opacity var(--t-medio) ease}
 .prof-cartao img{width:100%;height:100%;object-fit:cover;pointer-events:none}
 .prof-cartao:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(43,22,19,0) 45%,rgba(43,22,19,.82));pointer-events:none}
 .prof-info{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:16px;color:#fff;display:grid;grid-template-columns:1fr auto;align-items:end;gap:4px 10px}
@@ -480,7 +479,11 @@ body.sem-rolar{overflow:hidden}
 /* Texto de exemplo dos campos com contraste suficiente */
 input::placeholder,textarea::placeholder{color:#6e5f5b;opacity:1}
 /* Ícones de traço no formulário (no lugar de emojis) */
-.tipo-entrega b .i{display:inline-block;vertical-align:-2px;margin-right:4px;width:16px!important;height:16px!important}
+.tipo-entrega b .i{display:inline-block;vertical-align:-3px;margin-right:5px;width:17px!important;height:17px!important}
 .tipo-entrega b .i,.aviso-retirada .i,.privacidade .i,.aviso .i{width:18px;height:18px;color:var(--rosa2)}
 .aviso-retirada,.privacidade,#blocoData .aviso{display:flex;gap:8px;align-items:flex-start}
 .aviso-retirada .i,.privacidade .i,#blocoData .aviso .i{margin-top:1px}
+@media (max-width:380px){.tipo-entrega b{font-size:13px}.tipo-entrega b .i{margin-right:4px;width:15px!important;height:15px!important}}
+
+/* Pausa animações contínuas fora da tela (ver js/animacoes.js) */
+.fora,.fora *{animation-play-state:paused!important}
