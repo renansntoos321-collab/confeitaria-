@@ -424,12 +424,11 @@ body.sem-rolar{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
 
 /* Entrega ou retirada */
-.tipo-entrega{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}
+.tipo-entrega{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
 .tipo-entrega label{position:relative;display:block;margin:0;cursor:pointer}
 .tipo-entrega input{position:absolute;top:0;left:0;opacity:0;width:1px;height:1px;min-height:0;padding:0;border:0;margin:0}
-.tipo-entrega span{display:flex;flex-direction:column;gap:3px;height:100%;padding:14px;border:1.5px solid var(--borda);border-radius:16px;background:#fff;transition:border-color var(--t-rapido),background var(--t-rapido),box-shadow var(--t-rapido),transform var(--t-rapido) var(--mola)}
-.tipo-entrega b{font:700 14px/1.2 var(--sans);color:var(--txt)}
-.tipo-entrega small{font-size:12px;color:var(--cinza)}
+.tipo-entrega span{display:flex;align-items:center;justify-content:center;min-height:54px;height:100%;padding:12px 8px;text-align:center;border:1.5px solid var(--borda);border-radius:16px;background:#fff;transition:border-color var(--t-rapido),background var(--t-rapido),box-shadow var(--t-rapido),transform var(--t-rapido) var(--mola)}
+.tipo-entrega b{font:700 14px/1.2 var(--sans);color:var(--txt);white-space:nowrap}
 .tipo-entrega input:checked+span{border-color:var(--rosa);background:var(--rosa-bruma);box-shadow:0 0 0 3px rgba(196,55,95,.12)}
 .tipo-entrega input:focus-visible+span{outline:2px solid var(--rosa);outline-offset:2px}
 .tipo-entrega label:active span{transform:scale(.97)}
@@ -480,7 +479,8 @@ body.sem-rolar{overflow:hidden}
 /* Texto de exemplo dos campos com contraste suficiente */
 input::placeholder,textarea::placeholder{color:#6e5f5b;opacity:1}
 /* Ícones de traço no formulário (no lugar de emojis) */
-.tipo-entrega b .i{display:inline-block;vertical-align:-2px;margin-right:4px;width:16px!important;height:16px!important}
+.tipo-entrega b .i{display:inline-block;vertical-align:-3px;margin-right:5px;width:17px!important;height:17px!important}
 .tipo-entrega b .i,.aviso-retirada .i,.privacidade .i,.aviso .i{width:18px;height:18px;color:var(--rosa2)}
 .aviso-retirada,.privacidade,#blocoData .aviso{display:flex;gap:8px;align-items:flex-start}
 .aviso-retirada .i,.privacidade .i,#blocoData .aviso .i{margin-top:1px}
+@media (max-width:380px){.tipo-entrega b{font-size:13px}.tipo-entrega b .i{margin-right:4px;width:15px!important;height:15px!important}}
