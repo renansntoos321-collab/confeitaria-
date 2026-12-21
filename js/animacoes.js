@@ -45,6 +45,8 @@
       ind.style.transform=`translateX(${on.offsetLeft}px)`;
     };
     new MutationObserver(posicionar).observe(chips,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]});
+    // Remede quando o cardápio abre: fechado, os filtros têm largura zero e o destaque sumia
+    if(window.ResizeObserver)new ResizeObserver(posicionar).observe(chips);
     addEventListener("resize",posicionar);
   }
 
