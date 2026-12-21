@@ -538,7 +538,9 @@ async function enviar(){
   const taxa=Number(res.r_frete||0),km=res.r_km===null||res.r_km===undefined?null:Number(res.r_km);
   const linhaFrete=km===null?"":`\n*Entrega (${kmTxt(km)}):* ${taxa?R(taxa):"grátis"}`;
   const itensConfirmados=String(res.r_itens||"").split("; ").filter(Boolean);
-  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:ret?"*Retirada:* no prazo padrão da loja":"*Entrega:* no prazo padrão da loja"}\n*Chave de acompanhamento:* ${token}\n\n${ret?"*🏠 Vou retirar no local*":`*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}`}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
+  /* Link de acompanhamento: a chave vai depois do "#", parte que o navegador nunca envia a servidor nenhum. */
+  const linkAcomp=location.origin+location.pathname+"#acompanhar="+numero+"-"+token;
+  const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:ret?"*Retirada:* no prazo padrão da loja":"*Entrega:* no prazo padrão da loja"}\n*Acompanhe seu pedido:* ${linkAcomp}\n\n${ret?"*🏠 Vou retirar no local*":`*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}`}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
   /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
   try{sessionStorage.setItem("festaPendente",numero)}catch(_){}
@@ -608,7 +610,7 @@ async function desenharMeus(){
     const canc=p.status=="Cancelado"||p.status=="Recusado",ent=p.status=="Entregue";
     const ET=p.tipo_entrega==="retirada"?ETAPAS_RETIRADA:ETAPAS;
     const idx=ET.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
-    return `<div class="ped"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
+    return `<div class="ped" data-numero="${esc(p.numero)}"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
       ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}${p.tipo_entrega==="retirada"?" · 🏠 Retirada no local":""}</p>
@@ -640,6 +642,21 @@ async function buscarNumero(){
   if(!p)return alert("Pedido não encontrado ou chave de acesso incorreta.");
   guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
 }
+/* Abrir o pedido pelo link da mensagem do WhatsApp (#acompanhar=NÚMERO-CHAVE), sem digitar nada. */
+async function abrirPeloLink(){
+  const m=location.hash.match(/^#acompanhar=(P[A-HJ-NP-Z2-9]{10})-([0-9a-f]{64})$/);
+  if(!m)return;
+  history.replaceState(null,"",location.pathname+location.search+"#meus"); /* tira a chave da barra de endereço */
+  const [,numero,token]=m;
+  const p=await consultar(numero,token);
+  if(p)guardar(numero,token);
+  await desenharMeus();
+  const sec=$("meus");if(!sec)return;
+  sec.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"start"});
+  const card=sec.querySelector('.ped[data-numero="'+numero+'"]');
+  if(card){card.classList.add("chegou");setTimeout(()=>card.classList.remove("chegou"),2600)}
+  else $("meusPedidos").insertAdjacentHTML("afterbegin",'<p class="aviso">Não consegui abrir esse pedido agora. Confira sua internet e toque no link de novo, ou fale com a loja.</p>');
+}
 let atualizandoPedidos=false;
 setInterval(async()=>{if(document.visibilityState!=="visible"||!guardados().length||atualizandoPedidos)return;atualizandoPedidos=true;try{await desenharMeus()}finally{atualizandoPedidos=false}},45000);
 
@@ -662,7 +679,7 @@ function reiniciarCaptcha(){
   try{if(captchaId!==null&&window.turnstile)window.turnstile.reset(captchaId)}catch(_){}
 }
 
-medir();carregarConfig();carregar();desenharMeus();resumir();iniciarCaptcha();montarVitrine();
+medir();carregarConfig();carregar();desenharMeus();abrirPeloLink();resumir();iniciarCaptcha();montarVitrine();
 
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={
