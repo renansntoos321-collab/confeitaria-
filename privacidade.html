@@ -4,13 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; script-src 'none'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; script-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:">
 <title>Privacidade e cookies · DIG Confeitaria</title>
 <meta name="description" content="Como a DIG Confeitaria usa seus dados nos pedidos: o que coletamos, para que usamos e seus direitos pela LGPD.">
-<link rel="canonical" href="https://confeitaria.renansntoos321.workers.dev/privacidade.html">
+<link rel="canonical" href="https://confeitaria.renansntoos321.workers.dev/privacidade">
 <meta name="theme-color" content="#2b1613">
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=20261221a">
 <style>
   .pag-priv{max-width:760px;margin:0 auto;padding:40px 20px 80px}
   .pag-priv h1{font:600 clamp(32px,7vw,46px)/1.1 var(--serif);color:var(--choc);margin:10px 0 8px}
@@ -48,9 +47,10 @@
 
   <h2>Serviços de terceiros</h2>
   <ul>
-    <li><b>Cloudflare Turnstile</b>: verificação anti-robô na hora de enviar o pedido, para evitar pedidos falsos.</li>
+    <li><b>Cloudflare</b>: hospeda o site e faz a verificação anti-robô (Turnstile) na hora de enviar o pedido, para evitar pedidos falsos.</li>
     <li><b>ViaCEP</b>: preenche o endereço a partir do CEP que você digitar.</li>
-    <li><b>Google Fonts</b>: carrega as fontes do site.</li>
+    <li><b>Resend</b>: envia para a loja um e-mail avisando que chegou um pedido novo, com os dados desse pedido (nome, WhatsApp, itens e endereço). O e-mail vai só para a loja.</li>
+    <li><b>Unsplash</b>: algumas fotos ilustrativas do site são carregadas de lá, então o Unsplash recebe o endereço IP de quem visita, como qualquer serviço que entrega imagens.</li>
     <li><b>WhatsApp</b>: usado para falar com você sobre o pedido.</li>
   </ul>
 

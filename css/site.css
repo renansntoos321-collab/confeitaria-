@@ -2,6 +2,15 @@
    Referências: Uiverse (botões, cards, campos), React Bits (efeitos adaptados em JS puro),
    Framer (composição: hero dividido, bento, header flutuante) e GSAP (animações em js/animacoes.js). */
 
+/* Fontes no próprio site (antes vinham do Google Fonts): mais rápido e o Google não recebe o IP do visitante.
+   DM Sans e Fraunces, licença SIL OFL 1.1 (fonts/LICENCA-FONTES.txt). */
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("../fonts/dm-sans-latin.woff2?v=1") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"DM Sans";font-style:normal;font-weight:400 700;font-display:swap;src:url("../fonts/dm-sans-latin-ext.woff2?v=1") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/fraunces-600-latin.woff2?v=1") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Fraunces";font-style:normal;font-weight:600;font-display:swap;src:url("../fonts/fraunces-600-latin-ext.woff2?v=1") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:600;font-display:swap;src:url("../fonts/fraunces-600-italico-latin.woff2?v=1") format("woff2");unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:"Fraunces";font-style:italic;font-weight:600;font-display:swap;src:url("../fonts/fraunces-600-italico-latin-ext.woff2?v=1") format("woff2");unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+
 :root{
   --bg:#fbf5ef;--creme:#fffaf5;--branco:#fff;
   --choc:#2b1613;--choc2:#4a2a24;
@@ -219,6 +228,8 @@ input:focus,select:focus{outline:none;border-color:var(--rosa);background:#fff;b
 input:disabled{opacity:.7}
 .linha{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
 .linha.l73{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.cep-msg{margin:8px 0 0;font:600 13px/1.45 var(--sans);color:var(--rosa2)}
+.cep-msg:empty{display:none}
 .linha>div,.linha>input,.linha>button{min-width:0}
 .linha>.btn.claro{min-height:50px;border-radius:14px}
 .prazo{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--choc2);background:var(--rosa-bruma);border:1px solid #f2d3db;border-radius:14px;padding:12px 14px;margin-top:10px}

@@ -14,7 +14,22 @@
   Cache-Control: no-cache
 /privacidade.html
   Cache-Control: no-cache
+/privacidade
+  Cache-Control: no-cache
 /adm-dig/
   Cache-Control: no-cache
 /adm-dig/index.html
   Cache-Control: no-cache
+
+# Arquivos com versão no endereço (?v=...): o celular guarda e não pergunta de novo.
+# REGRA: ao mudar qualquer arquivo destas pastas, trocar o ?v= em TODAS as páginas que o usam.
+/css/*
+  Cache-Control: public, max-age=31536000, immutable
+/js/*
+  Cache-Control: public, max-age=31536000, immutable
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Imagens do site: guardadas por 1 semana (ao trocar uma imagem, trocar também o ?v=).
+/img/*
+  Cache-Control: public, max-age=604800

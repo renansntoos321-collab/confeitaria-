@@ -388,10 +388,19 @@ $("tel").addEventListener("input",e=>{
 $("cep").addEventListener("input",async e=>{
   let v=e.target.value.replace(/\D/g,"").slice(0,8);
   e.target.value=v.length>5?v.slice(0,5)+"-"+v.slice(5):v;
-  if(v.length==8){try{
-    const d=await (await fetch("https://viacep.com.br/ws/"+v+"/json/")).json();
-    if(!d.erro){$("rua").value=d.logradouro||"";$("bairro").value=((d.bairro||"")+" - "+(d.localidade||"")).slice(0,80)}
-  }catch(_){}}
+  /* Busca o endereço pelo CEP; se não achar ou o serviço falhar, avisa e o cliente digita. */
+  const aviso=$("cepMsg");
+  if(v.length<8){aviso.textContent="";return}
+  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),6000);
+  try{
+    const d=await (await fetch("https://viacep.com.br/ws/"+v+"/json/",{signal:ctrl.signal})).json();
+    if($("cep").value.replace(/\D/g,"")!==v)return;
+    if(d.erro){aviso.textContent="Não achei esse CEP. Confira os números ou preencha a rua e o bairro.";return}
+    $("rua").value=d.logradouro||"";$("bairro").value=((d.bairro||"")+" - "+(d.localidade||"")).slice(0,80);
+    aviso.textContent=d.logradouro?"":"Esse CEP vale para a cidade toda: preencha o nome da rua.";
+  }catch(_){
+    if($("cep").value.replace(/\D/g,"")===v)aviso.textContent="Não consegui buscar o CEP agora. Preencha a rua e o bairro.";
+  }finally{clearTimeout(timer)}
 });
 function dataSaoPaulo(){
   const p=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
