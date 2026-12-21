@@ -122,6 +122,50 @@
     }
   },true);
 
+  /* ---------- 9) A foto do doce "voa" até a barra rosa (celular) ou a sacola (computador) ---------- */
+  let voando=0;
+  document.addEventListener("click",e=>{
+    const b=e.target.closest('[data-mudar][data-delta="1"]');
+    if(!b||voando>=3)return;
+    // Origem: a foto do cartão (lida antes do botão ser redesenhado)
+    const img=b.closest(".card,.prof-cartao")?.querySelector("img");
+    const ro=(img&&img.getBoundingClientRect().width?img:b).getBoundingClientRect();
+    const x0=ro.left+ro.width/2,y0=ro.top+ro.height/2;
+    const src=img&&img.currentSrc;
+    // Destino: calculado no quadro seguinte, quando o carrinho já foi atualizado
+    requestAnimationFrame(()=>{
+      const barra=$("barraCarrinho");
+      let alvo=null,rd=null;
+      if(barra&&getComputedStyle(barra).display!=="none"&&barra.classList.contains("tem")&&!barra.classList.contains("oculta")){
+        alvo=$("barraTotal");rd=alvo.getBoundingClientRect();
+        // A barra pode ainda estar subindo: usa a posição final (sem o deslocamento da animação)
+        const t=getComputedStyle(barra).transform;
+        const dy=t&&t!=="none"?new DOMMatrixReadOnly(t).m42:0;
+        rd={left:rd.left,top:rd.top-dy,width:rd.width,height:rd.height};
+      }else{
+        alvo=document.querySelector("header .carrinho");rd=alvo&&alvo.getBoundingClientRect();
+      }
+      /* Só voa se o destino estiver na tela; se não, o carrinho atualiza sem o voo. */
+      if(!alvo||!rd||!rd.width||rd.top<0||rd.top+rd.height>innerHeight)return;
+      const x1=rd.left+Math.min(rd.width/2,28),y1=rd.top+rd.height/2;
+      const v=document.createElement("span");
+      v.className="voo";v.setAttribute("aria-hidden","true");
+      if(src)v.style.backgroundImage=`url("${src.replace(/["\\]/g,"")}")`;else v.classList.add("sem-foto");
+      v.style.left=x0+"px";v.style.top=y0+"px";
+      document.body.append(v);voando++;
+      const dur=.72;
+      gsap.timeline({onComplete:()=>{
+        v.remove();voando--;
+        gsap.fromTo(alvo,{scale:1},{scale:1.18,duration:.14,yoyo:true,repeat:1,ease:"power2.out",clearProps:"transform"});
+      }})
+        .fromTo(v,{scale:.4,opacity:0},{scale:1,opacity:1,duration:.16,ease:"power2.out"},0)
+        .to(v,{x:x1-x0,duration:dur,ease:"power1.inOut"},.08)
+        .to(v,{y:y1-y0,duration:dur,ease:"back.in(1.7)"},.08)
+        .to(v,{scale:.3,duration:dur,ease:"power2.in"},.08)
+        .to(v,{opacity:0,duration:.14},.08+dur-.12);
+    });
+  },true);
+
   /* ---------- 8) Selo do carrinho dá um "pulinho" ao adicionar ---------- */
   const mu=window.mudar;
   window.mudar=function(id,d){mu(id,d);if(d>0)gsap.fromTo("#badge",{scale:1.6},{scale:1,duration:.5,ease:"back.out(3)",clearProps:"transform"});};
