@@ -407,11 +407,11 @@ body.sem-rolar{overflow:hidden}
 .festa[hidden]{display:none}
 .festa-fundo{position:fixed;inset:0;background:rgba(43,22,19,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity var(--t-medio)}
 .festa.on .festa-fundo{opacity:1}
-.festa-cartao{position:relative;width:100%;max-width:400px;min-width:0;margin:auto 0;background:var(--creme);border-radius:10px;padding:26px 22px 20px;text-align:left;box-shadow:0 30px 70px -20px rgba(43,22,19,.6);opacity:0;transform:translateY(30px) scale(.94);transition:opacity var(--t-medio),transform var(--t-medio) var(--mola)}
-/* Borda serrilhada em cima e embaixo: cara de notinha. */
-.festa-cartao::before,.festa-cartao::after{content:"";position:absolute;left:0;right:0;height:9px;background:radial-gradient(circle at 7px -3px,transparent 7px,var(--creme) 7.5px);background-size:14px 9px;background-repeat:repeat-x}
-.festa-cartao::before{top:-8px;transform:rotate(180deg)}
-.festa-cartao::after{bottom:-8px}
+.festa-cartao{position:relative;width:100%;max-width:400px;min-width:0;margin:auto 0;background:var(--creme);border-radius:0;padding:26px 22px 20px;text-align:left;box-shadow:0 30px 70px -20px rgba(43,22,19,.6);opacity:0;transform:translateY(30px) scale(.94);transition:opacity var(--t-medio),transform var(--t-medio) var(--mola)}
+/* Borda serrilhada em cima e embaixo, como papel de notinha: dentes para fora, colados no cartão. */
+.festa-cartao::before,.festa-cartao::after{content:"";position:absolute;left:0;right:0;height:8px;background:conic-gradient(from -45deg at 50% 100%,transparent,var(--creme) 2deg 88deg,transparent 90deg) 50% 0/16px 8px repeat-x}
+.festa-cartao::before{bottom:calc(100% - 1px);transform:scaleY(-1)}
+.festa-cartao::after{top:calc(100% - 1px)}
 .festa.on .festa-cartao{opacity:1;transform:none}
 .festa-ok{width:52px;height:52px;display:block;margin:0 auto 4px}
 .festa-ok circle{fill:var(--rosa-claro);stroke:var(--rosa);stroke-width:2.5;stroke-dasharray:145;stroke-dashoffset:145}
@@ -432,13 +432,13 @@ body.sem-rolar{overflow:hidden}
 .rc-div{border:0;border-top:1.5px dashed var(--borda);margin:14px 0}
 .rc-itens{display:flex;flex-direction:column;gap:9px}
 .rc-item{display:flex;justify-content:space-between;gap:10px;font-size:14px}
-.rc-item .q{color:var(--rosa2);font-weight:700;font-variant-numeric:tabular-nums}
+.rc-item .q{min-width:20px;color:var(--rosa2);font-weight:700;font-variant-numeric:tabular-nums}
 .rc-item .n{flex:1;min-width:0}
 .rc-item .p{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rc-totais{display:flex;flex-direction:column;gap:6px}
 .rc-lin{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--cinza)}
 .rc-lin .v{font-variant-numeric:tabular-nums;color:var(--txt)}
-.rc-lin.desc .v{color:var(--ok)}
+.rc-lin.rc-cupom .v{color:var(--ok)}
 .rc-lin.grande{align-items:baseline;margin-top:8px;padding-top:12px;border-top:2px solid var(--choc)}
 .rc-lin.grande span{font:600 15px var(--sans);letter-spacing:.04em;color:var(--choc)}
 .rc-lin.grande .v{font:600 23px/1 var(--serif);color:var(--rosa2)}
@@ -473,7 +473,7 @@ body.sem-rolar{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}.festa.on .festa-confete b,.festa.on .festa-confete i{animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
 /* Imprimir só o comprovante (quando o modal está aberto). */
 @media print{
-  body.sem-rolar header,body.sem-rolar main,body.sem-rolar footer{display:none!important}
+  body.sem-rolar>*:not(.festa):not(svg){display:none!important}
   body.sem-rolar{overflow:visible!important}
   body.sem-rolar .festa-fundo,body.sem-rolar .festa-confete,body.sem-rolar .festa-ok,body.sem-rolar .rc-acoes,body.sem-rolar .festa-btn{display:none!important}
   body.sem-rolar .festa{position:static!important;padding:0}

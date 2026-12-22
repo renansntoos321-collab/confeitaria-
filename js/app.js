@@ -585,7 +585,7 @@ function festa(dados){
     if(recibo.subtotal!==undefined&&(temDesc||temFrete))
       tot+=`<div class="rc-lin"><span>Subtotal</span><span class="v">${R(recibo.subtotal)}</span></div>`;
     if(temDesc)
-      tot+=`<div class="rc-lin desc"><span>Cupom ${esc(recibo.cupom||"")}</span><span class="v">− ${R(recibo.desconto)}</span></div>`;
+      tot+=`<div class="rc-lin rc-cupom"><span>Cupom ${esc(recibo.cupom||"")}</span><span class="v">− ${R(recibo.desconto)}</span></div>`;
     if(temFrete)
       tot+=`<div class="rc-lin"><span>Entrega${recibo.km!==null&&recibo.km!==undefined?" ("+kmTxt(recibo.km)+")":""}</span><span class="v">${Number(recibo.frete)?R(recibo.frete):"grátis"}</span></div>`;
     tot+=`<div class="rc-lin grande"><span>TOTAL</span><span class="v">${R(recibo.total)}</span></div>`;
