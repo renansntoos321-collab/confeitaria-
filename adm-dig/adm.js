@@ -46,7 +46,7 @@
   const aReceber=()=>pedidos.filter(p=>p.pag_status==="pendente"&&!["Cancelado","Recusado"].includes(p.status));
   const COLS="numero,criado_em,status,itens,subtotal,desconto,cupom,total,para_quando,data_especifica,cliente_nome,cliente_whatsapp,entrega_cep,entrega_rua,entrega_numero,entrega_complemento,entrega_bairro,pagamento,aceita_whatsapp,taxa_entrega,entrega_km,origem,tipo_entrega,pag_status,pag_vencimento,pago_em,observacao";
 
-  let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null,trocandoMfa=false;
+  let pedidos=[],aba="novos",conhecidos=null,canal=null,tRecarga=null,factorPendente=null;
   const INATIV_MS=30*60*1000; /* desconecta após 30 min sem uso */
   let tInativ=null,ultAtiv=0,primeiraVez=true;
 
@@ -108,7 +108,6 @@
     const {data:{user}}=await sb.auth.getUser();
     if(user&&user.user_metadata&&user.user_metadata.trocar_senha)return mostrar("telaSenha");
 
-    $("acEmail").textContent=(user&&user.email)||"seu e-mail";
     const {data:ehAdm,error:e2}=await sb.rpc("eh_admin");
     if(e2||ehAdm!==true){
       await sb.auth.signOut();
@@ -118,19 +117,13 @@
     abrirPainel();
   }
 
-  /* troca=true: a pessoa já está no painel e quer um código novo. O antigo só é apagado
-     depois que o novo foi confirmado, então a conta nunca fica sem o segundo fator. */
-  async function cadastrarSegundoFator(troca){
-    trocandoMfa=troca===true;
+  async function cadastrarSegundoFator(){
     const {data:lista}=await sb.auth.mfa.listFactors();
     for(const f of (lista&&lista.all)||[]){
       if(f.status!=="verified")await sb.auth.mfa.unenroll({factorId:f.id});
     }
-    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",issuer:"DIG Confeitaria",friendlyName:"DIG ADM "+new Date().toISOString().slice(0,19)});
-    if(error){
-      if(trocandoMfa){trocandoMfa=false;return toast(msgErro(error))}
-      aviso(msgErro(error));return mostrar("telaLogin");
-    }
+    const {data,error}=await sb.auth.mfa.enroll({factorType:"totp",friendlyName:"DIG ADM"});
+    if(error){aviso(msgErro(error));return mostrar("telaLogin")}
     factorPendente=data.id;
     const qr=String(data.totp.qr_code||"");
     const svg=qr.startsWith("<svg")||qr.startsWith("<?xml")?qr:qr.startsWith("data:image/svg+xml;utf-8,")?qr.slice(qr.indexOf(",")+1):null;
@@ -140,33 +133,8 @@
     const uri=String(data.totp.uri||"");
     $("qrLink").href=uri.startsWith("otpauth://")?uri:"#";
     $("qrLink").hidden=!uri.startsWith("otpauth://");
-    $("mfaTitulo").textContent=trocandoMfa?"Trocar o autenticador":"Ative a verificação em duas etapas";
-    $("mfaTroca").hidden=$("mfaCancelar").hidden=!trocandoMfa;
     mostrar("telaMfaCadastro");
-    if(trocandoMfa)scrollTo(0,0);
     (window.DIGSlots?DIGSlots.focar($("codigoCadastro")):$("codigoCadastro").focus());
-  }
-
-  $("bTrocarMfa").addEventListener("click",async e=>{
-    const b=e.currentTarget;b.disabled=true;
-    try{await cadastrarSegundoFator(true)}finally{b.disabled=false}
-  });
-  $("mfaCancelar").addEventListener("click",async()=>{
-    const id=factorPendente;trocandoMfa=false;factorPendente=null;
-    if(window.DIGSlots)DIGSlots.limpar($("codigoCadastro"));else $("codigoCadastro").value="";
-    if(id)await sb.auth.mfa.unenroll({factorId:id}).catch(()=>{});
-    fluxo();
-  });
-  /* Apaga os códigos antigos (tenta 2 vezes). Devolve false se algum ficou. */
-  async function apagarFatoresAntigos(novo){
-    for(let i=0;i<2;i++){
-      const {data,error}=await sb.auth.mfa.listFactors();
-      const velhos=((data&&data.all)||[]).filter(f=>f.id!==novo);
-      if(!error&&!velhos.length)return true;
-      for(const f of velhos)await sb.auth.mfa.unenroll({factorId:f.id});
-    }
-    const {data,error}=await sb.auth.mfa.listFactors();
-    return !error&&!((data&&data.all)||[]).some(f=>f.id!==novo);
   }
 
   $("qrCopiar").addEventListener("click",async()=>{
@@ -176,8 +144,7 @@
 
   async function pedirCodigo(){
     const {data,error}=await sb.auth.mfa.listFactors();
-    /* se houver mais de um, vale o mais novo */
-    const f=data&&data.totp&&[...data.totp].sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")))[0];
+    const f=data&&data.totp&&data.totp[0];
     if(error||!f){aviso(msgErro(error));return cadastrarSegundoFator()}
     factorPendente=f.id;
     mostrar("telaMfaCodigo");
@@ -201,12 +168,6 @@
     if(error){aviso(msgErro(error));if(S)await S.estado(input,"erro");else input.value="";return}
     if(S)await S.estado(input,"ok");
     if(S)S.limpar(input);else input.value="";
-    if(trocandoMfa){
-      trocandoMfa=false;
-      const limpo=await apagarFatoresAntigos(factorPendente);
-      await fluxo();
-      return limpo?toast("Autenticador trocado. Pode apagar o código antigo do app."):aviso("O código novo já vale, mas não consegui apagar o antigo. Toque em “Trocar o autenticador” de novo mais tarde.");
-    }
     fluxo();
   }
   $("formMfaCadastro").addEventListener("submit",e=>{e.preventDefault();verificar(e.target,$("codigoCadastro"))});
@@ -244,7 +205,7 @@
     marcarAtividade();
   });
   async function encerrarSessao(msg){
-    pararInativ();trocandoMfa=false;
+    pararInativ();
     if(canal){sb.removeChannel(canal);canal=null}
     try{await sb.auth.signOut()}catch(_){}
     pedidos=[];conhecidos=null;

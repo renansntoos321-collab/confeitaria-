@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="icone-180.png">
 <link rel="icon" href="icone-180.png">
 <link rel="stylesheet" href="../css/site.css?v=20261222g">
-<link rel="stylesheet" href="adm.css?v=20261222a">
+<link rel="stylesheet" href="adm.css?v=20261218b">
 </head>
 <body class="adm entrada abrindo">
 
@@ -43,21 +43,19 @@
 
   <!-- 2) Cadastrar o segundo fator -->
   <section class="tela caixa" id="telaMfaCadastro" hidden>
-    <p class="caixa-titulo" id="mfaTitulo">Ative a verificação em duas etapas</p>
-    <p class="aviso" id="mfaTroca" hidden>O código antigo continua valendo até você ativar o novo. Depois de ativar, apague o antigo do seu app.</p>
+    <p class="caixa-titulo">Ative a verificação em duas etapas</p>
     <ol class="passos">
       <li>Abra um app autenticador no seu celular (Senhas do iPhone, Google Authenticator ou Authy).</li>
       <li>Neste celular: toque em <b>Adicionar ao app de senhas</b>. Em outro aparelho: escaneie o QR Code.</li>
       <li>Digite o código de 6 dígitos que aparecer no app.</li>
     </ol>
     <div class="qr"><img id="qrImg" alt="QR Code da verificação em duas etapas" hidden></div>
-    <a class="btn btn-otp" id="qrLink" href="#">Adicionar ao app de senhas</a>
+    <a class="btn btn-otp" id="qrLink" href="#">Adicionar ao app de senhas deste celular</a>
     <p class="segredo">Código manual: <code id="qrSegredo"></code> <button class="copiar" type="button" id="qrCopiar">Copiar</button></p>
     <form id="formMfaCadastro">
       <label for="codigoCadastro">Código de 6 dígitos</label>
       <input id="codigoCadastro" inputmode="numeric" autocomplete="one-time-code" required>
       <button class="btn" type="submit">Ativar</button>
-      <button class="btn claro" type="button" id="mfaCancelar" hidden>Voltar sem trocar</button>
     </form>
   </section>
 
@@ -198,12 +196,6 @@
           <p class="aviso" id="cfgMsg" role="status"></p>
         </form>
       </div>
-      <div id="abaAcesso" class="caixa">
-        <p class="caixa-titulo">Seu acesso</p>
-        <p class="mini">Você entra com <b id="acEmail">—</b>, a senha do painel e o código do app autenticador.</p>
-        <button class="btn claro" type="button" id="bTrocarMfa">Trocar o autenticador</button>
-        <p class="mini">Use para mudar de celular, de app ou de conta. O novo código sai com o e-mail acima.</p>
-      </div>
       <div id="abaEntrega" class="caixa">
         <p class="caixa-titulo">Entrega e frete</p>
         <p class="mini">A distância é calculada pela rota de carro, do endereço da loja até o do cliente. O endereço da loja fica guardado só aqui no painel; o site não mostra.</p>
@@ -257,7 +249,7 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="../js/vendor/supabase.js?v=20261218b"></script>
-<script src="adm.js?v=20261222a"></script>
+<script src="adm.js?v=20261218b"></script>
 <script src="gestao.js?v=20261218b"></script>
 <script src="adm-anim.js?v=20261218b"></script>
 <script src="adm-slots.js?v=20261218b"></script>
