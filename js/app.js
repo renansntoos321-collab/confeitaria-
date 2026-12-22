@@ -542,33 +542,80 @@ async function enviar(){
   const linkAcomp=location.origin+location.pathname+"#acompanhar="+numero+"-"+token;
   const msg=`*Pedido ${numero} — Confeitaria*\n\n*Itens*\n${itensConfirmados.join("\n")}\n\n*Subtotal:* ${R(subtotal)}${desc?`\n*Cupom ${cupomAt.codigo}:* − ${R(desc)}`:""}${linhaFrete}\n*TOTAL:* ${R(total)}\n*Pagamento:* ${$("pag").value}\n*Status:* Aguardando aprovação\n\n${quando?`*Data específica:* ${quando}`:ret?"*Retirada:* no prazo padrão da loja":"*Entrega:* no prazo padrão da loja"}\n*Acompanhe seu pedido:* ${linkAcomp}\n\n${ret?"*🏠 Vou retirar no local*":`*Entrega*\n${$("rua").value}, ${$("num").value}${$("comp").value?" - "+$("comp").value:""}\n${$("bairro").value}\nCEP ${$("cep").value}`}\n\n*Cliente*\n${$("nome").value}\n${$("tel").value}`;
   const url="https://wa.me/"+WHATS+"?text="+encodeURIComponent(msg);
+  /* Comprovante do pedido (só situação e itens, sem dado pessoal): mostrado na confirmação
+     e guardado para reaparecer se o cliente voltar do WhatsApp. */
+  const recibo={numero,data:Date.now(),itens:itensConfirmados,subtotal,desconto:desc,
+    cupom:desc>0?((cupomAt&&cupomAt.codigo)||null):null,frete:km===null?null:taxa,km,total,
+    pagamento:$("pag").value,tipo:ret?"retirada":"entrega",status:"Aguardando aprovação"};
   /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
-  try{sessionStorage.setItem("festaPendente",numero)}catch(_){}
+  try{sessionStorage.setItem("festaPendente",numero);sessionStorage.setItem("festaReciboV1",JSON.stringify(recibo))}catch(_){}
   if(w)w.location.href=url;else location.href=url;
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
   liberarEnvio();
-  festa(numero);
+  festa(recibo);
 }
 
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
 let festaFoco=null;
-function festa(numero){
+/* Uma linha do comprovante: "2x Nome — R$ 9,00" vira quantidade · nome · preço. */
+function linhaRecibo(s){
+  const m=String(s).match(/^(\d+)x\s+([\s\S]+?)\s+—\s+(R\$\s?[\d.,]+)$/);
+  if(m)return `<div class="rc-item"><span class="q">${esc(m[1])}×</span><span class="n">${esc(m[2])}</span><span class="p">${esc(m[3])}</span></div>`;
+  return `<div class="rc-item"><span class="n">${esc(s)}</span></div>`;
+}
+function festa(dados){
+  const recibo=typeof dados==="string"?{numero:dados}:(dados||{});
+  const numero=recibo.numero||"";
   /* O WhatsApp abre por cima do site: espera o cliente voltar para a animação não passar despercebida. */
   if(document.visibilityState==="hidden"){
-    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(numero),350)};
+    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(dados),350)};
     document.addEventListener("visibilitychange",volta);return;
   }
-  try{sessionStorage.removeItem("festaPendente")}catch(_){}
+  try{sessionStorage.removeItem("festaPendente");sessionStorage.removeItem("festaReciboV1")}catch(_){}
   $("festaNum").textContent=numero;
+  const dt=recibo.data?new Date(recibo.data):new Date();
+  $("reciboData").textContent=dt.toLocaleDateString("pt-BR")+" · "+dt.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+  const itens=Array.isArray(recibo.itens)?recibo.itens:[];
+  $("reciboItens").innerHTML=itens.length?itens.map(linhaRecibo).join(""):'<div class="rc-item"><span class="n">Pedido registrado</span></div>';
+  let tot="";
+  if(recibo.total!==undefined&&recibo.total!==null){
+    const temDesc=Number(recibo.desconto)>0,temFrete=recibo.frete!==null&&recibo.frete!==undefined;
+    if(recibo.subtotal!==undefined&&(temDesc||temFrete))
+      tot+=`<div class="rc-lin"><span>Subtotal</span><span class="v">${R(recibo.subtotal)}</span></div>`;
+    if(temDesc)
+      tot+=`<div class="rc-lin rc-cupom"><span>Cupom ${esc(recibo.cupom||"")}</span><span class="v">− ${R(recibo.desconto)}</span></div>`;
+    if(temFrete)
+      tot+=`<div class="rc-lin"><span>Entrega${recibo.km!==null&&recibo.km!==undefined?" ("+kmTxt(recibo.km)+")":""}</span><span class="v">${Number(recibo.frete)?R(recibo.frete):"grátis"}</span></div>`;
+    tot+=`<div class="rc-lin grande"><span>TOTAL</span><span class="v">${R(recibo.total)}</span></div>`;
+  }
+  $("reciboTotais").innerHTML=tot;
+  let meta="";
+  if(recibo.pagamento)meta+=`<div><span class="r">Pagamento</span><span class="d">${esc(recibo.pagamento)}</span></div>`;
+  if(recibo.tipo)meta+=`<div><span class="r">${recibo.tipo==="retirada"?"Retirada":"Entrega"}</span><span class="d">${recibo.tipo==="retirada"?"No local da loja":"No endereço informado"}</span></div>`;
+  meta+=`<div><span class="r">Situação</span><span class="d"><span class="rc-status"><i></i>${esc(recibo.status||"Aguardando aprovação")}</span></span></div>`;
+  $("reciboMeta").innerHTML=meta;
   const cf=$("festaConfete");cf.textContent="";
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
-    const cores=["#e2ac57","#c4375f","#d9952f","#a22a4c","#f0c27a"];
-    for(let i=0;i<44;i++){const c=document.createElement("i");
-      c.style.setProperty("--x",(Math.random()*2-1)*170+"px");c.style.setProperty("--y",-(70+Math.random()*150)+"px");
-      c.style.setProperty("--r",(Math.random()*720-360)+"deg");c.style.setProperty("--d",(Math.random()*.25)+"s");
-      c.style.background=cores[i%cores.length];if(i%3===0)c.style.borderRadius="50%";cf.appendChild(c)}
+    const cores=["#e2ac57","#c4375f","#d9952f","#a22a4c","#f0c27a","#f6e3c2"];
+    for(let i=0;i<42;i++){
+      const b=document.createElement("b"),pc=document.createElement("i");
+      const larg=6+Math.random()*5,alt=9+Math.random()*8,redondo=Math.random()<.25;
+      b.style.setProperty("--x",(Math.random()*2-1)*180+"px");
+      b.style.setProperty("--peak",-(24+Math.random()*60)+"px");
+      b.style.setProperty("--y",(300+Math.random()*170)+"px");
+      b.style.setProperty("--d",(Math.random()*.28)+"s");
+      pc.style.setProperty("--w",larg+"px");
+      pc.style.setProperty("--h",(redondo?larg:alt)+"px");
+      pc.style.setProperty("--c",cores[i%cores.length]);
+      pc.style.setProperty("--br",redondo?"50%":"2px");
+      pc.style.setProperty("--rx",Math.random()<.5?1:0);
+      pc.style.setProperty("--ry",Math.random()<.5?1:0);
+      pc.style.setProperty("--spin",((360+Math.random()*540)*(Math.random()<.5?1:-1))+"deg");
+      pc.style.setProperty("--fd",(.35+Math.random()*.5)+"s");
+      b.appendChild(pc);cf.appendChild(b);
+    }
   }
   festaFoco=document.activeElement;
   $("festa").hidden=false;document.body.classList.add("sem-rolar");
@@ -582,32 +629,48 @@ function fecharFesta(){
 }
 document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharFesta()});
 /* Volta do WhatsApp quando a página tinha sido trocada (pop-up bloqueado). */
-addEventListener("pageshow",()=>{let n=null;try{n=sessionStorage.getItem("festaPendente")}catch(_){}
-  if(n&&/^P[A-Z0-9]{6,12}$/.test(n)&&$("festa").hidden)setTimeout(()=>festa(n),400)});
+addEventListener("pageshow",()=>{
+  if(!$("festa").hidden)return;
+  let rec=null,n=null;
+  try{rec=JSON.parse(sessionStorage.getItem("festaReciboV1")||"null")}catch(_){}
+  try{n=sessionStorage.getItem("festaPendente")}catch(_){}
+  if(rec&&rec.numero&&/^P[A-HJ-NP-Z2-9]{10}$/.test(rec.numero))setTimeout(()=>festa(rec),400);
+  else if(n&&/^P[A-Z0-9]{6,12}$/.test(n))setTimeout(()=>festa(n),400);
+});
 async function copiar(b){
   const t=$(b.dataset.alvo).textContent;
   try{await navigator.clipboard.writeText(t)}catch(_){
     const r=document.createRange();r.selectNodeContents($(b.dataset.alvo));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy")}catch(__){}s.removeAllRanges()}
+  if(!b.dataset.rotulo)b.dataset.rotulo=b.textContent;
   b.classList.add("feito");b.textContent="✓ Copiado";
-  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("feito");b.textContent="Copiar"},1800);
+  clearTimeout(b._t);b._t=setTimeout(()=>{b.classList.remove("feito");b.textContent=b.dataset.rotulo},1800);
 }
+function imprimirRecibo(){try{window.print()}catch(_){}}
 
 async function consultar(numero,token){
-  if(!/^[0-9a-f]{64}$/.test(token||""))return null;
+  if(!/^P[A-HJ-NP-Z2-9]{10}$/.test(numero||""))return null;
+  const comChave=/^[0-9a-f]{64}$/.test(token||"");
   try{
-    const r=await rpc("consultar_pedido_seguro",{p_numero:numero,p_token:token});
+    /* Com a chave: consulta completa (permite cancelar). Sem a chave: só a situação do pedido
+       (número, itens, total, status) — nunca nome, WhatsApp ou endereço. */
+    const r=comChave
+      ? await rpc("consultar_pedido_seguro",{p_numero:numero,p_token:token})
+      : await rpc("consultar_status_seguro",{p_numero:numero});
     if(!r.ok)return null;
-    const d=await r.json();return d[0]||null;
+    const d=await r.json();return (Array.isArray(d)?d[0]:d)||null;
   }catch(_){return cache[numero]||null}
 }
 async function desenharMeus(){
   const pedidos=guardados();
   if(!pedidos.length)return;
   const ps=await Promise.all(pedidos.map(x=>consultar(x.numero,x.token)));
-  $("meusPedidos").innerHTML=ps.map(p=>{
+  $("meusPedidos").innerHTML=pedidos.map((x,i)=>{
+    const p=ps[i];
     if(!p)return "";
     cache[p.numero]=p;
+    const temChave=/^[0-9a-f]{64}$/.test(x.token||"");
     const canc=p.status=="Cancelado"||p.status=="Recusado",ent=p.status=="Entregue";
+    const cancelavel=CANCELAVEIS.includes(p.status);
     const ET=p.tipo_entrega==="retirada"?ETAPAS_RETIRADA:ETAPAS;
     const idx=ET.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
     return `<div class="ped" data-numero="${esc(p.numero)}"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
@@ -616,8 +679,9 @@ async function desenharMeus(){
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}${p.tipo_entrega==="retirada"?" · 🏠 Retirada no local":""}</p>
       ${canc?"":`<div class="etapas">${ET.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${ETAPA_CURTA[e]}</div>`).join("")}</div>`}
       <div class="acoes"><button class="btn claro" type="button" data-acao="desenharMeus">Atualizar</button>
-      ${CANCELAVEIS.includes(p.status)?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
-      ${!canc&&!CANCELAVEIS.includes(p.status)&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
+      ${temChave&&cancelavel?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
+      ${!temChave&&cancelavel?`<p class="aviso">Para cancelar, abra o pedido pelo link que veio no seu WhatsApp (ele traz sua chave) ou fale com a loja.</p>`:""}
+      ${temChave&&!canc&&!cancelavel&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
   }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
 }
 document.getElementById("meusPedidos").addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);});
@@ -634,13 +698,14 @@ async function cancelar(n){
   desenharMeus();
 }
 async function buscarNumero(){
-  const n=$("buscaNum").value.trim().toUpperCase();
-  const token=$("buscaToken").value.trim().toLowerCase()||guardados().find(x=>x.numero===n)?.token;
-  if(n.length<6)return alert("Informe o número do pedido.");
-  if(!/^[0-9a-f]{64}$/.test(token||""))return alert("Informe a chave de acesso de 64 caracteres recebida na confirmação do pedido.");
+  const n=$("buscaNum").value.trim().toUpperCase().replace(/\s+/g,"");
+  if(!/^P[A-HJ-NP-Z2-9]{10}$/.test(n))return alert("Confira o número do pedido. Ele começa com P e vem na sua mensagem do WhatsApp.");
+  /* Se já temos a chave salva neste aparelho, usamos (permite cancelar). Senão, consulta só pelo número. */
+  const token=guardados().find(x=>x.numero===n)?.token||null;
   const p=await consultar(n,token);
-  if(!p)return alert("Pedido não encontrado ou chave de acesso incorreta.");
-  guardar(n,token);$("buscaNum").value="";$("buscaToken").value="";desenharMeus();
+  if(!p)return alert("Não encontrei esse pedido. Confira o número e tente de novo.");
+  guardar(n,token);$("buscaNum").value="";desenharMeus();
+  const sec=$("meus");if(sec){const card=sec.querySelector('.ped[data-numero="'+n+'"]');if(card){card.classList.add("chegou");setTimeout(()=>card.classList.remove("chegou"),2600);card.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"center"});}}
 }
 /* Abrir o pedido pelo link da mensagem do WhatsApp (#acompanhar=NÚMERO-CHAVE), sem digitar nada. */
 async function abrirPeloLink(){
@@ -697,6 +762,7 @@ const ACOES={
   alternarMenu:()=>$("menu").classList.toggle("aberto"),
   irPedido:()=>{location.hash="pedido"},
   fecharFesta:()=>fecharFesta(),
+  imprimirRecibo:()=>imprimirRecibo(),
   copiar:b=>copiar(b),
   profProx:()=>{profIr(prof.foco+1,1);autoCarrossel()},
   profAnt:()=>{profIr(prof.foco-1,-1);autoCarrossel()},

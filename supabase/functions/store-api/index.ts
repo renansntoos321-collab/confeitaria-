@@ -17,6 +17,7 @@ const corsHeaders = {
 const allowed = new Set([
   "criar_pedido_seguro",
   "consultar_pedido_seguro",
+  "consultar_status_seguro",
   "cancelar_pedido_seguro",
   "validar_cupom_seguro",
   "calcular_frete",
@@ -25,6 +26,7 @@ const allowed = new Set([
 const limits: Record<string, [number, number]> = {
   criar_pedido_seguro: [20, 3600],
   consultar_pedido_seguro: [30, 60],
+  consultar_status_seguro: [20, 60],
   cancelar_pedido_seguro: [5, 3600],
   validar_cupom_seguro: [20, 60],
   calcular_frete: [30, 600],
@@ -103,6 +105,11 @@ function validPayload(action: string, payload: Record<string, unknown>): boolean
     return keys.every(k => ["p_numero", "p_token"].includes(k))
       && typeof payload.p_numero === "string" && /^P[A-HJ-NP-Z2-9]{10}$/.test(payload.p_numero)
       && typeof payload.p_token === "string" && /^[0-9a-f]{64}$/.test(payload.p_token);
+  }
+  if (action === "consultar_status_seguro") {
+    // Consulta só pelo número: devolve situação e itens (sem dado pessoal).
+    return keys.length === 1 && keys[0] === "p_numero"
+      && typeof payload.p_numero === "string" && /^P[A-HJ-NP-Z2-9]{10}$/.test(payload.p_numero);
   }
   if (action === "calcular_frete") {
     return keys.every(k => ["p_cep", "p_rua", "p_numero", "p_bairro"].includes(k))
@@ -334,6 +341,7 @@ async function atender(req: Request): Promise<Response> {
         p_ip: ip,
         p_acao: action === "criar_pedido_seguro" ? "criar"
           : action === "consultar_pedido_seguro" ? "consultar"
+          : action === "consultar_status_seguro" ? "consultar"
           : action === "cancelar_pedido_seguro" ? "cancelar"
           : action === "calcular_frete" ? "frete" : "cupom",
         p_limite: limit,

@@ -403,36 +403,83 @@ nav.abas a.on svg{transform:translateY(-1px)}
 
 /* Fim do pedido: confirmação com confete (regra de pico e fim) */
 body.sem-rolar{overflow:hidden}
-.festa{position:fixed;inset:0;z-index:200;display:grid;grid-template-columns:minmax(0,400px);justify-content:center;align-content:center;padding:20px}
+.festa{position:fixed;inset:0;z-index:200;display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;overscroll-behavior:contain;padding:20px}
 .festa[hidden]{display:none}
-.festa-fundo{position:absolute;inset:0;background:rgba(43,22,19,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity var(--t-medio)}
+.festa-fundo{position:fixed;inset:0;background:rgba(43,22,19,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;transition:opacity var(--t-medio)}
 .festa.on .festa-fundo{opacity:1}
-.festa-cartao{position:relative;width:100%;min-width:0;background:var(--creme);border-radius:28px;padding:30px 22px 22px;text-align:center;box-shadow:0 30px 70px -20px rgba(43,22,19,.6);opacity:0;transform:translateY(30px) scale(.94);transition:opacity var(--t-medio),transform var(--t-medio) var(--mola)}
+.festa-cartao{position:relative;width:100%;max-width:400px;min-width:0;margin:auto 0;background:var(--creme);border-radius:0;padding:26px 22px 20px;text-align:left;box-shadow:0 30px 70px -20px rgba(43,22,19,.6);opacity:0;transform:translateY(30px) scale(.94);transition:opacity var(--t-medio),transform var(--t-medio) var(--mola)}
+/* Borda serrilhada em cima e embaixo, como papel de notinha: dentes para fora, colados no cartão. */
+.festa-cartao::before,.festa-cartao::after{content:"";position:absolute;left:0;right:0;height:8px;background:conic-gradient(from -45deg at 50% 100%,transparent,var(--creme) 2deg 88deg,transparent 90deg) 50% 0/16px 8px repeat-x}
+.festa-cartao::before{bottom:calc(100% - 1px);transform:scaleY(-1)}
+.festa-cartao::after{top:calc(100% - 1px)}
 .festa.on .festa-cartao{opacity:1;transform:none}
-.festa-cartao h2{font:600 28px/1.1 var(--serif);color:var(--choc);margin:14px 0 6px}
-.festa-cartao>p{color:var(--cinza);font-size:15px;margin:0 0 16px}
-.festa-ok{width:76px;height:76px;display:block;margin:0 auto}
+.festa-ok{width:52px;height:52px;display:block;margin:0 auto 4px}
 .festa-ok circle{fill:var(--rosa-claro);stroke:var(--rosa);stroke-width:2.5;stroke-dasharray:145;stroke-dashoffset:145}
 .festa-ok path{fill:none;stroke:var(--rosa2);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:40;stroke-dashoffset:40}
 .festa.on .festa-ok{animation:pulo var(--t-lento) var(--mola) var(--t-lento)}
 .festa.on .festa-ok circle{animation:traco var(--t-lento) var(--suave) var(--t-rapido) forwards}
 .festa.on .festa-ok path{animation:traco var(--t-medio) var(--suave) var(--t-lento) forwards}
 @keyframes traco{to{stroke-dashoffset:0}}
-.festa-linha{display:flex;align-items:center;gap:10px;text-align:left;background:#fff;border:1px solid var(--borda);border-radius:16px;padding:10px 10px 10px 14px;margin-top:8px}
-.festa-linha span{flex:1;min-width:0}
-.festa-linha small{display:block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--cinza)}
-.festa-linha b{font:600 18px var(--serif);color:var(--choc)}
-.festa-linha code{display:block;font-size:12px;color:var(--choc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.copiar{flex:none;min-height:40px;min-width:92px;padding:0 14px;border-radius:12px;border:1px solid var(--rosa);background:#fff;color:var(--rosa2);font:700 13px var(--sans);cursor:pointer;transition:background var(--t-rapido),color var(--t-rapido),border-color var(--t-rapido),transform var(--t-rapido)}
+/* Comprovante do pedido */
+.rc-cab{text-align:center}
+.rc-marca{display:flex;align-items:center;justify-content:center;gap:5px;font:600 26px/1 var(--serif);color:var(--choc);margin:0}
+.rc-marca svg{width:17px;height:17px;color:var(--ouro)}
+.rc-sub{font-size:9.5px;letter-spacing:.16em;color:var(--cinza);margin:5px 0 0}
+.rc-selo{display:inline-block;margin:12px 0 0;font-size:11px;letter-spacing:.18em;font-weight:700;color:var(--rosa2);background:var(--rosa-bruma);border:1px solid var(--rosa-claro);padding:5px 12px;border-radius:999px}
+.rc-num{text-align:center;margin:14px 0 2px}
+.rc-num b{font:600 23px/1 var(--serif);letter-spacing:.04em;color:var(--choc)}
+.rc-data{text-align:center;font-size:12px;color:var(--cinza);margin:0 0 2px}
+.rc-div{border:0;border-top:1.5px dashed var(--borda);margin:14px 0}
+.rc-itens{display:flex;flex-direction:column;gap:9px}
+.rc-item{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.rc-item .q{min-width:20px;color:var(--rosa2);font-weight:700;font-variant-numeric:tabular-nums}
+.rc-item .n{flex:1;min-width:0}
+.rc-item .p{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rc-totais{display:flex;flex-direction:column;gap:6px}
+.rc-lin{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--cinza)}
+.rc-lin .v{font-variant-numeric:tabular-nums;color:var(--txt)}
+.rc-lin.rc-cupom .v{color:var(--ok)}
+.rc-lin.grande{align-items:baseline;margin-top:8px;padding-top:12px;border-top:2px solid var(--choc)}
+.rc-lin.grande span{font:600 15px var(--sans);letter-spacing:.04em;color:var(--choc)}
+.rc-lin.grande .v{font:600 23px/1 var(--serif);color:var(--rosa2)}
+.rc-meta{margin-top:14px;font-size:13px;display:flex;flex-direction:column;gap:7px}
+.rc-meta>div{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.rc-meta .r{color:var(--cinza);white-space:nowrap}
+.rc-meta .d{color:var(--txt);text-align:right;font-weight:600}
+.rc-status{display:inline-flex;align-items:center;gap:6px;background:var(--rosa-bruma);color:var(--rosa2);font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+.rc-status i{width:7px;height:7px;border-radius:50%;background:var(--ouro)}
+.rc-rodape{text-align:center;font-size:12px;line-height:1.5;color:var(--cinza);margin:16px 0 0}
+.rc-nf{display:block;margin-top:8px;font-size:10.5px;color:#9a8781}
+.rc-acoes{display:flex;gap:10px;margin-top:16px}
+.rc-acoes .copiar{flex:1}
+.rc-btn-sec{flex:1;min-height:44px;border-radius:12px;border:1.5px solid var(--rosa-claro);background:#fff;color:var(--rosa2);font:700 13px var(--sans);cursor:pointer;transition:background var(--t-rapido),transform var(--t-rapido)}
+.rc-btn-sec:active{transform:scale(.96)}
+.copiar{flex:none;min-height:44px;min-width:92px;padding:0 14px;border-radius:12px;border:1.5px solid var(--rosa-claro);background:#fff;color:var(--rosa2);font:700 13px var(--sans);cursor:pointer;transition:background var(--t-rapido),color var(--t-rapido),border-color var(--t-rapido),transform var(--t-rapido)}
 .copiar:active{transform:scale(.94)}
 .copiar.feito{background:var(--ok);border-color:var(--ok);color:#fff;animation:pulo var(--t-medio) var(--mola)}
-.festa-dica{font-size:12.5px!important;margin:10px 0 16px!important}
-.festa-btn{width:100%}
-.festa-confete{position:absolute;left:50%;top:64px;width:0;height:0;pointer-events:none;z-index:3}
-.festa-confete i{position:absolute;width:9px;height:14px;border-radius:2px;opacity:0}
-.festa.on .festa-confete i{animation:confete 1.6s cubic-bezier(.2,.7,.3,1) var(--d) forwards}
-@keyframes confete{0%{opacity:1;transform:translate(0,0) rotate(0)}35%{opacity:1;transform:translate(calc(var(--x) * .7),var(--y)) rotate(calc(var(--r) * .4))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 300px)) rotate(var(--r))}}
-@media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
+.festa-btn{width:100%;margin-top:10px}
+/* Confete: estoura do alto, gira e cai com gravidade. Cada peça tem invólucro (queda) e miolo (giro). */
+.festa-confete{position:absolute;left:50%;top:56px;width:0;height:0;pointer-events:none;z-index:3}
+.festa-confete b{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity}
+.festa-confete i{display:block;width:var(--w);height:var(--h);background:var(--c);border-radius:var(--br)}
+.festa.on .festa-confete b{animation:cft-cai 1.9s var(--d) forwards}
+.festa.on .festa-confete i{animation:cft-flip var(--fd) linear var(--d) infinite}
+@keyframes cft-cai{
+  0%{opacity:0;transform:translate(0,0) scale(.5);animation-timing-function:cubic-bezier(.2,.7,.4,1)}
+  12%{opacity:1;transform:translate(calc(var(--x) * .38),var(--peak)) scale(1);animation-timing-function:cubic-bezier(.5,0,.85,.55)}
+  100%{opacity:0;transform:translate(var(--x),var(--y)) scale(1)}
+}
+@keyframes cft-flip{to{transform:rotate3d(var(--rx),var(--ry),1,var(--spin))}}
+@media (prefers-reduced-motion:reduce){.festa-cartao,.festa-fundo{transition:none}.festa-ok circle,.festa-ok path{stroke-dashoffset:0;animation:none!important}.festa.on .festa-confete b,.festa.on .festa-confete i{animation:none!important}#menu.aberto,#menu.aberto a{animation:none}}
+/* Imprimir só o comprovante (quando o modal está aberto). */
+@media print{
+  body.sem-rolar>*:not(.festa):not(svg){display:none!important}
+  body.sem-rolar{overflow:visible!important}
+  body.sem-rolar .festa-fundo,body.sem-rolar .festa-confete,body.sem-rolar .festa-ok,body.sem-rolar .rc-acoes,body.sem-rolar .festa-btn{display:none!important}
+  body.sem-rolar .festa{position:static!important;padding:0}
+  body.sem-rolar .festa-cartao{opacity:1!important;transform:none!important;box-shadow:none;border:1px solid var(--borda)}
+  body.sem-rolar .festa-cartao::before,body.sem-rolar .festa-cartao::after{display:none}
+}
 
 /* Entrega ou retirada */
 .tipo-entrega{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:6px 0 18px}
