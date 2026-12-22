@@ -23,12 +23,6 @@
   // Menu fecha ao tocar fora
   document.addEventListener("click",e=>{if(!e.target.closest("#menu,header button"))fechaMenu();});
 
-  // Barra do carrinho some quando a seção do pedido já está na tela
-  const barra=$("barraCarrinho"),secPedido=$("pedido");
-  if(barra&&secPedido&&"IntersectionObserver" in window){
-    new IntersectionObserver(([en])=>barra.classList.toggle("oculta",en.isIntersecting),{rootMargin:"0px 0px -25% 0px"}).observe(secPedido);
-  }
-
   // Pílula deslizante que acompanha a categoria escolhida
   const chips=$("chips");
   if(chips){
@@ -87,7 +81,7 @@
   }
 
   /* ---------- 4) Entradas ao rolar ---------- */
-  const revela="[data-revela],.categoria,.cabeca,.titulo,.prof,#fechado,#pedido .notinha,#meus .caixa,.rodape>*";
+  const revela="[data-revela],.categoria,.cabeca,.titulo,.prof,#fechado,#meus .caixa,.rodape>*";
   gsap.set(revela,{opacity:0,y:40});
   ScrollTrigger.batch(revela,{start:"top 90%",once:true,
     onEnter:lote=>gsap.to(lote,{opacity:1,y:0,duration:.8,stagger:.08,ease:"power3.out",clearProps:"transform,opacity"})});
@@ -138,7 +132,7 @@
     requestAnimationFrame(()=>{
       const barra=$("barraCarrinho");
       let alvo=null,rd=null;
-      if(barra&&getComputedStyle(barra).display!=="none"&&barra.classList.contains("tem")&&!barra.classList.contains("oculta")){
+      if(barra&&getComputedStyle(barra).display!=="none"&&barra.classList.contains("tem")){
         alvo=$("barraTotal");rd=alvo.getBoundingClientRect();
         // A barra pode ainda estar subindo: usa a posição final (sem o deslocamento da animação)
         const t=getComputedStyle(barra).transform;
