@@ -236,6 +236,8 @@ function acao(id){
 function mudar(id,d){
   carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
   acao(id);resumir();
+  /* Mudou o pedido: o cliente confere o novo total na notinha antes de seguir (os dados digitados ficam). */
+  if(etapa===2)irEtapa(1,false);
   const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
   clearTimeout(tReval);tReval=setTimeout(revalidar,400);
 }
@@ -260,7 +262,13 @@ function resumir(){
   const d=cupomAt?Math.min(cupomAt.desconto,t):0,liquido=Math.max(t-d,0);
   const fr=calcFrete(liquido),total=liquido+(fr.valor||0);
   mostrarFrete(fr,liquido,linhas.length>0);
-  $("resumo").textContent=linhas.length?linhas.join("\n"):"Nenhum doce escolhido ainda.";
+  $("notinha").classList.toggle("vazia",!linhas.length);
+  $("resumo").innerHTML=linhas.map(linhaRecibo).join("");
+  $("notaTotais").innerHTML=
+    `<div class="rc-lin"><span>Subtotal</span><span class="v">${R(t)}</span></div>`
+    +(cupomAt?`<div class="rc-lin rc-cupom"><span>Cupom ${esc(cupomAt.codigo)}</span><span class="v">− ${R(d)}</span></div>`:"")
+    +(freteCfg.ativo?'<div class="rc-lin"><span>Entrega</span><span class="v">calculada na próxima etapa</span></div>':"")
+    +`<div class="rc-lin grande"><span>TOTAL</span><span class="v">${R(liquido)}</span></div>`;
   $("tSub").textContent=R(t);
   $("linDesc").style.display=cupomAt?"flex":"none";
   if(cupomAt){$("tCupomNome").textContent="Cupom "+cupomAt.codigo;$("tDesc").textContent="− "+R(d)}
@@ -268,8 +276,25 @@ function resumir(){
   if(T.textContent!=R(total)){T.textContent=R(total);T.classList.remove("pop");void T.offsetWidth;T.classList.add("pop")}
   const n=Object.values(carrinho).reduce((a,b)=>a+b,0);
   $("badge").textContent=n;$("badge").dataset.vazio=String(n===0);$("badge").closest("button").setAttribute("aria-label","Ver meu pedido, "+n+(n===1?" item":" itens"));
+  $("miniQtd").textContent=n+(n===1?" item":" itens");$("miniTotal").textContent=R(total);
   const barra=$("barraCarrinho");
   if(barra){$("barraQtd").textContent=n+(n===1?" item":" itens");$("barraTotal").textContent=R(total);barra.classList.toggle("tem",n>0)}
+}
+
+/* ---------- Etapas do pedido: 1 confere a notinha, 2 informa os dados ---------- */
+let etapa=1;
+function irEtapa(n,rolar=true){
+  if(n===2&&!itensCarrinho().length)n=1;
+  etapa=n;
+  $("etapaConferir").hidden=n!==1;$("etapaDados").hidden=n!==2;
+  $("pedPassos").dataset.etapa=n;
+  $("etapaTxt").innerHTML=n===1?"<b>Etapa 1 de 2</b> · Confira seu pedido":"<b>Etapa 2 de 2</b> · Seus dados, entrega e pagamento";
+  /* O anti-robô só começa com a etapa 2 na tela: escondido, ele pode não conseguir se desenhar. */
+  if(n===2)prepararCaptcha();
+  if(window.ScrollTrigger)window.ScrollTrigger.refresh();
+  if(!rolar)return;
+  $("etapaTxt").focus({preventScroll:true});
+  $("pedido").scrollIntoView({behavior:semMov()?"auto":"smooth",block:"start"});
 }
 
 /* ---------- Taxa de entrega ---------- */
@@ -550,6 +575,7 @@ async function enviar(){
   /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
   try{sessionStorage.setItem("festaPendente",numero);sessionStorage.setItem("festaReciboV1",JSON.stringify(recibo))}catch(_){}
   if(w)w.location.href=url;else location.href=url;
+  irEtapa(1,false);
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
   await desenharMeus();
@@ -737,6 +763,11 @@ function iniciarCaptcha(){
   };
   document.head.append(s);
 }
+let captchaPedido=false;
+function prepararCaptcha(){
+  if(!captchaPedido){captchaPedido=true;iniciarCaptcha()}
+  else if(!tokenCaptcha())reiniciarCaptcha();
+}
 function tokenCaptcha(){
   try{return captchaId!==null&&window.turnstile?window.turnstile.getResponse(captchaId)||"":""}catch(_){return ""}
 }
@@ -744,7 +775,7 @@ function reiniciarCaptcha(){
   try{if(captchaId!==null&&window.turnstile)window.turnstile.reset(captchaId)}catch(_){}
 }
 
-medir();carregarConfig();carregar();desenharMeus();abrirPeloLink();resumir();iniciarCaptcha();montarVitrine();
+medir();carregarConfig();carregar();desenharMeus();abrirPeloLink();resumir();montarVitrine();
 
 /* Cliques tratados aqui (sem onclick no HTML, para o CSP bloquear scripts embutidos). */
 const ACOES={
@@ -757,6 +788,8 @@ const ACOES={
   buscarNumero:()=>buscarNumero(),
   desenharMeus:()=>desenharMeus(),
   enviar:()=>enviar(),
+  finalizar:()=>irEtapa(2),
+  voltarConferir:()=>irEtapa(1),
   fechaMenu:()=>fechaMenu(),
   fechaMenuAbrir:()=>{fechaMenu();abrirCardapio()},
   alternarMenu:()=>$("menu").classList.toggle("aberto"),
