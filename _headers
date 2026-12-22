@@ -23,6 +23,8 @@
 
 # Arquivos com versão no endereço (?v=...): o celular guarda e não pergunta de novo.
 # REGRA: ao mudar qualquer arquivo destas pastas, trocar o ?v= em TODAS as páginas que o usam.
+# Durante a publicação (cerca de 1 minuto) o endereço novo ainda pode entregar o arquivo antigo, e o
+# navegador guarda. Por isso: publicar, esperar chegar em todo lugar e trocar o ?v= mais uma vez.
 /css/*
   Cache-Control: public, max-age=31536000, immutable
 /js/*
