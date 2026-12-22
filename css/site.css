@@ -214,14 +214,15 @@ header .icone:active{transform:scale(.92)}
 .voo.sem-foto{background:var(--rosa)}
 
 /* ---------- Tela do pedido: abre por cima do site, como uma página própria ---------- */
-.tela{--desl:100%;position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:telaEntra .38s var(--mola)}
-.tela[hidden]{display:none}
-.tela.saindo{animation:telaSai .26s ease-in forwards}
+/* Nome exclusivo: o painel (adm-dig) também usa este arquivo e tem a classe "tela". */
+.ped-tela{--desl:100%;position:fixed;inset:0;z-index:100;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;animation:telaEntra .38s var(--mola)}
+.ped-tela[hidden]{display:none}
+.ped-tela.saindo{animation:telaSai .26s ease-in forwards}
 @keyframes telaEntra{from{transform:translateX(var(--desl));opacity:var(--op,1)}to{transform:none;opacity:1}}
 @keyframes telaSai{to{transform:translateX(var(--desl));opacity:var(--op,1)}}
 html.tela-aberta{overflow:hidden}
 /* Com a tela já parada, o site por baixo some: nada aparece nas bordas do navegador do celular. */
-html.tela-pronta body>*:not(.tela):not(.festa):not(svg){visibility:hidden}
+html.tela-pronta body>*:not(.ped-tela):not(.festa):not(svg){visibility:hidden}
 .tela-topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) clamp(12px,4vw,40px) 12px;border-bottom:1px solid var(--borda)}
 .tela-linha{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;max-width:1160px;margin:0 auto}
 .tela-voltar{position:absolute;left:0;top:50%;margin-top:-23px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--borda);background:#fff;color:var(--rosa2);cursor:pointer;transition:background var(--t-rapido),transform var(--t-rapido)}
@@ -237,7 +238,7 @@ html.tela-pronta body>*:not(.tela):not(.festa):not(svg){visibility:hidden}
 .ped-barra i{height:4px;border-radius:9px;background:var(--borda);position:relative;overflow:hidden}
 .ped-barra i:before{content:"";position:absolute;inset:0;border-radius:9px;background:var(--rosa);transform:scaleX(0);transform-origin:left;transition:transform var(--t-lento) var(--suave)}
 .ped-barra i:first-child:before,.ped-barra[data-etapa="2"] i:before{transform:none}
-@media(min-width:900px){.tela{--desl:40px;--op:0}}
+@media(min-width:900px){.ped-tela{--desl:40px;--op:0}}
 .notinha{--papel:#fff;position:relative;max-width:480px;margin:8px auto;padding:28px clamp(20px,5vw,34px) 26px;background:var(--papel);filter:drop-shadow(0 1px 1px rgba(74,28,18,.12)) drop-shadow(0 14px 22px rgba(74,28,18,.13))}
 .notinha .rc-item{font-size:15px}
 .notinha .rc-lin{font-size:14px}
@@ -260,7 +261,7 @@ html.tela-pronta body>*:not(.tela):not(.festa):not(svg){visibility:hidden}
 @media(min-width:900px){.mini-resumo{display:none}}
 #etapaDados:not([hidden]){animation:etapaEntra var(--t-lento) var(--suave)}
 @keyframes etapaEntra{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tela,.tela.saindo,#etapaDados:not([hidden]){animation:none}.ped-barra i:before{transition:none}}
+@media (prefers-reduced-motion:reduce){.ped-tela,.ped-tela.saindo,#etapaDados:not([hidden]){animation:none}.ped-barra i:before{transition:none}}
 
 /* ---------- Pedido em duas colunas ---------- */
 .pedido-grid{display:flex;flex-direction:column;gap:14px}
