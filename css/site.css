@@ -213,10 +213,42 @@ header .icone:active{transform:scale(.92)}
 .voo{position:fixed;z-index:91;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:var(--rosa-claro) center/cover no-repeat;border:2.5px solid #fff;box-shadow:0 10px 24px -8px rgba(74,28,18,.55);pointer-events:none;will-change:transform,opacity}
 .voo.sem-foto{background:var(--rosa)}
 
+/* ---------- Etapas do pedido: notinha para conferir e, depois, os dados ---------- */
+.ped-passos{max-width:480px;margin:0 auto 22px}
+.ped-passos p{font-size:14px;color:var(--cinza);margin:0 0 9px;outline:none}
+.ped-passos p b{color:var(--rosa2)}
+.ped-barra{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.ped-barra i{height:5px;border-radius:9px;background:var(--borda);position:relative;overflow:hidden}
+.ped-barra i:before{content:"";position:absolute;inset:0;border-radius:9px;background:var(--rosa);transform:scaleX(0);transform-origin:left;transition:transform var(--t-lento) var(--suave)}
+.ped-barra i:first-child:before,.ped-passos[data-etapa="2"] .ped-barra i:before{transform:none}
+.notinha{--papel:#fff;position:relative;max-width:480px;margin:8px auto;padding:28px clamp(20px,5vw,34px) 26px;background:var(--papel);filter:drop-shadow(0 1px 1px rgba(74,28,18,.12)) drop-shadow(0 14px 22px rgba(74,28,18,.13))}
+.notinha .rc-item{font-size:15px}
+.notinha .rc-lin{font-size:14px}
+.notinha .rc-lin.grande .v{font-size:32px}
+.notinha .aviso:empty{display:none}
+.nota-mais{display:inline-flex;align-items:center;min-height:44px;margin-top:2px;font:600 13.5px var(--sans);color:var(--rosa2);text-underline-offset:3px}
+.nota-mais+.rc-div{margin-top:4px}
+.nota-btn{width:100%;min-height:58px;margin-top:20px;font-size:15px}
+.nota-vazia{display:none;text-align:center;padding:8px 0 4px}
+.nota-vazia p{color:var(--cinza);margin:0 0 16px}
+.notinha.vazia .nota-vazia{display:block}
+.notinha.vazia .nota-cheia{display:none}
+.mini-resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px 12px 12px 18px;border-radius:18px;background:var(--rosa-bruma);border:1px solid var(--rosa-claro)}
+.mini-resumo small{display:block;font-size:12.5px;color:var(--cinza)}
+.mini-resumo b{font:600 21px/1.2 var(--serif);color:var(--choc)}
+.mini-resumo .btn{min-height:44px;flex:none}
+/* Celular: nome e WhatsApp um embaixo do outro, para o número caber inteiro. */
+@media(max-width:480px){.linha.linha-dados{grid-template-columns:minmax(0,1fr);gap:0}}
+/* Computador: o total já fica ao lado, então aqui sobra só o botão de voltar. */
+@media(min-width:900px){.mini-resumo{padding:0;border:0;background:none}.mini-resumo>div{display:none}}
+#etapaDados:not([hidden]){animation:etapaEntra var(--t-lento) var(--suave)}
+@keyframes etapaEntra{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#etapaDados:not([hidden]){animation:none}.ped-barra i:before{transition:none}}
+
 /* ---------- Pedido em duas colunas ---------- */
 .pedido-grid{display:flex;flex-direction:column;gap:14px}
 .pedido-lado{display:contents}
-.bloco-itens{order:1}.bloco-form{order:2}.bloco-total{order:3}
+.bloco-form{order:2}.bloco-total{order:3}
 .caixa{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:clamp(18px,3vw,30px);box-shadow:var(--sombra-s)}
 .caixa-titulo{display:flex;align-items:center;gap:10px;font:600 20px var(--serif);color:var(--choc);margin-bottom:6px}
 .caixa-titulo svg{color:var(--rosa)}
@@ -244,7 +276,6 @@ input:disabled{opacity:.7}
 .opcao small{color:var(--cinza)}
 .privacidade{font-size:12px;line-height:1.5;color:var(--cinza);margin-top:10px}
 #blocoData{margin-top:4px}
-.resumo{font-size:14.5px;line-height:1.8;white-space:pre-line;padding:14px 16px;border-radius:14px;background:var(--rosa-bruma);border:1px dashed #efc3cf;color:var(--choc2);margin-top:12px}
 .totalbox{position:relative;overflow:hidden;background:linear-gradient(135deg,var(--choc2),var(--choc));color:#fff;border-radius:20px;padding:18px 18px 16px;margin-bottom:12px}
 .totalbox:after{content:"";position:absolute;width:180px;height:180px;right:-60px;top:-80px;border-radius:50%;background:radial-gradient(circle,rgba(226,172,87,.35),transparent 70%)}
 .totalbox .lin{display:flex;justify-content:space-between;font-size:14px;opacity:.85;margin-bottom:4px}
@@ -409,9 +440,9 @@ body.sem-rolar{overflow:hidden}
 .festa.on .festa-fundo{opacity:1}
 .festa-cartao{position:relative;width:100%;max-width:400px;min-width:0;margin:auto 0;background:var(--creme);border-radius:0;padding:26px 22px 20px;text-align:left;box-shadow:0 30px 70px -20px rgba(43,22,19,.6);opacity:0;transform:translateY(30px) scale(.94);transition:opacity var(--t-medio),transform var(--t-medio) var(--mola)}
 /* Borda serrilhada em cima e embaixo, como papel de notinha: dentes para fora, colados no cartão. */
-.festa-cartao::before,.festa-cartao::after{content:"";position:absolute;left:0;right:0;height:8px;background:conic-gradient(from -45deg at 50% 100%,transparent,var(--creme) 2deg 88deg,transparent 90deg) 50% 0/16px 8px repeat-x}
-.festa-cartao::before{bottom:calc(100% - 1px);transform:scaleY(-1)}
-.festa-cartao::after{top:calc(100% - 1px)}
+.festa-cartao::before,.festa-cartao::after,.notinha::before,.notinha::after{content:"";position:absolute;left:0;right:0;height:8px;background:conic-gradient(from -45deg at 50% 100%,transparent,var(--papel,var(--creme)) 2deg 88deg,transparent 90deg) 50% 0/16px 8px repeat-x}
+.festa-cartao::before,.notinha::before{bottom:calc(100% - 1px);transform:scaleY(-1)}
+.festa-cartao::after,.notinha::after{top:calc(100% - 1px)}
 .festa.on .festa-cartao{opacity:1;transform:none}
 .festa-ok{width:52px;height:52px;display:block;margin:0 auto 4px}
 .festa-ok circle{fill:var(--rosa-claro);stroke:var(--rosa);stroke-width:2.5;stroke-dasharray:145;stroke-dashoffset:145}

@@ -25,7 +25,7 @@
 <link rel="preload" href="fonts/fraunces-600-italico-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/site.css?v=20261222a">
+<link rel="stylesheet" href="css/site.css?v=20261222b">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"DIG Confeitaria","description":"Confeitaria e panificação artesanal: brownies, pudins, gelinhos e kits. Pedidos pelo site e WhatsApp.","url":"https://confeitaria.renansntoos321.workers.dev/","image":"https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg","logo":"https://confeitaria.renansntoos321.workers.dev/img/apple-touch-icon.png","servesCuisine":"Doces artesanais","currenciesAccepted":"BRL","paymentAccepted":"Pix, Dinheiro, Cartão"}</script>
 </head>
 <body>
@@ -101,10 +101,47 @@
 
 <section class="secao" id="pedido" aria-labelledby="tPedido">
   <div class="titulo"><div><h3 id="tPedido">Meu pedido</h3></div></div>
+  <div class="ped-passos" id="pedPassos" data-etapa="1">
+    <p id="etapaTxt" tabindex="-1"><b>Etapa 1 de 2</b> · Confira seu pedido</p>
+    <div class="ped-barra" aria-hidden="true"><i></i><i></i></div>
+  </div>
+
+  <div id="etapaConferir">
+    <div class="notinha vazia" id="notinha">
+      <div class="rc-cab">
+        <p class="rc-marca">DIG <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><use href="#cor"/></svg></p>
+        <p class="rc-sub">CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</p>
+        <span class="rc-selo">Seu pedido</span>
+      </div>
+      <hr class="rc-div">
+      <div class="nota-vazia">
+        <p>Nenhum doce escolhido ainda.</p>
+        <a class="btn" href="#cardapio" data-acao="abrirCardapio">Ver cardápio</a>
+      </div>
+      <div class="nota-cheia">
+        <div class="rc-itens" id="resumo"></div>
+        <a class="nota-mais" href="#cardapio" data-acao="abrirCardapio">Adicionar ou tirar doces</a>
+        <hr class="rc-div">
+        <label for="cupom">Cupom de desconto</label>
+        <div class="linha l73"><input id="cupom" maxlength="20" placeholder="Digite o cupom" autocapitalize="characters"><button class="btn claro" id="bCupom" type="button" data-acao="aplicarCupom">Aplicar</button></div>
+        <p class="aviso" id="msgCupom" role="status"></p>
+        <hr class="rc-div">
+        <div class="rc-totais" id="notaTotais"></div>
+        <button class="btn nota-btn" id="btnFinalizar" type="button" data-acao="finalizar">Finalizar pedido <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <p class="rc-rodape">Na próxima etapa você informa seu nome, WhatsApp, entrega ou retirada e a forma de pagamento.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="etapaDados" hidden>
+  <div class="mini-resumo">
+    <div><small id="miniQtd">0 itens</small><b id="miniTotal">R$ 0,00</b></div>
+    <button class="btn claro" type="button" data-acao="voltarConferir"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Rever pedido</button>
+  </div>
   <div class="pedido-grid">
     <div class="caixa bloco-form">
       <h4>Seus dados</h4>
-      <div class="linha">
+      <div class="linha linha-dados">
         <div><label for="nome">Seu nome</label><input id="nome" maxlength="40" placeholder="Nome" autocomplete="name"></div>
         <div><label for="tel">WhatsApp</label><input id="tel" maxlength="15" inputmode="numeric" placeholder="(00) 00000-0000" autocomplete="tel-national"></div>
       </div>
@@ -142,13 +179,6 @@
       <p class="privacidade"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><span>Usamos seu nome, WhatsApp e endereço só para preparar, entregar e avisar sobre este pedido. Seus dados não são compartilhados.</span></p>
     </div>
     <aside class="pedido-lado" aria-label="Resumo do pedido">
-      <div class="caixa bloco-itens">
-        <p class="caixa-titulo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Seus doces</p>
-        <div class="resumo" id="resumo">Nenhum doce escolhido ainda.</div>
-        <label for="cupom">Cupom de desconto</label>
-        <div class="linha l73"><input id="cupom" maxlength="20" placeholder="Digite o cupom" autocapitalize="characters"><button class="btn claro" id="bCupom" type="button" data-acao="aplicarCupom">Aplicar</button></div>
-        <p class="aviso" id="msgCupom" role="status"></p>
-      </div>
       <div class="caixa bloco-total">
         <div class="totalbox">
           <div class="lin"><span>Subtotal</span><span id="tSub">R$ 0,00</span></div>
@@ -169,6 +199,7 @@
         <div class="conf-item"><span class="conf-ic"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg></span><div><b>Sem surpresa no pagamento</b><small>Você combina tudo pelo WhatsApp antes de pagar.</small></div></div>
       </div>
     </aside>
+  </div>
   </div>
 </section>
 
@@ -230,7 +261,7 @@
     <button type="button" class="btn festa-btn" data-acao="fecharFesta">Acompanhar meu pedido</button>
   </div>
 </div>
-<script src="js/app.js?v=20261222a"></script>
-<script src="js/animacoes.js?v=20261221c"></script>
+<script src="js/app.js?v=20261222b"></script>
+<script src="js/animacoes.js?v=20261222b"></script>
 </body>
 </html>
