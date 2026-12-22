@@ -6,14 +6,14 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; frame-src https://challenges.cloudflare.com; form-action 'self'; upgrade-insecure-requests; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' https: data:; connect-src 'self' https://zppiskgkkjsrmsyopynq.supabase.co https://viacep.com.br;">
 <title>DIG Confeitaria — doces artesanais</title>
-<meta name="description" content="Brownies, pudins, gelinhos e kits artesanais da DIG Confeitaria. Escolha online e peça pelo WhatsApp.">
+<meta name="description" content="Brownies, pudins e gelinhos artesanais da DIG Confeitaria. Escolha online e peça pelo WhatsApp.">
 <meta name="theme-color" content="#2b1613">
 <link rel="canonical" href="https://confeitaria.renansntoos321.workers.dev/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:site_name" content="DIG Confeitaria">
 <meta property="og:title" content="DIG Confeitaria — doces artesanais">
-<meta property="og:description" content="Brownies, pudins, gelinhos e kits artesanais. Escolha online e peça pelo WhatsApp.">
+<meta property="og:description" content="Brownies, pudins e gelinhos artesanais. Escolha online e peça pelo WhatsApp.">
 <meta property="og:url" content="https://confeitaria.renansntoos321.workers.dev/">
 <meta property="og:image" content="https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg">
 <meta property="og:image:width" content="1200">
@@ -26,7 +26,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="stylesheet" href="css/site.css?v=20261222g">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"DIG Confeitaria","description":"Confeitaria e panificação artesanal: brownies, pudins, gelinhos e kits. Pedidos pelo site e WhatsApp.","url":"https://confeitaria.renansntoos321.workers.dev/","image":"https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg","logo":"https://confeitaria.renansntoos321.workers.dev/img/apple-touch-icon.png","servesCuisine":"Doces artesanais","currenciesAccepted":"BRL","paymentAccepted":"Pix, Dinheiro, Cartão"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"DIG Confeitaria","description":"Confeitaria e panificação artesanal: brownies, pudins e gelinhos. Pedidos pelo site e WhatsApp.","url":"https://confeitaria.renansntoos321.workers.dev/","image":"https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg","logo":"https://confeitaria.renansntoos321.workers.dev/img/apple-touch-icon.png","servesCuisine":"Doces artesanais","currenciesAccepted":"BRL","paymentAccepted":"Pix, Dinheiro, Cartão"}</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="cor" viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.6A4 4 0 0119 10c0 5.5-7 10-7 10z" fill="currentColor"/></symbol></svg>
@@ -43,7 +43,7 @@
 <div class="hero" id="inicio">
   <div class="hero-txt">
     <h2 id="heroTitulo">Pequenos prazeres, <em>grandes momentos.</em></h2>
-    <p class="hero-sub">Doces e pães feitos à mão, com ingredientes selecionados e muito carinho. Escolha, peça pelo WhatsApp e receba fresquinho em casa.</p>
+    <p class="hero-sub">Doces feitos à mão, com ingredientes selecionados e muito carinho. Escolha, peça pelo WhatsApp e receba fresquinho em casa.</p>
     <div class="hero-ctas">
       <a class="btn magnetico" href="#cardapio" data-acao="abrirCardapio">Ver cardápio <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       <a class="btn fantasma" href="#meus">Acompanhar pedido</a>
@@ -86,16 +86,11 @@
 </section>
 
 <section class="secao" id="cardapio" aria-labelledby="tCardapio">
-  <div class="titulo"><div><h3 id="tCardapio">Nossos Doces</h3></div><button id="bFechar" type="button" style="display:none" data-acao="fecharCardapio">Fechar ✕</button></div>
-  <div id="fechado">
-    <div class="emos"><img src="https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""><img src="https://images.unsplash.com/photo-1544052387-2f094663cd94?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""><img src="https://images.unsplash.com/photo-1517093157656-b9eccef91cb1?auto=format&amp;fit=crop&amp;fm=jpg&amp;q=80&amp;w=300" alt=""></div>
-    <p>Brownies, pudins, pães caseiros e muito mais — tudo feito na hora, com carinho.</p>
-    <button class="btn magnetico" type="button" data-acao="abrirCardapio">Ver cardápio <svg class="i seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-  </div>
+  <div class="titulo"><div><h3 id="tCardapio">Nossos doces</h3></div></div>
   <div id="aberto">
     <label class="busca"><span class="sr">Buscar doce</span><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg><input id="q" type="search" placeholder="Buscar doce..." maxlength="30" autocomplete="off"></label>
     <div class="chips" id="chips"></div>
-    <div class="grade" id="grade"><p class="aviso">Carregando os doces...</p></div>
+    <div class="grade" id="grade" data-n="3" aria-busy="true"><div class="card esq" aria-hidden="true"><div class="foto"></div><i></i><i></i></div><div class="card esq" aria-hidden="true"><div class="foto"></div><i></i><i></i></div><div class="card esq" aria-hidden="true"><div class="foto"></div><i></i><i></i></div></div>
   </div>
 </section>
 
@@ -115,7 +110,7 @@
 <footer>
   <div class="rodape">
     <div><p class="marca">DIG<small>CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</small></p></div>
-    <div><p>Doces e pães que deixam o seu dia mais gostoso. Qualidade, sabor e carinho em cada pedido.</p>
+    <div><p>Doces que deixam o seu dia mais gostoso. Qualidade, sabor e carinho em cada pedido.</p>
       <nav aria-label="Rodapé" style="margin-top:16px"><a href="#cardapio" data-acao="abrirCardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#pedido">Meu pedido</a><a href="#meus">Acompanhar</a><a href="privacidade">Privacidade e cookies</a></nav></div>
     <p class="base">DIG · CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</p>
   </div>

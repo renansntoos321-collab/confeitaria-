@@ -8,7 +8,7 @@ const ETAPAS=["Aguardando aprovação","Aprovado","Em preparo","Saiu para entreg
 const ETAPAS_RETIRADA=["Aguardando aprovação","Aprovado","Em preparo","Pronto para retirar","Entregue"];
 const ETAPA_CURTA={"Aguardando aprovação":"Recebido","Aprovado":"Aprovado","Em preparo":"Em preparo","Saiu para entrega":"A caminho","Pronto para retirar":"Pronto","Entregue":"Entregue"};
 const CANCELAVEIS=["Recebido","Aguardando aprovação","Aguardando pagamento"];
-let produtos=[],cats=[],catAtual=0,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
+let produtos=[],cats=[],catAtual=-1,carrinho={},cache={},cupomAt=null,tReval,enviando=false;
 /* Taxa de entrega: regras vêm da loja; a distância é calculada no servidor. */
 let freteCfg={ativo:false},frete={estado:"vazio"},tFrete,freteSeq=0;
 const $=id=>document.getElementById(id);
@@ -48,7 +48,7 @@ let carregando=false,tCarregar;
 async function carregar(tentativa=0){
   if(carregando)return;carregando=true;clearTimeout(tCarregar);
   const grade=$("grade");
-  if(tentativa===0&&!produtos.length)grade.innerHTML='<p class="aviso">Carregando o cardápio…</p>';
+  if(tentativa===0&&!produtos.length&&!grade.querySelector(".esq"))grade.innerHTML='<p class="aviso">Carregando o cardápio…</p>';
   let lista;
   try{
     const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),10000);
@@ -66,11 +66,12 @@ async function carregar(tentativa=0){
   produtos=lista;
   try{
     cats=[...new Set(produtos.map(p=>p.categoria))];
-    $("chips").innerHTML=cats.map((c,i)=>{
+    $("chips").hidden=poucos();
+    $("chips").innerHTML='<button class="chip" id="chT" type="button" aria-pressed="false" data-sel="-1">Todos</button>'+cats.map((c,i)=>{
       const e=produtos.find(p=>p.categoria==c).emoji;
       return `<button class="chip" id="ch${i}" type="button" aria-pressed="false" data-sel="${i}">${esc(c)}</button>`}).join("");
-    if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite">Escolha uma categoria para explorar nossos doces.</div>');
-    selecionar(0);
+    if(!$("categoriaStatus")) $("chips").insertAdjacentHTML("afterend",'<div id="categoriaStatus" role="status" aria-live="polite"></div>');
+    selecionar(-1);
     montarVitrine();
     montarCarrossel(produtos.filter(p=>p.imagem&&p.imagem.startsWith("https://")).slice(0,8));
   }catch(e){console.error(e);grade.innerHTML='<p class="aviso">Erro ao exibir o cardápio. Recarregue a página.</p>';}
@@ -157,12 +158,17 @@ const tentarCardapio=()=>{if(!produtos.length&&!carregando&&document.visibilityS
 addEventListener("pageshow",tentarCardapio);
 addEventListener("online",tentarCardapio);
 document.addEventListener("visibilitychange",tentarCardapio);
-function abrirCardapio(buscar){
-  $("fechado").style.display="none";$("aberto").classList.add("on");$("bFechar").style.display="block";
-  if(buscar)setTimeout(()=>$("q").focus(),500);
-}
-function fecharCardapio(){
-  $("aberto").classList.remove("on");$("fechado").style.display="block";$("bFechar").style.display="none";
+/* Os doces ficam sempre à mostra. Até 6 produtos, aparecem todos juntos e os filtros
+   somem; passando disso, os filtros por categoria voltam sozinhos. */
+const poucos=()=>produtos.length<=6;
+function abrirCardapio(buscar){if(buscar)setTimeout(()=>$("q").focus(),500)}
+/* Leva até o doce escolhido e dá um brilho rápido nele. */
+function mostrarDoce(p){
+  if(catAtual!==-1||$("q").value)selecionar(-1);
+  const c=()=>p&&$("a"+p.id)?.closest(".card"),card=c(),sec=$("cardapio");
+  const longe=card&&card.getBoundingClientRect().bottom-sec.getBoundingClientRect().top>innerHeight-200;
+  rolarAte(longe?card:sec);
+  setTimeout(()=>{const k=c();if(!k)return;document.querySelectorAll(".card.achado").forEach(x=>x.classList.remove("achado"));void k.offsetWidth;k.classList.add("achado")},550);
 }
 /* Produto 3D do topo: alterna as peças (.peca) flutuando no arco rosa. */
 let tVitrine;
@@ -187,6 +193,7 @@ function promo(p){
   return min>0&&pct>0?`<span class="promo">${min}+ un. · −${pct}%</span>`:"";
 }
 function mostrar(lista){
+  $("grade").dataset.n=lista.length;$("grade").removeAttribute("aria-busy");
   $("grade").innerHTML=lista.length?lista.map(p=>
     `<div class="card"><div class="foto">${promo(p)}${foto(p)}</div>
       <h4>${esc(p.nome)}</h4><div class="desc">${esc(p.descricao)}</div><div class="preco">${R(p.preco)}</div>
@@ -196,34 +203,36 @@ function mostrar(lista){
 function selecionarPorNome(termo){
   const aliases={brigadeiro:["brigadeiro","brig"],cupcake:["cupcake","cup cake"],bolo:["bolo","torta"],kit:["kit","presente"]};
   const termos=aliases[termo]||[termo];
+  if(poucos())return mostrarDoce(produtos.find(p=>termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
   let i=cats.findIndex(c=>termos.some(t=>String(c).toLowerCase().includes(t)));
   if(i<0)i=cats.findIndex(c=>produtos.some(p=>p.categoria===c&&termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
   if(i>=0){selecionar(i);rolarAte($("cardapio"));}
   else mostrar(produtos.filter(p=>termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
 }
 function selecionar(i){
-  if(!cats[i])return;
+  const todos=i===-1;
+  if(!todos&&!cats[i])return;
   catAtual=i;$("q").value="";
-  cats.forEach((_,k)=>{const b=$("ch"+k);if(!b)return;const ativo=k===i;b.classList.toggle("on",ativo);b.setAttribute("aria-pressed",String(ativo));});
+  [-1,...cats.keys()].forEach(k=>{const b=$(k<0?"chT":"ch"+k);if(!b)return;const ativo=k===i;b.classList.toggle("on",ativo);b.setAttribute("aria-pressed",String(ativo));});
   document.querySelectorAll(".categorias .categoria").forEach(b=>{
     const termos={brownie:["brownie"],pudim:["sobremesa"],gelinho:["sobremesa"]}[b.dataset.cat]||[b.dataset.cat];
-    const ativo=termos.some(t=>String(cats[i]).toLowerCase().includes(t));
+    const ativo=!todos&&termos.some(t=>String(cats[i]).toLowerCase().includes(t));
     b.classList.toggle("ativa",ativo);b.setAttribute("aria-pressed",String(ativo));
   });
-  const ch=$("ch"+i);if(ch)$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
-  const lista=produtos.filter(p=>p.categoria===cats[i]);
-  const status=$("categoriaStatus");if(status)status.innerHTML=`Exibindo <strong>${esc(cats[i])}</strong> · ${lista.length} ${lista.length===1?"produto disponível":"produtos disponíveis"}`;
-  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Nossos doces · "+cats[i];
+  const ch=$(todos?"chT":"ch"+i);if(ch)$("chips").scrollTo({left:ch.offsetLeft-60,behavior:"smooth"});
+  const lista=todos?produtos:produtos.filter(p=>p.categoria===cats[i]);
+  const status=$("categoriaStatus");if(status)status.innerHTML=todos?"":`Exibindo <strong>${esc(cats[i])}</strong> · ${lista.length} ${lista.length===1?"produto disponível":"produtos disponíveis"}`;
+  const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent=todos?"Nossos doces":"Nossos doces · "+cats[i];
   const grade=$("grade");grade.classList.add("trocando");
   setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
 }
 $("q").addEventListener("input",e=>{
   const t=e.target.value.trim().toLowerCase();
   if(!t)return selecionar(catAtual);
-  cats.forEach((_,k)=>{const b=$("ch"+k);b.classList.remove("on");b.setAttribute("aria-pressed","false");});
+  document.querySelectorAll("#chips .chip").forEach(b=>{b.classList.remove("on");b.setAttribute("aria-pressed","false");});
   document.querySelectorAll(".categorias .categoria").forEach(b=>{b.classList.remove("ativa");b.setAttribute("aria-pressed","false");});
   const lista=produtos.filter(p=>(p.nome+" "+p.descricao).toLowerCase().includes(t));
-  const status=$("categoriaStatus");if(status)status.textContent="Busca: "+t+" · "+lista.length+" resultado(s)";
+  const status=$("categoriaStatus");if(status)status.textContent="Busca: "+t+" · "+lista.length+(lista.length===1?" resultado":" resultados");
   const h=document.querySelector("#cardapio .titulo h3");if(h)h.textContent="Resultados da busca";
   const grade=$("grade");grade.classList.add("trocando");setTimeout(()=>{mostrar(lista);grade.classList.remove("trocando");},130);
 });
@@ -840,7 +849,6 @@ const ACOES={
   abrirCardapio:()=>abrirCardapio(),
   recarregarCardapio:()=>carregar(),
   abrirBusca:()=>abrirCardapio(true),
-  fecharCardapio:()=>fecharCardapio(),
   atalhoCategoria:b=>{abrirCardapio();selecionarPorNome(b.dataset.cat)},
   aplicarCupom:()=>aplicarCupom(),
   buscarNumero:()=>buscarNumero(),

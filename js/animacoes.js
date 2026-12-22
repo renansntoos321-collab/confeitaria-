@@ -17,7 +17,7 @@
   // Animações que repetem sem parar ficam pausadas enquanto a parte está fora da tela (alivia o celular)
   if("IntersectionObserver" in window){
     const io=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle("fora",!e.isIntersecting)));
-    document.querySelectorAll(".hero,#fechado,#meus").forEach(el=>io.observe(el));
+    document.querySelectorAll(".hero,#meus").forEach(el=>io.observe(el));
   }
 
   // Menu fecha ao tocar fora
@@ -81,7 +81,7 @@
   }
 
   /* ---------- 4) Entradas ao rolar ---------- */
-  const revela="[data-revela],.categoria,.cabeca,.titulo,.prof,#fechado,#meus .caixa,.rodape>*";
+  const revela="[data-revela],.categoria,.cabeca,.titulo,.prof,#meus .caixa,.rodape>*";
   gsap.set(revela,{opacity:0,y:40});
   ScrollTrigger.batch(revela,{start:"top 90%",once:true,
     onEnter:lote=>gsap.to(lote,{opacity:1,y:0,duration:.8,stagger:.08,ease:"power3.out",clearProps:"transform,opacity"})});
