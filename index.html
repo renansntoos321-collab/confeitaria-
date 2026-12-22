@@ -25,7 +25,7 @@
 <link rel="preload" href="fonts/fraunces-600-italico-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/site.css?v=20261222c">
+<link rel="stylesheet" href="css/site.css?v=20261222d">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"Bakery","name":"DIG Confeitaria","description":"Confeitaria e panificação artesanal: brownies, pudins, gelinhos e kits. Pedidos pelo site e WhatsApp.","url":"https://confeitaria.renansntoos321.workers.dev/","image":"https://confeitaria.renansntoos321.workers.dev/img/compartilhar.jpg","logo":"https://confeitaria.renansntoos321.workers.dev/img/apple-touch-icon.png","servesCuisine":"Doces artesanais","currenciesAccepted":"BRL","paymentAccepted":"Pix, Dinheiro, Cartão"}</script>
 </head>
 <body>
@@ -99,13 +99,47 @@
   </div>
 </section>
 
-<section class="secao" id="pedido" aria-labelledby="tPedido">
-  <div class="titulo"><div><h3 id="tPedido">Meu pedido</h3></div></div>
-  <div class="ped-passos" id="pedPassos" data-etapa="1">
-    <p id="etapaTxt" tabindex="-1"><b>Etapa 1 de 2</b> · Confira seu pedido</p>
-    <div class="ped-barra" aria-hidden="true"><i></i><i></i></div>
+<section class="secao" id="meus" aria-labelledby="tMeus">
+  <div class="titulo"><div><h3 id="tMeus">Meus pedidos</h3></div></div>
+  <div class="meus-grid">
+    <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
+    <div class="caixa">
+      <p class="caixa-titulo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Tem um número de pedido?</p>
+      <p class="aviso">Toque no link que veio na sua mensagem do WhatsApp — ou digite aqui o número do pedido para ver a situação.</p>
+      <div class="linha l73" style="margin-top:12px"><div><label for="buscaNum" class="sr">Número do pedido</label><input id="buscaNum" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Número do pedido"></div><button class="btn claro" type="button" data-acao="buscarNumero">Buscar</button></div>
+    </div>
   </div>
+</section>
+</main>
 
+<footer>
+  <div class="rodape">
+    <div><p class="marca">DIG<small>CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</small></p></div>
+    <div><p>Doces e pães que deixam o seu dia mais gostoso. Qualidade, sabor e carinho em cada pedido.</p>
+      <nav aria-label="Rodapé" style="margin-top:16px"><a href="#cardapio" data-acao="abrirCardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#pedido">Meu pedido</a><a href="#meus">Acompanhar</a><a href="privacidade">Privacidade e cookies</a></nav></div>
+    <p class="base">DIG · CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</p>
+  </div>
+</footer>
+
+<a class="barra-carrinho" id="barraCarrinho" href="#pedido"><span id="barraQtd">0 itens</span><b id="barraTotal">R$ 0,00</b><em>Ver pedido →</em></a>
+
+<nav class="abas" aria-label="Navegação">
+  <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
+  <a href="#cardapio" data-s="cardapio" data-acao="abrirBusca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
+  <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
+  <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
+</nav>
+
+<!-- Tela do pedido: abre por cima do site, como uma página própria (ver irTela em js/app.js) -->
+<section class="tela" id="telaPedido" role="dialog" aria-modal="true" aria-labelledby="tPedido" hidden>
+  <div class="tela-topo">
+    <div class="tela-linha">
+      <button class="tela-voltar" type="button" data-acao="voltarTela" aria-label="Voltar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="tela-tit"><h2 id="tPedido" tabindex="-1">Meu pedido</h2><p id="etapaTxt" aria-live="polite"><b>Etapa 1 de 2</b> · Confira seu pedido</p></div>
+    </div>
+    <div class="ped-barra" id="pedPassos" data-etapa="1" aria-hidden="true"><i></i><i></i></div>
+  </div>
+  <div class="tela-corpo">
   <div id="etapaConferir">
     <div class="notinha vazia" id="notinha">
       <div class="rc-cab">
@@ -201,43 +235,13 @@
     </aside>
   </div>
   </div>
-</section>
-
-<section class="secao" id="meus" aria-labelledby="tMeus">
-  <div class="titulo"><div><h3 id="tMeus">Meus pedidos</h3></div></div>
-  <div class="meus-grid">
-    <div id="meusPedidos"><p class="aviso">Você ainda não fez nenhum pedido neste aparelho.</p></div>
-    <div class="caixa">
-      <p class="caixa-titulo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Tem um número de pedido?</p>
-      <p class="aviso">Toque no link que veio na sua mensagem do WhatsApp — ou digite aqui o número do pedido para ver a situação.</p>
-      <div class="linha l73" style="margin-top:12px"><div><label for="buscaNum" class="sr">Número do pedido</label><input id="buscaNum" maxlength="11" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Número do pedido"></div><button class="btn claro" type="button" data-acao="buscarNumero">Buscar</button></div>
-    </div>
   </div>
 </section>
-</main>
-
-<footer>
-  <div class="rodape">
-    <div><p class="marca">DIG<small>CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL</small></p></div>
-    <div><p>Doces e pães que deixam o seu dia mais gostoso. Qualidade, sabor e carinho em cada pedido.</p>
-      <nav aria-label="Rodapé" style="margin-top:16px"><a href="#cardapio" data-acao="abrirCardapio">Cardápio</a><a href="#ocasioes">Ocasiões</a><a href="#pedido">Meu pedido</a><a href="#meus">Acompanhar</a><a href="privacidade">Privacidade e cookies</a></nav></div>
-    <p class="base">DIG · CONFEITARIA &amp; PANIFICAÇÃO ARTESANAL · FEITO COM CARINHO</p>
-  </div>
-</footer>
-
-<a class="barra-carrinho" id="barraCarrinho" href="#pedido"><span id="barraQtd">0 itens</span><b id="barraTotal">R$ 0,00</b><em>Ver pedido →</em></a>
-
-<nav class="abas" aria-label="Navegação">
-  <a href="#topo" class="on" data-s="topo"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10H3z"/></svg>Início</a>
-  <a href="#cardapio" data-s="cardapio" data-acao="abrirBusca"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Buscar</a>
-  <a href="#pedido" data-s="pedido"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0"/></svg>Pedido</a>
-  <a href="#meus" data-s="meus"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6"/></svg>Pedidos</a>
-</nav>
 
 <script src="js/vendor/gsap.min.js?v=3.13.0"></script>
 <script src="js/vendor/ScrollTrigger.min.js?v=3.13.0"></script>
 <div class="festa" id="festa" role="dialog" aria-modal="true" aria-labelledby="festaTit" hidden>
-  <div class="festa-fundo" data-acao="fecharFesta"></div>
+  <div class="festa-fundo"></div>
   <div class="festa-cartao" id="recibo">
     <div class="festa-confete" id="festaConfete" aria-hidden="true"></div>
     <svg class="festa-ok" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l7 7 15-16"/></svg>
@@ -261,7 +265,7 @@
     <button type="button" class="btn festa-btn" data-acao="fecharFesta">Acompanhar meu pedido</button>
   </div>
 </div>
-<script src="js/app.js?v=20261222c"></script>
-<script src="js/animacoes.js?v=20261222c"></script>
+<script src="js/app.js?v=20261222d"></script>
+<script src="js/animacoes.js?v=20261222d"></script>
 </body>
 </html>

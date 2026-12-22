@@ -198,7 +198,7 @@ function selecionarPorNome(termo){
   const termos=aliases[termo]||[termo];
   let i=cats.findIndex(c=>termos.some(t=>String(c).toLowerCase().includes(t)));
   if(i<0)i=cats.findIndex(c=>produtos.some(p=>p.categoria===c&&termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
-  if(i>=0){selecionar(i);$("cardapio").scrollIntoView({behavior:"smooth",block:"start"});}
+  if(i>=0){selecionar(i);rolarAte($("cardapio"));}
   else mostrar(produtos.filter(p=>termos.some(t=>(p.nome+" "+p.categoria).toLowerCase().includes(t))));
 }
 function selecionar(i){
@@ -236,8 +236,7 @@ function acao(id){
 function mudar(id,d){
   carrinho[id]=Math.max(0,Math.min(99,(carrinho[id]||0)+d));
   acao(id);resumir();
-  /* Mudou o pedido: o cliente confere o novo total na notinha antes de seguir (os dados digitados ficam). */
-  if(etapa===2)irEtapa(1,false);
+  pedidoFeito=false;
   const b=$("badge");b.classList.remove("pulo");void b.offsetWidth;b.classList.add("pulo");
   clearTimeout(tReval);tReval=setTimeout(revalidar,400);
 }
@@ -281,20 +280,76 @@ function resumir(){
   if(barra){$("barraQtd").textContent=n+(n===1?" item":" itens");$("barraTotal").textContent=R(total);barra.classList.toggle("tem",n>0)}
 }
 
-/* ---------- Etapas do pedido: 1 confere a notinha, 2 informa os dados ---------- */
-let etapa=1;
-function irEtapa(n,rolar=true){
+/* ---------- Rolagem ---------- */
+/* Leva até uma parte da página deixando o título abaixo da barra de cima. Confere no fim, porque a
+   página pode mudar de altura no caminho (fotos carregando) e esconder o título atrás da barra. */
+function rolarAte(el,naHora=false){
+  if(!el)return;
+  const folga=parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||96;
+  const ir=modo=>scrollTo({top:Math.max(0,el.getBoundingClientRect().top+scrollY-folga),behavior:modo});
+  ir(naHora||semMov()?"instant":"smooth");
+  let mexeu=false;const parar=()=>{mexeu=true};
+  ["touchstart","wheel","keydown"].forEach(t=>addEventListener(t,parar,{once:true,passive:true}));
+  [900,1700].forEach(ms=>setTimeout(()=>{
+    const falta=el.getBoundingClientRect().top-folga,fim=scrollY+innerHeight>=document.documentElement.scrollHeight-2;
+    if(!mexeu&&!telaN&&Math.abs(falta)>6&&!(fim&&falta>0))ir("instant");
+  },ms));
+}
+
+/* ---------- Tela do pedido: 1 confere a notinha, 2 informa os dados ---------- */
+/* Abre por cima do site, como uma página própria. O endereço (#pedido) muda junto, então o "voltar"
+   do celular fecha a tela e o cliente continua de onde estava no cardápio. */
+let telaN=0,pedidoFeito=false,tTela;
+const TELAS={"#pedido":1,"#pedido-dados":2};
+const urlBase=()=>location.pathname+location.search;
+const foraDaTela=()=>document.querySelectorAll("body>header,body>main,body>footer,body>.barra-carrinho,body>nav");
+function irTela(n){
   if(n===2&&!itensCarrinho().length)n=1;
-  etapa=n;
+  const h=n===2?"#pedido-dados":"#pedido";
+  if(location.hash!==h)history.pushState({tela:n},"",h);
+  desenharTela(n);
+}
+function voltarTela(){
+  if(history.state&&history.state.tela)return history.back();
+  /* Entrou direto pelo endereço: não há página anterior do site para voltar. */
+  const n=telaN===2?1:0;
+  history.replaceState(null,"",n?"#pedido":urlBase());desenharTela(n);
+}
+function seguirEndereco(){
+  let n=TELAS[location.hash]||0;
+  if(n&&!itensCarrinho().length){
+    if(pedidoFeito){n=0;history.replaceState(null,"",urlBase())}
+    else if(n===2){n=1;history.replaceState(history.state,"","#pedido")}
+  }
+  desenharTela(n);
+}
+addEventListener("popstate",seguirEndereco);
+/* Fecha sem animação, deixando o site pronto por baixo. */
+function sairDaTela(){
+  if(!telaN)return;
+  history.replaceState(null,"",urlBase());desenharTela(0,true);
+}
+function desenharTela(n,semAnimar=false){
+  const t=$("telaPedido"),raiz=document.documentElement,era=telaN;
+  if(!n&&!era)return;
+  telaN=n;clearTimeout(tTela);
+  if(!n){
+    raiz.classList.remove("tela-aberta","tela-pronta");foraDaTela().forEach(e=>{e.inert=false});
+    if(semAnimar||semMov()){t.hidden=true;return}
+    t.classList.add("saindo");tTela=setTimeout(()=>{t.hidden=true;t.classList.remove("saindo")},260);
+    return;
+  }
+  if(!era){
+    t.classList.remove("saindo");t.hidden=false;
+    raiz.classList.add("tela-aberta");foraDaTela().forEach(e=>{e.inert=true});
+    tTela=setTimeout(()=>raiz.classList.add("tela-pronta"),semMov()?0:420);
+  }else raiz.classList.add("tela-pronta");
   $("etapaConferir").hidden=n!==1;$("etapaDados").hidden=n!==2;
   $("pedPassos").dataset.etapa=n;
-  $("etapaTxt").innerHTML=n===1?"<b>Etapa 1 de 2</b> · Confira seu pedido":"<b>Etapa 2 de 2</b> · Seus dados, entrega e pagamento";
+  $("etapaTxt").innerHTML=n===1?"<b>Etapa 1 de 2</b> · Confira seu pedido":"<b>Etapa 2 de 2</b> · Seus dados e pagamento";
   /* O anti-robô só começa com a etapa 2 na tela: escondido, ele pode não conseguir se desenhar. */
   if(n===2)prepararCaptcha();
-  if(window.ScrollTrigger)window.ScrollTrigger.refresh();
-  if(!rolar)return;
-  $("etapaTxt").focus({preventScroll:true});
-  $("pedido").scrollIntoView({behavior:semMov()?"auto":"smooth",block:"start"});
+  t.scrollTop=0;$("tPedido").focus({preventScroll:true});
 }
 
 /* ---------- Taxa de entrega ---------- */
@@ -393,7 +448,7 @@ async function revalidar(){
   resumir();
 }
 
-const secs=["topo","cardapio","pedido","meus"];
+const secs=["topo","cardapio","meus"];
 // Marca a aba do menu de baixo: no máximo 1 cálculo por quadro e só mexe na tela se a aba mudou
 let abaAtual="",abaPendente=false;
 addEventListener("scroll",()=>{
@@ -574,13 +629,13 @@ async function enviar(){
     pagamento:$("pag").value,tipo:ret?"retirada":"entrega",status:"Aguardando aprovação"};
   /* Se a página for trocada pelo WhatsApp, a festa aparece quando o cliente voltar. */
   try{sessionStorage.setItem("festaPendente",numero);sessionStorage.setItem("festaReciboV1",JSON.stringify(recibo))}catch(_){}
+  pedidoFeito=true;sairDaTela();
   if(w)w.location.href=url;else location.href=url;
-  irEtapa(1,false);
   carrinho={};cupomAt=null;$("cupom").value="";$("cupom").disabled=false;$("bCupom").textContent="Aplicar";msgCupom("");
   produtos.forEach(p=>acao(p.id));resumir();
-  await desenharMeus();
   liberarEnvio();
   festa(recibo);
+  await desenharMeus();
 }
 
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
@@ -596,7 +651,7 @@ function festa(dados){
   const numero=recibo.numero||"";
   /* O WhatsApp abre por cima do site: espera o cliente voltar para a animação não passar despercebida. */
   if(document.visibilityState==="hidden"){
-    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(dados),350)};
+    const volta=()=>{if(document.visibilityState!=="visible")return;document.removeEventListener("visibilitychange",volta);setTimeout(()=>festa(dados),120)};
     document.addEventListener("visibilitychange",volta);return;
   }
   try{sessionStorage.removeItem("festaPendente");sessionStorage.removeItem("festaReciboV1")}catch(_){}
@@ -620,7 +675,7 @@ function festa(dados){
   let meta="";
   if(recibo.pagamento)meta+=`<div><span class="r">Pagamento</span><span class="d">${esc(recibo.pagamento)}</span></div>`;
   if(recibo.tipo)meta+=`<div><span class="r">${recibo.tipo==="retirada"?"Retirada":"Entrega"}</span><span class="d">${recibo.tipo==="retirada"?"No local da loja":"No endereço informado"}</span></div>`;
-  meta+=`<div><span class="r">Situação</span><span class="d"><span class="rc-status"><i></i>${esc(recibo.status||"Aguardando aprovação")}</span></span></div>`;
+  meta+=`<div><span class="r">Situação</span><span class="d">${esc(situacao(recibo.status||"Aguardando aprovação"))}</span></div>`;
   $("reciboMeta").innerHTML=meta;
   const cf=$("festaConfete");cf.textContent="";
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -650,10 +705,11 @@ function festa(dados){
 }
 function fecharFesta(){
   const f=$("festa");if(f.hidden)return;
-  f.classList.remove("on");document.body.classList.remove("sem-rolar");
-  setTimeout(()=>{f.hidden=true;$("meus").scrollIntoView({behavior:"smooth"})},250);
+  /* A página já está em "Meus pedidos" quando o comprovante some. */
+  document.body.classList.remove("sem-rolar");rolarAte($("meus"),true);
+  f.classList.remove("on");setTimeout(()=>{f.hidden=true},250);
 }
-document.addEventListener("keydown",e=>{if(e.key==="Escape")fecharFesta()});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("festa").hidden)fecharFesta();else if(telaN)voltarTela()});
 /* Volta do WhatsApp quando a página tinha sido trocada (pop-up bloqueado). */
 addEventListener("pageshow",()=>{
   if(!$("festa").hidden)return;
@@ -686,6 +742,8 @@ async function consultar(numero,token){
     const d=await r.json();return (Array.isArray(d)?d[0]:d)||null;
   }catch(_){return cache[numero]||null}
 }
+/* Como a situação aparece para o cliente: só o texto. */
+const situacao=s=>s==="Aguardando aprovação"||s==="Recebido"?"Pendente":s;
 async function desenharMeus(){
   const pedidos=guardados();
   if(!pedidos.length)return;
@@ -699,7 +757,7 @@ async function desenharMeus(){
     const cancelavel=CANCELAVEIS.includes(p.status);
     const ET=p.tipo_entrega==="retirada"?ETAPAS_RETIRADA:ETAPAS;
     const idx=ET.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
-    return `<div class="ped" data-numero="${esc(p.numero)}"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="badge ${canc?"cancel":ent?"ok":""}">${esc(p.status)}</span></div>
+    return `<div class="ped" data-numero="${esc(p.numero)}"><div class="topo"><b>Pedido ${esc(p.numero)}</b><span class="ped-sit ${canc?"cancel":ent?"ok":""}"><span class="sr">Situação: </span>${esc(situacao(p.status))}</span></div>
       <p>${esc(p.itens).replace(/; /g,"<br>")}</p>
       ${Number(p.desconto)>0?`<p>Cupom <b>${esc(p.cupom)}</b>: − ${R(p.desconto)}</p>`:""}
       <p><b>Total:</b> ${R(p.total)}${p.para_quando?" · <b>Para:</b> "+esc(p.para_quando):""}${p.tipo_entrega==="retirada"?" · 🏠 Retirada no local":""}</p>
@@ -743,7 +801,7 @@ async function abrirPeloLink(){
   if(p)guardar(numero,token);
   await desenharMeus();
   const sec=$("meus");if(!sec)return;
-  sec.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"start"});
+  rolarAte(sec);
   const card=sec.querySelector('.ped[data-numero="'+numero+'"]');
   if(card){card.classList.add("chegou");setTimeout(()=>card.classList.remove("chegou"),2600)}
   else $("meusPedidos").insertAdjacentHTML("afterbegin",'<p class="aviso">Não consegui abrir esse pedido agora. Confira sua internet e toque no link de novo, ou fale com a loja.</p>');
@@ -788,12 +846,13 @@ const ACOES={
   buscarNumero:()=>buscarNumero(),
   desenharMeus:()=>desenharMeus(),
   enviar:()=>enviar(),
-  finalizar:()=>irEtapa(2),
-  voltarConferir:()=>irEtapa(1),
+  finalizar:()=>irTela(2),
+  voltarConferir:()=>voltarTela(),
   fechaMenu:()=>fechaMenu(),
   fechaMenuAbrir:()=>{fechaMenu();abrirCardapio()},
   alternarMenu:()=>$("menu").classList.toggle("aberto"),
-  irPedido:()=>{location.hash="pedido"},
+  irPedido:()=>irTela(1),
+  voltarTela:()=>voltarTela(),
   fecharFesta:()=>fecharFesta(),
   imprimirRecibo:()=>imprimirRecibo(),
   copiar:b=>copiar(b),
@@ -808,6 +867,19 @@ document.addEventListener("click",e=>{
   if(alvo.dataset.sel!==undefined)return selecionar(Number(alvo.dataset.sel));
   const f=ACOES[alvo.dataset.acao];if(f)f(alvo);
 });
+/* Links internos: "#pedido" abre a tela do pedido; os outros rolam até a parte certa da página. */
+document.addEventListener("click",e=>{
+  const a=e.target.closest('a[href^="#"]');
+  if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey)return;
+  const h=a.getAttribute("href");
+  if(h==="#pedido"){e.preventDefault();irTela(1);return}
+  const alvo=h.length>1&&document.getElementById(h.slice(1));if(!alvo)return;
+  e.preventDefault();
+  const daTela=telaN>0;sairDaTela();
+  if(location.hash!==h)history.pushState(null,"",h==="#topo"?urlBase():h);
+  if(h==="#topo")scrollTo({top:0,behavior:semMov()?"instant":"smooth"});else rolarAte(alvo,daTela);
+});
+if(TELAS[location.hash])seguirEndereco();
 
 /* Aviso de cookies removido: o site não usa cookies de rastreamento, então o banner
    não é exigido pela LGPD. A transparência fica na página de Privacidade (link no rodapé). */
