@@ -1,6 +1,5 @@
-// Endereços onde a loja está publicada (GitHub Pages e Cloudflare).
+// Endereço oficial da loja. O antigo (GitHub Pages) só redireciona para cá e não vende mais.
 const ORIGINS = new Set([
-  "https://renansntoos321-collab.github.io",
   "https://confeitaria.renansntoos321.workers.dev",
 ]);
 const HOSTNAMES = new Set([...ORIGINS].map(o => new URL(o).hostname));
