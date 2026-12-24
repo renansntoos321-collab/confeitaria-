@@ -5,7 +5,7 @@ Atualizado em: 2026-12-11
 Redesign completo da loja Confeitaria para desktop e mobile, com visual acolhedor, elegante, confiável e focado em conversão. Não é uma simples troca de CSS: a experiência deve ser planejada, implementada e testada.
 
 ## Site e repositório
-- Site publicado: https://renansntoos321-collab.github.io/confeitaria-/
+- Site publicado: https://confeitaria.renansntoos321.workers.dev/ (o endereço antigo do GitHub Pages só redireciona, ver js/endereco.js)
 - Repositório: https://github.com/renansntoos321-collab/confeitaria-
 - Arquivo principal identificado: index.html (HTML, CSS e JavaScript no mesmo arquivo).
 - Branch principal: main.

@@ -802,6 +802,7 @@ async function buscarNumero(){
 }
 /* Abrir o pedido pelo link da mensagem do WhatsApp (#acompanhar=NÚMERO-CHAVE), sem digitar nada. */
 async function abrirPeloLink(){
+  if(window.DIG_MUDOU)return; /* endereço antigo: quem abre o pedido é o site oficial (js/endereco.js) */
   const m=location.hash.match(/^#acompanhar=(P[A-HJ-NP-Z2-9]{10})-([0-9a-f]{64})$/);
   if(!m)return;
   history.replaceState(null,"",location.pathname+location.search+"#meus"); /* tira a chave da barra de endereço */
