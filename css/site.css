@@ -23,7 +23,6 @@
   --sombra:0 1px 2px rgba(43,22,19,.04),0 18px 40px -18px rgba(43,22,19,.28);
   --sombra-rosa:0 14px 30px -12px rgba(196,55,95,.55);
   --foto-hero:url("https://images.unsplash.com/photo-1717768024023-73768e73f630?auto=format&fit=crop&fm=jpg&q=80&w=1400");
-  --foto-kit:url("https://images.unsplash.com/photo-1651239062782-80ea6edbf91f?auto=format&fit=crop&fm=jpg&q=80&w=1000");
   --serif:Fraunces,Georgia,serif;--sans:"DM Sans",system-ui,Arial,sans-serif;
   --hh:76px;--mola:cubic-bezier(.22,1,.36,1);--t-rapido:.2s;--t-medio:.35s;--t-lento:.6s;--suave:cubic-bezier(.2,.8,.2,1);
 }
@@ -133,11 +132,7 @@ header .icone:active{transform:scale(.92)}
 .tile h4{font:600 clamp(19px,2.2vw,24px)/1.15 var(--serif);color:var(--choc)}
 .tile p{font-size:14px;color:var(--cinza)}
 .tile .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:var(--rosa-claro);color:var(--rosa);margin-bottom:auto}
-.tile-kits{grid-column:1/-1;min-height:clamp(300px,36vw,440px);justify-content:flex-end;color:#fff;border:0;background:linear-gradient(180deg,rgba(43,22,19,.05) 15%,rgba(43,22,19,.55) 50%,rgba(43,22,19,.9)),var(--rosa-claro) var(--foto-kit) center/cover}
-.tile-kits h4{color:#fff;font-size:clamp(26px,3.4vw,40px);max-width:420px}
-.tile-kits p{color:#f6e4de;max-width:380px}
 
-.tile-kits .btn{align-self:flex-start;margin-top:10px}
 .tile-hora{background:var(--choc);color:#fff;border:0}
 .tile-hora h4{color:#fff}.tile-hora p{color:#e9d6cf}
 .tile-hora .grande{font:600 clamp(54px,7vw,84px)/.9 var(--serif);color:var(--ouro);margin-bottom:auto;letter-spacing:-2px}
@@ -380,7 +375,6 @@ nav.abas a.on svg{transform:translateY(-1px)}
 /* ---------- Responsivo ---------- */
 @media(min-width:600px){
   .bento{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .tile-kits{grid-column:1/3;grid-row:1/3}
   .grade{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 }
 @media(min-width:900px){
@@ -396,7 +390,6 @@ nav.abas a.on svg{transform:translateY(-1px)}
   #menu.aberto{transform-origin:top right}
   .hero{grid-template-columns:1.1fr .9fr;min-height:min(92vh,820px);margin-top:-80px;padding-top:calc(80px + 48px)}
   .bento{grid-template-columns:repeat(4,minmax(0,1fr))}
-  .tile-kits{grid-column:1/3;grid-row:1/3}
   .grade{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
   .grade[data-n="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}.grade[data-n="3"] .foto{aspect-ratio:4/3}
   .pedido-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.95fr);align-items:start;gap:22px}
@@ -418,7 +411,6 @@ nav.abas a.on svg{transform:translateY(-1px)}
   .hero-ctas .btn{flex:1 1 auto}
   .categoria{font-size:12px;letter-spacing:0;border-radius:20px;padding:14px 4px 12px}
   .tile{min-height:150px}
-  .tile-kits{min-height:280px}
   .card{border-radius:20px;padding:6px 6px 8px}.foto{border-radius:15px}
   .card h4{font-size:15px;margin:10px 4px 2px}.desc{font-size:12px;margin:0 4px}.preco{font-size:16px;margin:8px 4px 10px}
   .btn-add{font-size:12px;min-height:44px;gap:6px}
@@ -605,3 +597,12 @@ input::placeholder,textarea::placeholder{color:#6e5f5b;opacity:1}
 
 /* Pausa animações contínuas fora da tela (ver js/animacoes.js) */
 .fora,.fora *{animation-play-state:paused!important}
+
+/* ---------- Topo do celular ----------
+   Fundo na cor do site atrás da barra marrom: ao rolar, os textos somem antes de chegar nela,
+   em vez de aparecerem cortados em cima. A cor é lisa (background-color) e encosta no alto da
+   tela porque é assim que o Safari do iPhone pinta também a área do endereço.
+   Só na loja (#topo): o painel usa o mesmo cabeçalho e a privacidade não tem barra. */
+@media(max-width:899px){
+  body:has(>#topo)::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(10px + var(--hh)*.75);z-index:39;background-color:var(--bg);box-shadow:0 6px 12px 2px var(--bg);pointer-events:none}
+}
