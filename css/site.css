@@ -225,6 +225,9 @@ header .icone:active{transform:scale(.92)}
 html.tela-aberta{overflow:hidden}
 /* Com a tela já parada, o site por baixo some: nada aparece nas bordas do navegador do celular. */
 html.tela-pronta body>*:not(.ped-tela):not(.festa):not(svg){visibility:hidden}
+html.recibo-pronto body>*:not(.festa):not(svg){visibility:hidden}
+/* Vindo do comprovante ou do link, a tela já aparece no lugar, sem deslizar. */
+.ped-tela.direto:not(.saindo){animation:none}
 .tela-topo{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top) + 8px) clamp(12px,4vw,40px) 12px;border-bottom:1px solid var(--borda)}
 .tela-linha{position:relative;display:flex;align-items:center;justify-content:center;min-height:52px;max-width:1160px;margin:0 auto}
 .tela-voltar{position:absolute;left:0;top:50%;margin-top:-23px;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;border:1px solid var(--borda);background:#fff;color:var(--rosa2);cursor:pointer;transition:background var(--t-rapido),transform var(--t-rapido)}
@@ -253,6 +256,16 @@ html.tela-pronta body>*:not(.ped-tela):not(.festa):not(svg){visibility:hidden}
 .nota-vazia p{color:var(--cinza);margin:0 0 16px}
 .notinha.vazia .nota-vazia{display:block}
 .notinha.vazia .nota-cheia{display:none}
+/* Acompanhar um pedido só */
+.ac-nota .ac-rot{text-align:center;font-size:12.5px;color:var(--cinza);margin:0}
+.ac-nota .ac-sit{text-align:center;font:600 30px/1.2 var(--serif);color:var(--choc);margin:2px 0 0}
+.ac-nota .ac-sit.ok{color:var(--ok)}
+.ac-nota .ac-sit.cancel{color:var(--erro)}
+.ac-nota .etapas{margin:20px 0 4px}
+.ac-nota .acoes{margin-top:22px}
+.ac-nota .acoes .btn{flex:1}
+.ac-nota>.aviso{margin-top:14px}
+.ac-todos{text-align:center;margin:18px 0 0}
 .mini-resumo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;padding:12px 12px 12px 18px;border-radius:18px;background:var(--rosa-bruma);border:1px solid var(--rosa-claro)}
 .mini-resumo small{display:block;font-size:12.5px;color:var(--cinza)}
 .mini-resumo b{font:600 21px/1.2 var(--serif);color:var(--choc)}
@@ -313,9 +326,6 @@ input:disabled{opacity:.7}
 .meus-grid{display:grid;gap:14px}
 .ped{background:#fff;border:1px solid var(--borda);border-radius:var(--raio);padding:18px;margin-top:12px;box-shadow:var(--sombra-s)}
 /* Pedido aberto pelo link do WhatsApp: brilho rosa rápido para a pessoa achar */
-.ped.chegou{animation:chegou 2.4s ease-out}
-@keyframes chegou{0%{box-shadow:0 0 0 0 rgba(196,55,95,.55),var(--sombra-s)}35%{box-shadow:0 0 0 9px rgba(196,55,95,.16),var(--sombra-s)}100%{box-shadow:0 0 0 0 rgba(196,55,95,0),var(--sombra-s)}}
-@media (prefers-reduced-motion:reduce){.ped.chegou{animation:none;outline:2px solid var(--rosa);outline-offset:2px}}
 .ped .topo{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ped .topo{align-items:baseline}
 .ped .topo b{font:600 18px var(--serif);color:var(--choc)}
@@ -600,9 +610,9 @@ input::placeholder,textarea::placeholder{color:#6e5f5b;opacity:1}
 
 /* ---------- Topo do celular ----------
    Fundo na cor do site atrás da barra marrom: ao rolar, os textos somem antes de chegar nela,
-   em vez de aparecerem cortados em cima. A cor é lisa (background-color) e encosta no alto da
-   tela porque é assim que o Safari do iPhone pinta também a área do endereço.
+   em vez de aparecerem cortados em cima. Sobe 120px além da tela porque, no Safari do iPhone, a
+   área do relógio fica acima do ponto zero e mostra a página que passa por baixo.
    Só na loja (#topo): o painel usa o mesmo cabeçalho e a privacidade não tem barra. */
-@media(max-width:899px){
-  body:has(>#topo)::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(10px + var(--hh)*.75);z-index:39;background-color:var(--bg);box-shadow:0 6px 12px 2px var(--bg);pointer-events:none}
+@media screen and (max-width:899px){
+  body:has(>#topo)::before{content:"";position:fixed;top:-120px;left:0;right:0;height:calc(130px + var(--hh)*.75);z-index:39;background-color:var(--bg);box-shadow:0 6px 12px 2px var(--bg);pointer-events:none}
 }

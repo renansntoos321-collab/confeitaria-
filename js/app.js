@@ -308,8 +308,9 @@ function rolarAte(el,naHora=false){
 /* ---------- Tela do pedido: 1 confere a notinha, 2 informa os dados ---------- */
 /* Abre por cima do site, como uma página própria. O endereço (#pedido) muda junto, então o "voltar"
    do celular fecha a tela e o cliente continua de onde estava no cardápio. */
+const NUM_PEDIDO=/^P[A-HJ-NP-Z2-9]{10}$/;
 let telaN=0,pedidoFeito=false,tTela;
-const TELAS={"#pedido":1,"#pedido-dados":2};
+const TELAS={"#pedido":1,"#pedido-dados":2,"#acompanhando":3};
 const urlBase=()=>location.pathname+location.search;
 const foraDaTela=()=>document.querySelectorAll("body>header,body>main,body>footer,body>.barra-carrinho,body>nav");
 function irTela(n){
@@ -324,8 +325,22 @@ function voltarTela(){
   const n=telaN===2?1:0;
   history.replaceState(null,"",n?"#pedido":urlBase());desenharTela(n);
 }
+/* Acompanhar um pedido só: abre na mesma tela, sem misturar com os outros pedidos do aparelho. */
+let acompNum=null;
+function verPedido(numero,semAnimar){
+  acompNum=numero;
+  const estado={tela:3,numero};
+  if(location.hash==="#acompanhando")history.replaceState(estado,"","#acompanhando");
+  else history.pushState(estado,"","#acompanhando");
+  desenharTela(3,semAnimar);desenharAcomp();
+}
 function seguirEndereco(){
   let n=TELAS[location.hash]||0;
+  if(n===3){
+    const salvo=history.state&&history.state.numero;
+    if(NUM_PEDIDO.test(salvo||"")){acompNum=salvo;desenharTela(3);desenharAcomp();return}
+    n=0;history.replaceState(null,"",urlBase()+"#meus");
+  }
   if(n&&!itensCarrinho().length){
     if(pedidoFeito){n=0;history.replaceState(null,"",urlBase())}
     else if(n===2){n=1;history.replaceState(history.state,"","#pedido")}
@@ -351,11 +366,14 @@ function desenharTela(n,semAnimar=false){
   if(!era){
     t.classList.remove("saindo");t.hidden=false;
     raiz.classList.add("tela-aberta");foraDaTela().forEach(e=>{e.inert=true});
-    tTela=setTimeout(()=>raiz.classList.add("tela-pronta"),semMov()?0:420);
+    t.classList.toggle("direto",!!semAnimar);
+    if(semAnimar)raiz.classList.add("tela-pronta");
+    else tTela=setTimeout(()=>raiz.classList.add("tela-pronta"),semMov()?0:420);
   }else raiz.classList.add("tela-pronta");
-  $("etapaConferir").hidden=n!==1;$("etapaDados").hidden=n!==2;
-  $("pedPassos").dataset.etapa=n;
-  $("etapaTxt").innerHTML=n===1?"<b>Etapa 1 de 2</b> · Confira seu pedido":"<b>Etapa 2 de 2</b> · Seus dados e pagamento";
+  $("etapaConferir").hidden=n!==1;$("etapaDados").hidden=n!==2;$("etapaAcomp").hidden=n!==3;
+  $("pedPassos").dataset.etapa=n;$("pedPassos").hidden=n===3;
+  $("tPedido").textContent=n===3?"Acompanhar pedido":"Meu pedido";
+  $("etapaTxt").innerHTML=n===3?"<b>"+esc(acompNum)+"</b>":n===1?"<b>Etapa 1 de 2</b> · Confira seu pedido":"<b>Etapa 2 de 2</b> · Seus dados e pagamento";
   /* O anti-robô só começa com a etapa 2 na tela: escondido, ele pode não conseguir se desenhar. */
   if(n===2)prepararCaptcha();
   t.scrollTop=0;$("tPedido").focus({preventScroll:true});
@@ -648,7 +666,7 @@ async function enviar(){
 }
 
 /* Fim do pedido (regra de pico e fim): confirmação animada com confete e "Copiar". */
-let festaFoco=null;
+let festaFoco=null,tFesta;
 /* Uma linha do comprovante: "2x Nome — R$ 9,00" vira quantidade · nome · preço. */
 function linhaRecibo(s){
   const m=String(s).match(/^(\d+)x\s+([\s\S]+?)\s+—\s+(R\$\s?[\d.,]+)$/);
@@ -710,12 +728,17 @@ function festa(dados){
   festaFoco=document.activeElement;
   $("festa").hidden=false;document.body.classList.add("sem-rolar");
   requestAnimationFrame(()=>$("festa").classList.add("on"));
+  /* Com o comprovante já na tela, o site por baixo some (o Safari do iPhone mostra o que sobra nas bordas). */
+  clearTimeout(tFesta);tFesta=setTimeout(()=>document.documentElement.classList.add("recibo-pronto"),semMov()?0:400);
   $("festa").querySelector(".festa-btn").focus({preventScroll:true});
 }
 function fecharFesta(){
   const f=$("festa");if(f.hidden)return;
-  /* A página já está em "Meus pedidos" quando o comprovante some. */
+  /* "Acompanhar meu pedido" abre só o pedido que acabou de ser feito; ao voltar, a página está em "Meus pedidos". */
+  const n=$("festaNum").textContent;
+  clearTimeout(tFesta);document.documentElement.classList.remove("recibo-pronto");
   document.body.classList.remove("sem-rolar");rolarAte($("meus"),true);
+  if(NUM_PEDIDO.test(n)){history.replaceState(null,"",urlBase()+"#meus");verPedido(n,true)}
   f.classList.remove("on");setTimeout(()=>{f.hidden=true},250);
 }
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("festa").hidden)fecharFesta();else if(telaN)voltarTela()});
@@ -776,8 +799,42 @@ async function desenharMeus(){
       ${!temChave&&cancelavel?`<p class="aviso">Para cancelar, abra o pedido pelo link que veio no seu WhatsApp (ele traz sua chave) ou fale com a loja.</p>`:""}
       ${temChave&&!canc&&!cancelavel&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}</div>`;
   }).join("")||'<p class="aviso">Nenhum pedido encontrado.</p>';
+  if(telaN===3)desenharAcomp();
 }
-document.getElementById("meusPedidos").addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);});
+/* A tela com um pedido só (ver verPedido). Os dados vêm da última consulta; sem ela, consulta agora. */
+async function desenharAcomp(){
+  const n=acompNum,cx=$("etapaAcomp");if(!n)return;
+  const token=guardados().find(x=>x.numero===n)?.token||null;
+  let p=cache[n];
+  if(!p){
+    cx.innerHTML='<div class="notinha"><p class="aviso">Abrindo seu pedido…</p></div>';
+    p=await consultar(n,token);
+    if(n!==acompNum)return;
+    if(p)cache[n]=p;
+  }
+  if(!p){
+    cx.innerHTML='<div class="notinha"><p class="aviso">Não consegui abrir esse pedido agora. Confira sua internet e tente de novo.</p><div class="acoes"><button class="btn claro" type="button" data-acao="atualizarAcomp">Tentar de novo</button></div></div>';
+    return;
+  }
+  const canc=p.status==="Cancelado"||p.status==="Recusado",ent=p.status==="Entregue",ret=p.tipo_entrega==="retirada";
+  const cancelavel=CANCELAVEIS.includes(p.status),temChave=/^[0-9a-f]{64}$/.test(token||"");
+  const ET=ret?ETAPAS_RETIRADA:ETAPAS;
+  const idx=ET.indexOf(p.status==="Recebido"||p.status==="Aguardando pagamento"?"Aguardando aprovação":p.status);
+  cx.innerHTML=`<div class="notinha ac-nota">
+    <p class="ac-rot">Situação</p>
+    <p class="ac-sit ${canc?"cancel":ent?"ok":""}">${esc(situacao(p.status))}</p>
+    ${canc?"":`<div class="etapas">${ET.map((e,k)=>`<div class="etapa ${k<=idx?"feito":""}"><i></i>${ETAPA_CURTA[e]}</div>`).join("")}</div>`}
+    <hr class="rc-div">
+    <div class="rc-itens">${String(p.itens||"").split("; ").filter(Boolean).map(linhaRecibo).join("")}</div>
+    <hr class="rc-div">
+    <div class="rc-totais">${Number(p.desconto)>0?`<div class="rc-lin rc-cupom"><span>Cupom ${esc(p.cupom||"")}</span><span class="v">− ${R(p.desconto)}</span></div>`:""}<div class="rc-lin grande"><span>TOTAL</span><span class="v">${R(p.total)}</span></div></div>
+    <div class="rc-meta"><div><span class="r">${ret?"Retirada":"Entrega"}</span><span class="d">${ret?"No local da loja":"No endereço informado"}</span></div>${p.para_quando?`<div><span class="r">Para</span><span class="d">${esc(p.para_quando)}</span></div>`:""}</div>
+    <div class="acoes"><button class="btn claro" type="button" data-acao="atualizarAcomp">Atualizar</button>${temChave&&cancelavel?`<button class="btn claro perigo" type="button" data-cancelar-pedido="${esc(p.numero)}">Cancelar pedido</button>`:""}</div>
+    ${!temChave&&cancelavel?`<p class="aviso">Para cancelar, abra o pedido pelo link que veio no seu WhatsApp (ele traz sua chave) ou fale com a loja.</p>`:""}
+    ${temChave&&!canc&&!cancelavel&&!ent?`<p class="aviso">Seu pedido já foi aprovado e não pode mais ser cancelado por aqui. Fale com a loja pelo WhatsApp.</p>`:""}
+  </div>${guardados().length>1?'<p class="ac-todos"><a class="nota-mais" href="#meus">Ver todos os meus pedidos</a></p>':""}`;
+}
+["meusPedidos","etapaAcomp"].forEach(id=>document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("[data-cancelar-pedido]");if(b)cancelar(b.dataset.cancelarPedido);}));
 async function cancelar(n){
   if(!confirm("Quer mesmo cancelar o pedido "+n+"?"))return;
   const salvo=guardados().find(x=>x.numero===n);
@@ -797,8 +854,8 @@ async function buscarNumero(){
   const token=guardados().find(x=>x.numero===n)?.token||null;
   const p=await consultar(n,token);
   if(!p)return alert("Não encontrei esse pedido. Confira o número e tente de novo.");
-  guardar(n,token);$("buscaNum").value="";desenharMeus();
-  const sec=$("meus");if(sec){const card=sec.querySelector('.ped[data-numero="'+n+'"]');if(card){card.classList.add("chegou");setTimeout(()=>card.classList.remove("chegou"),2600);card.scrollIntoView({behavior:semMov()?"auto":"smooth",block:"center"});}}
+  /* Mostra só o pedido procurado, numa tela própria: os outros pedidos do aparelho não aparecem junto. */
+  cache[n]=p;guardar(n,token);$("buscaNum").value="";verPedido(n);desenharMeus();
 }
 /* Abrir o pedido pelo link da mensagem do WhatsApp (#acompanhar=NÚMERO-CHAVE), sem digitar nada. */
 async function abrirPeloLink(){
@@ -808,13 +865,10 @@ async function abrirPeloLink(){
   history.replaceState(null,"",location.pathname+location.search+"#meus"); /* tira a chave da barra de endereço */
   const [,numero,token]=m;
   const p=await consultar(numero,token);
-  if(p)guardar(numero,token);
+  if(p){cache[numero]=p;guardar(numero,token);rolarAte($("meus"),true);verPedido(numero,true);desenharMeus();return}
   await desenharMeus();
-  const sec=$("meus");if(!sec)return;
-  rolarAte(sec);
-  const card=sec.querySelector('.ped[data-numero="'+numero+'"]');
-  if(card){card.classList.add("chegou");setTimeout(()=>card.classList.remove("chegou"),2600)}
-  else $("meusPedidos").insertAdjacentHTML("afterbegin",'<p class="aviso">Não consegui abrir esse pedido agora. Confira sua internet e toque no link de novo, ou fale com a loja.</p>');
+  rolarAte($("meus"));
+  $("meusPedidos").insertAdjacentHTML("afterbegin",'<p class="aviso">Não consegui abrir esse pedido agora. Confira sua internet e toque no link de novo, ou fale com a loja.</p>');
 }
 let atualizandoPedidos=false;
 setInterval(async()=>{if(document.visibilityState!=="visible"||!guardados().length||atualizandoPedidos)return;atualizandoPedidos=true;try{await desenharMeus()}finally{atualizandoPedidos=false}},45000);
@@ -854,6 +908,7 @@ const ACOES={
   aplicarCupom:()=>aplicarCupom(),
   buscarNumero:()=>buscarNumero(),
   desenharMeus:()=>desenharMeus(),
+  atualizarAcomp:async()=>{const p=await consultar(acompNum,guardados().find(x=>x.numero===acompNum)?.token||null);if(p)cache[acompNum]=p;await desenharAcomp()},
   enviar:()=>enviar(),
   finalizar:()=>irTela(2),
   voltarConferir:()=>voltarTela(),
